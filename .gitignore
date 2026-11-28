@@ -59,4 +59,10 @@ bin/
 release
 .idea
 savegames
+## 注意 audio音频暂时不提交。
+data/audio
+#data/aData
+#data/gData
+#data/modules
+
 
