@@ -1,51 +1,56 @@
-# Senlin
-Senlin is a completely free and open-source 2D cRPG game. The game works on its own engine written from scratch in Java with Slick2D library.
- 
-The game engine is completely modular, it means you can easily create your own modules with maps, NPCs, items, quests, and dialogues without any source code modification.
-The engine does not use any binary files, so all data files like item bases, scenarios, saved games, are easy to read and modify, most of them are in XML format.
- 
-Currently available in the alpha version.
+# Senlin-GDX
 
-For more information/help check [game documentation](http://senlin.isangeles.pl/guide/).
+Senlin 2D cRPG —— 从 Slick2D 完整迁移到 **libGDX 1.13.1** 的版本。
+原项目: https://github.com/ghmin/Senlin-RE (上游: Isangeles/Senlin)
 
-## Installation
-Simply download and unpack [build](https://github.com/Isangeles/Senlin/releases).
+## 项目结构（标准 LibGDX 布局）
 
-## Run
-Simply run senlin executable(.sh on Linux or .exe on Windows).
-
-If you have problem with game startup, try to change game resolution(in game.conf) to your current resolution or one of these: 1920x1080, 1600x800, 1280x720.
-
-## Build
-OpenJDK 1.8 is recommended, but later versions should also work.
-
-The easiest way to build a project is to use [Gradle](https://gradle.org/).
-
-You can download Gradle yourself and use gradle command or run gradlew/gradlew.bat script to do this automatically.
-
-Navigate to main directory and run gradlew/gradlew.bat script:
 ```
-  ./gradlew run
+Senlin-GDX/
+├── build.gradle            根构建脚本（gdx 1.13.1, 阿里云镜像）
+├── settings.gradle         core + lwjgl3 双模块
+├── gradle.properties
+├── gradlew / gradlew.bat   Gradle 8.10.2 wrapper
+├── core/                   游戏代码 + 引擎层（纯 libGDX 实现）
+│   └── src/main/java/pl/isangeles/senlin/
+│       ├── engine/         ★ 引擎桥接层（替代 Slick2D 的 20 个类）
+│       ├── states/ gui/ core/ data/ audio/ cli/ graphic/ util/ parser/
+│       └── SenlinGame.java 游戏状态注册（入口在 lwjgl3 模块）
+├── lwjgl3/                 桌面启动器（LWJGL 3 后端）
+│   └── src/main/java/pl/isangeles/senlin/lwjgl3/DesktopLauncher.java
+└── assets/                 游戏资源（data/ 归档、game.conf、icon.png）
 ```
-or to get executable files:
+
+## 构建 & 运行
+
+要求: **JDK 17 或 21**（编译目标 17），Gradle 由 wrapper 自动提供（8.10.2）。
+
+```bash
+./gradlew runDesktop      # 开发运行（工作目录 = assets/）
+./gradlew build           # 构建两个模块 jar
+./gradlew :lwjgl3:installDist   # 产出 build/install/Senlin-GDX/ 可运行目录
 ```
-  ./gradlew build
-```
-The executable jar will be placed in build/libs.
 
-## Screenshots
-![sc1](screenshots/sc2.jpg)
-![sc2](screenshots/sc3.jpg)
-![sc3](screenshots/sc4.jpg)
+分发包注意: `installDist` 产物中 assets/ 内容在程序目录下，
+请从程序根目录启动（与旧版 senlin.sh 用法一致），game.conf/存档/截图
+均写在当前工作目录。
 
-## Contact
-* Isangeles <<dev@isangeles.pl>>
+## 核心概念
 
-## License
-Copyright 2017-2020 Dariusz Sikora <<dev@isangeles.pl>>
+- **engine/ 桥接层**: 原游戏 266 个源文件中 133 个直接依赖 Slick2D API。
+  迁移采用"引擎层"方案 —— engine 包用纯 libGDX（SpriteBatch / TextureRegion /
+  FreeTypeBitmapFont / InputProcessor / TmxMapLoader / gdx-freetype）重新实现
+  游戏用到的 Slick2D API 面（20 个类），游戏代码改为依赖 engine 包，
+  全仓库不再有任何 `org.newdawn.slick` 引用。坐标系统保持 Slick 语义
+  （y 轴向下、1600x900 设计分辨率、对象自绘立即模式）。
+- 详见 [MIGRATION.md](MIGRATION.md)。
 
-This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+## 与上游的关系
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+- 资源、模块（XML 脚本）、玩法逻辑与原版完全一致
+- 仅渲染/音频/输入框架由 Slick2D+LWJGL2 换为 libGDX+LWJGL3
+- 支持 JDK 21（原版 LWJGL2 栈无法在新 JDK 上运行）
 
-You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+## 许可证
+
+GPL v2+（与上游 Senlin 相同，见 LICENSE）

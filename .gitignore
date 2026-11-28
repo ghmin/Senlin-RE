@@ -1,68 +1,29 @@
-# -*- mode: gitignore; -*-
-*~
-\#*\#
-/.emacs.desktop
-/.emacs.desktop.lock
-*.elc
-auto-save-list
-tramp
-.\#*
-
-# Org-mode
-.org-id-locations
-*_archive
-
-# flymake-mode
-*_flymake.*
-
-# eshell files
-/eshell/history
-/eshell/lastdir
-
-# elpa packages
-/elpa/
-
-# reftex files
-*.rel
-
-# AUCTeX auto folder
-/auto/
-
-# cask packages
-.cask/
-dist/
-
-# Flycheck
-flycheck_*.el
-
-# server auth directory
-/server/
-
-# projectiles files and dirs
-.projectile
-.project
-.idea/
-.buildconfig
-
-# directory configuration
-.dir-locals.el
-
-# network security
-/network-security.data
-
-# build dir
+# build
 build/
 bin/
-
-# gradle
+out/
 .gradle/
-release
-.idea
-savegames
-## 注意 audio音频暂时不提交。
-data/audio
-#data/aData
-#data/gData
-#data/modules
+classes/
 
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
 
+# runtime artifacts (written next to assets/ during dev runs)
+assets/game.conf.bak
+assets/savegames/
+assets/screenshots/
+
+# user data
+savegames/
+screenshots/
+
+# misc
+*.log
+.DS_Store
+docs-2
+data/

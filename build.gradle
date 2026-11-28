@@ -1,98 +1,98 @@
-// Senlin —— 升级到 Gradle 8.x + JDK 21 环境的构建脚本
-// 说明:
-//   * 原 build.gradle 基于 Gradle 4.8.1, 使用已被 Gradle 7 移除的 `compile` 配置
-//   * 本脚本兼容 Gradle 8.5+(在 JDK 21 上运行 Gradle 本身的最低要求)
-//   * 编译目标仍是 Java 8 字节码(--release 8): 项目依赖的 Slick2D/LWJGL2
-//     官方只支持 Java 8 运行时, 字节码保持 8 是最稳妥的选择
-plugins {
-    id 'java'
-    id 'application'
-}
-
-group = 'pl.isangeles'
-version = '0.1.4'
-
-java {
-    // 项目源码只用了 Java 7 语法(多 catch、钻石操作符), 无 lambda/stream,
-    // 用 --release 8 编译即可; Gradle 8 + JDK 21 下等价于 -source/-target 8 且更严格
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
-
-compileJava.options.encoding = 'UTF-8'
-compileTestJava.options.encoding = 'UTF-8'
-
-application {
-    mainClass = 'pl.isangeles.senlin.SenlinGame'
-    // 若尝试在 JDK 17/21 上直接运行游戏(LWJGL2 未官方支持, 见迁移说明),
-    // 解开下面注释, 用于绕过强封装反射限制:
-    // applicationDefaultJvmArgs = [
-    //     '--add-opens=java.base/java.lang=ALL-UNNAMED',
-    //     '--add-opens=java.desktop/java.awt=ALL-UNNAMED',
-    //     '--add-opens=java.desktop/sun.awt=ALL-UNNAMED',
-    //     '--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED',
-    //     '--add-opens=java.desktop/sun.awt.windows=ALL-UNNAMED'
-    // ]
-}
-
-repositories {
-    maven { url 'https://maven.aliyun.com/repository/public' }
-    maven { url 'https://maven.aliyun.com/repository/central' }
-    maven { url 'https://maven.aliyun.com/repository/jcenter' }
-    maven { url 'https://maven.aliyun.com/repository/google' }
-    maven { url 'https://maven.aliyun.com/repository/spring/' }
-    // 原 flatDir 写法 Gradle 8 仍支持, 但 files(...) 写法更直观且不依赖仓库解析
-    mavenLocal()
-    mavenCentral()
-    maven {
-        url = uri("https://plugins.gradle.org/m2/")
+// ============================================================
+// Senlin —— 标准 LibGDX 项目根构建脚本
+// 结构: core(游戏+引擎) / lwjgl3(桌面启动器) / assets(游戏资源)
+// LibGDX 1.13.1 + Gradle 8.10.2 + JDK 17+(21 可用)
+// ============================================================
+allprojects {
+    version = '1.0.0'
+    ext {
+        gdxVersion = '1.13.1'
     }
-    google()
-    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
-    maven { url 'https://oss.sonatype.org/content/repositories/releases/' }
+
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://plugins.gradle.org/m2/' }
+        mavenCentral()
+    }
 }
 
-dependencies {
-    // 原脚本只声明了 5 个 jar, 而 slick 运行时还需要:
-    //   - ibxm.jar      (Slick 内部 Music/MOD 播放)
-    //   - lwjgl_util.jar(Slick 部分工具类引用 org.lwjgl.util.glu)
-    //   - jnlp.jar / slick-examples.jar / tinylinepp.jar / lwjgl_util_applet.jar 与运行无关, 不再打包
-    // 注意: 原 build.gradle 里 jakarta.xml.soap-api 1.4.2 只是为了在 JDK 11+ 上
-    // 编译 javax.xml.soap.Node 这个错误用法(JDK 11 移除了 java.xml.ws 模块);
-    // 正确修法是把 66 处 javax.xml.soap.Node 改为 org.w3c.dom.Node(常量值相同),
-    // 改完后此依赖可直接删除。
-    implementation files(
-            'lib/slick.jar',
-            'lib/lwjgl.jar',
-            'lib/lwjgl_util.jar',
-            'lib/jinput.jar',
-            'lib/ibxm.jar',
-            'lib/jogg-0.0.7.jar',
-            'lib/jorbis-0.0.15.jar'
-    )
+project(":core") {
+    apply plugin: 'java-library'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+    jar { archiveBaseName = 'senlin-core' }
+
+    dependencies {
+        api "com.badlogicgames.gdx:gdx:$gdxVersion"
+        api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    }
 }
 
-jar {
-    archiveBaseName = 'Senlin'          // Gradle 8 中 baseName 已移除, 必须用 archiveBaseName
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        (configurations.runtimeClasspath).collect {   // Gradle 7+ 中 configurations.runtime 已移除
-            it.isDirectory() ? it : zipTree(it)
+project(":lwjgl3") {
+    apply plugin: 'java-library'
+    apply plugin: 'application'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+    jar {
+        archiveBaseName = 'senlin-lwjgl3'
+        manifest {
+            attributes 'Main-Class': 'pl.isangeles.senlin.lwjgl3.DesktopLauncher'
         }
     }
-    manifest {
-        attributes 'Main-Class': 'pl.isangeles.senlin.SenlinGame'
-    }
-}
 
-// 游戏运行时依赖工作目录下的 data/(含 aData/gData 归档)、natives/、game.conf、icon.png,
-// 所以用 application 插件打 zip/tar 分发包时, 把这些运行资源一并带上:
-distributions {
-    main {
-        contents {
-            from('.') {
-                include 'data/**', 'natives/**', 'game.conf', 'icon.png'
+    application {
+        mainClass = 'pl.isangeles.senlin.lwjgl3.DesktopLauncher'
+    }
+
+    dependencies {
+        implementation project(':core')
+        implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+        implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+        implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+    }
+
+    // 桌面运行: assets 目录在 classpath 上, 数据通过 Gdx.files.internal 读取
+    sourceSets.main.resources.srcDirs += [file('../assets')]
+
+    tasks.named('run') {
+        workingDir = projectDir
+    }
+
+    // 分发包: assets 与桌面启动器一起打包
+    distributions {
+        main {
+            contents {
+                from(files('../assets')) { into 'assets' }
             }
         }
     }
+}
+
+tasks.register('runDesktop', JavaExec) {
+    group = 'senlin'
+    description = 'Run the desktop game'
+    dependsOn ":lwjgl3:classes"
+    mainClass = 'pl.isangeles.senlin.lwjgl3.DesktopLauncher'
+    classpath = project(":lwjgl3").sourceSets.main.runtimeClasspath
+    // assets/ 作为工作目录: game.conf 可直接读写, 资源同时也在 classpath 上
+    workingDir = rootProject.file('assets')
+}
+
+tasks.register('cleanAll', Delete) {
+    group = 'senlin'
+    delete layout.projectDirectory.dir('core/build')
+    delete layout.projectDirectory.dir('lwjgl3/build')
 }
