@@ -1,0 +1,138 @@
+/*
+ * BasicGameState.java
+ *
+ * Game state backed by com.badlogic.gdx.Screen lifecycle, replacing
+ * org.newdawn.slick.state.BasicGameState. Method signatures follow the
+ * Slick2D surface used by the game states
+ * (init/render/update/getID, container + game + graphics).
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ */
+package pl.isangeles.senlin.engine;
+
+/** Single game state (menu, world, loading screen...). */
+public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseListener, KeyListener {
+  /** Cached game container passed to slick-style callbacks. */
+  protected GameContainer container;
+  /** Cached state game passed to slick-style callbacks. */
+  protected StateBasedGame game;
+
+  /**
+   * Initializes state, mirrors slick init(container, game).
+   *
+   * @param container Game container
+   * @param game State game
+   * @throws GameException On init failure
+   */
+  public abstract void init(GameContainer container, StateBasedGame game) throws GameException;
+
+  /**
+   * Renders state, mirrors slick render(container, game, g).
+   *
+   * @param container Game container
+   * @param game State game
+   * @param g Painter
+   * @throws GameException On render failure
+   */
+  public abstract void render(GameContainer container, StateBasedGame game, Painter g)
+      throws GameException;
+
+  /**
+   * Updates state, mirrors slick update(container, game, delta).
+   *
+   * @param container Game container
+   * @param game State game
+   * @param delta Time in milliseconds since last frame
+   * @throws GameException On update failure
+   */
+  public abstract void update(GameContainer container, StateBasedGame game, int delta)
+      throws GameException;
+
+  /**
+   * Returns state id (used by StateBasedGame.enterState).
+   *
+   * @return State id
+   */
+  public abstract int getID();
+
+  // ---- slick input listener defaults (states override what they need) ----
+
+  @Override
+  public void mouseWheelMoved(int change) {}
+
+  @Override
+  public void mouseClicked(int button, int x, int y, int clickCount) {}
+
+  @Override
+  public void mousePressed(int button, int x, int y) {}
+
+  @Override
+  public void mouseReleased(int button, int x, int y) {}
+
+  @Override
+  public void mouseDragged(int oldx, int oldy, int newx, int newy) {}
+
+  @Override
+  public void mouseMoved(int oldx, int oldy, int newx, int newy) {}
+
+  @Override
+  public void keyPressed(int key, char c) {}
+
+  @Override
+  public void keyReleased(int key, char c) {}
+
+  @Override
+  public void inputStarted() {}
+
+  @Override
+  public void inputEnded() {}
+
+  @Override
+  public boolean isAcceptingInput() {
+    // events only reach the active state, like the slick container did
+    return game != null && game.getScreen() == this;
+  }
+
+  @Override
+  public void setInput(GameInput input) {}
+
+  // ---- libGDX Screen lifecycle bridging ----
+
+  @Override
+  public void show() {
+    // state re-entry hook (slick enter(container, game)); game states do not
+    // override enter, so nothing to do here
+  }
+
+  @Override
+  public void render(float delta) {
+    Painter painter = container.getGraphics();
+    painter.beginFrame();
+    try {
+      update(container, game, Math.round(delta * 1000f));
+      render(container, game, painter);
+    } catch (GameException e) {
+      throw new com.badlogic.gdx.utils.GdxRuntimeException("State render/update failure", e);
+    } finally {
+      painter.endFrame();
+    }
+  }
+
+  @Override
+  public void resize(int width, int height) {}
+
+  @Override
+  public void pause() {}
+
+  @Override
+  public void resume() {}
+
+  @Override
+  public void hide() {}
+
+  @Override
+  public void dispose() {}
+}
