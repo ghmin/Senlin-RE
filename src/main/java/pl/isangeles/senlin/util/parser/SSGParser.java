@@ -111,7 +111,7 @@ public final class SSGParser {
     NodeList scenariosList = scenariosE.getElementsByTagName("scenario");
     for (int i = 0; i < scenariosList.getLength(); i++) {
       Node scenarioNode = scenariosList.item(i);
-      if (scenarioNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (scenarioNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element scenarioE = (Element) scenarioNode;
         /*
            scenarios.add(getSavedScenario(scenarioE, gc));
@@ -193,7 +193,7 @@ public final class SSGParser {
     NodeList attList = attMemoryE.getElementsByTagName("object");
     for (int i = 0; i < attList.getLength(); i++) {
       Node objectNode = attList.item(i);
-      if (objectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element objectE = (Element) objectNode;
         String id = objectE.getTextContent();
         Attitude att = Attitude.fromString(objectE.getAttribute("attitude"));
@@ -235,7 +235,7 @@ public final class SSGParser {
     NodeList scriptsNl = scriptsE.getElementsByTagName("script");
     for (int i = 0; i < scriptsNl.getLength(); i++) {
       Node scriptNode = scriptsNl.item(i);
-      if (scriptNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (scriptNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element scriptE = (Element) scriptNode;
         String scriptId = scriptE.getTextContent();
         long waitTime = Long.parseLong(scriptE.getAttribute("wait"));
@@ -257,7 +257,7 @@ public final class SSGParser {
     NodeList subareasNl = subareasE.getElementsByTagName("area");
     for (int i = 0; i < subareasNl.getLength(); i++) {
       Node areaNode = subareasNl.item(i);
-      if (areaNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (areaNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element areaE = (Element) areaNode;
         String areaId = areaE.getAttribute("id");
         Area targetArea = scenario.getSubArea(areaId);
@@ -293,7 +293,7 @@ public final class SSGParser {
     NodeList charactersList = charactersE.getElementsByTagName("character");
     for (int i = 0; i < charactersList.getLength(); i++) {
       Node characterNode = charactersList.item(i);
-      if (characterNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (characterNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element characterE = (Element) characterNode;
         Character npc = getCharFromSave(characterE, gc);
         npcs.add(npc);
@@ -317,7 +317,7 @@ public final class SSGParser {
     NodeList objectsList = objectsE.getElementsByTagName("object");
     for (int i = 0; i < objectsList.getLength(); i++) {
       Node objectNode = objectsList.item(i);
-      if (objectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element objectE = (Element) objectNode;
         TargetableObject object = ObjectsBase.get(objectE.getAttribute("id"));
         object.setPosition(new TilePosition(objectE.getAttribute("position")));
@@ -346,7 +346,7 @@ public final class SSGParser {
     NodeList aQuestsList = aQuestsE.getElementsByTagName("quest");
     for (int i = 0; i < aQuestsList.getLength(); i++) {
       Node questNode = aQuestsList.item(i);
-      if (questNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (questNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element questE = (Element) questNode;
         String questId = questE.getAttribute("id");
         Quest quest = QuestsBase.get(questId);
@@ -354,7 +354,7 @@ public final class SSGParser {
         NodeList objectivesList = questNode.getChildNodes();
         for (int j = 0; j < objectivesList.getLength(); j++) {
           Node objectiveNode = objectivesList.item(j);
-          if (objectiveNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+          if (objectiveNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
             Element objectiveE = (Element) objectiveNode;
             Objective objective = quest.getCurrentObjectives().get(j);
             objective.setComplete(Boolean.parseBoolean(objectiveE.getAttribute("complete")));
@@ -371,7 +371,7 @@ public final class SSGParser {
     NodeList cQuestsList = cQuestsE.getElementsByTagName("quest");
     for (int i = 0; i < cQuestsList.getLength(); i++) {
       Node questNode = cQuestsList.item(i);
-      if (questNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (questNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element questE = (Element) questNode;
         String questId = questE.getTextContent();
         Quest quest = QuestsBase.get(questId);
@@ -394,7 +394,7 @@ public final class SSGParser {
     NodeList flagsList = flagsE.getElementsByTagName("flag");
     for (int i = 0; i < flagsList.getLength(); i++) {
       Node flagNode = flagsList.item(i);
-      if (flagNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (flagNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element flagE = (Element) flagNode;
         flags.add(flagE.getTextContent());
       }
@@ -412,7 +412,7 @@ public final class SSGParser {
     NodeList effectsNl = effectsE.getElementsByTagName("effect");
     for (int i = 0; i < effectsNl.getLength(); i++) {
       Node effectNode = effectsNl.item(i);
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element effectE = (Element) effectNode;
         try {
           String effectId = effectE.getTextContent();
@@ -449,7 +449,7 @@ public final class SSGParser {
     NodeList itemsList = itemsE.getElementsByTagName("item");
     for (int i = 0; i < itemsList.getLength(); i++) {
       Node itemNode = itemsList.item(0);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element itemE = (Element) itemNode;
         int amount = 1;
         if (itemE.hasAttribute("amount")) amount = Integer.parseInt(itemE.getAttribute("amount"));
@@ -525,7 +525,7 @@ public final class SSGParser {
     NodeList slotsList = slotsE.getElementsByTagName("slot");
     for (int i = 0; i < slotsList.getLength(); i++) {
       Node slotNode = slotsList.item(i);
-      if (slotNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (slotNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element slotE = (Element) slotNode;
         try {
           String slotContent = slotE.getTextContent();
@@ -554,7 +554,7 @@ public final class SSGParser {
     NodeList slotsList = slotsE.getElementsByTagName("slot");
     for (int i = 0; i < slotsList.getLength(); i++) {
       Node slotNode = slotsList.item(i);
-      if (slotNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (slotNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element slotE = (Element) slotNode;
         try {
           String slotContent = slotE.getTextContent();

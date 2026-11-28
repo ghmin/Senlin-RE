@@ -75,7 +75,7 @@ public final class SkillParser {
     for (int j = 0; j < enl.getLength(); j++) {
       Node effectNode = enl.item(j);
       // Iterating effects
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element effect = (Element) effectNode;
         String effectId = effect.getTextContent();
         effects.add(effectId);
@@ -128,7 +128,7 @@ public final class SkillParser {
     for (int j = 0; j < enl.getLength(); j++) {
       Node effectNode = enl.item(j);
       // Iterating effects
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element effectE = (Element) effectNode;
         String effectId = effectE.getTextContent();
         effects.add(effectId);
@@ -163,7 +163,7 @@ public final class SkillParser {
     for (int j = 0; j < enl.getLength(); j++) {
       Node effectNode = enl.item(j);
       // Iterating effects
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element effectE = (Element) effectNode;
         String effectId = effectE.getTextContent();
         effects.add(effectId);

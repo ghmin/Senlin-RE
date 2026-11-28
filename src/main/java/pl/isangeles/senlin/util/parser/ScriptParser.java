@@ -56,7 +56,7 @@ public final class ScriptParser {
     NodeList sriptsNl = scriptsE.getElementsByTagName("script");
     for (int j = 0; j < sriptsNl.getLength(); j++) {
       Node scriptNode = sriptsNl.item(j);
-      if (scriptNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (scriptNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element scriptE = (Element) scriptNode;
         try {
           String scriptName = scriptE.getTextContent();

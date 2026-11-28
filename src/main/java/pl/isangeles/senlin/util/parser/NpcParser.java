@@ -170,7 +170,7 @@ public final class NpcParser {
 
     for (int j = 0; j < skillList.getLength(); j++) {
       Node skillNode = skillList.item(j);
-      if (skillNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (skillNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element skillE = (Element) skillNode;
         skills.add(skillE.getTextContent());
       }
@@ -197,7 +197,7 @@ public final class NpcParser {
 
     for (int j = 0; j < effectsList.getLength(); j++) {
       Node effectNode = effectsList.item(j);
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element effectE = (Element) effectNode;
         try {
           effects.put(effectE.getTextContent(), Integer.parseInt(effectE.getAttribute("duration")));
@@ -224,7 +224,7 @@ public final class NpcParser {
     NodeList professionsList = craftingE.getElementsByTagName("profession");
     for (int i = 0; i < professionsList.getLength(); i++) {
       Node professionNode = professionsList.item(i);
-      if (professionNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (professionNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element professionE = (Element) professionNode;
         ProfessionType type = ProfessionType.fromString(professionE.getAttribute("type"));
         ProfessionLevel level = ProfessionLevel.fromString(professionE.getAttribute("level"));
@@ -247,7 +247,7 @@ public final class NpcParser {
     NodeList recipesList = professionE.getElementsByTagName("recipe");
     for (int i = 0; i < recipesList.getLength(); i++) {
       Node recipe = recipesList.item(i);
-      if (recipe.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (recipe.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element recipeE = (Element) recipe;
         recipes.add(RecipesBase.get(recipeE.getTextContent()));
       }
@@ -271,7 +271,7 @@ public final class NpcParser {
       NodeList professionsList = professionsE.getElementsByTagName("profession");
       for (int i = 0; i < professionsList.getLength(); i++) {
         Node professionNode = professionsList.item(i);
-        if (professionNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (professionNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element professionE = (Element) professionNode;
           ProfessionType proType = ProfessionType.fromString(professionE.getAttribute("type"));
           ProfessionLevel proLevel = ProfessionLevel.fromString(professionE.getAttribute("level"));
@@ -289,7 +289,7 @@ public final class NpcParser {
       NodeList recipesList = recipesE.getElementsByTagName("recipe");
       for (int i = 0; i < recipesList.getLength(); i++) {
         Node recipeNode = recipesList.item(i);
-        if (recipeNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (recipeNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element recipeE = (Element) recipeNode;
 
           Node trainReqNode = recipeE.getElementsByTagName("trainReq").item(0);
@@ -311,7 +311,7 @@ public final class NpcParser {
       NodeList skillsList = skillsE.getElementsByTagName("skill");
       for (int i = 0; i < skillsList.getLength(); i++) {
         Node skillNode = skillsList.item(i);
-        if (skillNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (skillNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element skillE = (Element) skillNode;
 
           Node trainReqNode = skillE.getElementsByTagName("trainReq").item(0);
@@ -333,7 +333,7 @@ public final class NpcParser {
       NodeList attributeNl = attributesE.getElementsByTagName("attribute");
       for (int i = 0; i < attributeNl.getLength(); i++) {
         Node attributeNode = attributeNl.item(i);
-        if (attributeNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (attributeNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element attributeE = (Element) attributeNode;
 
           AttributeType attType = AttributeType.fromId(attributeE.getAttribute("type"));
@@ -363,7 +363,7 @@ public final class NpcParser {
     NodeList dialogueNl = dialoguesE.getElementsByTagName("dialogue");
     for (int i = 0; i < dialogueNl.getLength(); i++) {
       Node dialogueNode = dialogueNl.item(i);
-      if (dialogueNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (dialogueNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element dialogueE = (Element) dialogueNode;
 
         String dialogueId = dialogueE.getAttribute("id");

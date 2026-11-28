@@ -79,7 +79,7 @@ public class ItemParser {
       NodeList equipEffectsNl = equipEffectsE.getElementsByTagName("effect");
       for (int i = 0; i < equipEffectsNl.getLength(); i++) {
         Node effectNode = equipEffectsNl.item(i);
-        if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element effectE = (Element) effectNode;
           String effectId = effectE.getTextContent();
           equipEffects.add(effectId);
@@ -93,7 +93,7 @@ public class ItemParser {
       NodeList hitEffectsNl = hitEffectsE.getElementsByTagName("effect");
       for (int i = 0; i < hitEffectsNl.getLength(); i++) {
         Node effectNode = hitEffectsNl.item(i);
-        if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element effectE = (Element) effectNode;
           String effectId = effectE.getTextContent();
           equipEffects.add(effectId);
@@ -149,7 +149,7 @@ public class ItemParser {
       NodeList equipEffectsNl = equipEffectsE.getElementsByTagName("effect");
       for (int i = 0; i < equipEffectsNl.getLength(); i++) {
         Node effectNode = equipEffectsNl.item(i);
-        if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element effectE = (Element) effectNode;
           String effectId = effectE.getTextContent();
           equipEffects.add(effectId);
@@ -206,7 +206,7 @@ public class ItemParser {
       NodeList equipEffectsNl = equipEffectsE.getElementsByTagName("effect");
       for (int i = 0; i < equipEffectsNl.getLength(); i++) {
         Node effectNode = equipEffectsNl.item(i);
-        if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element effectE = (Element) effectNode;
           String effectId = effectE.getTextContent();
           equipEffects.add(effectId);

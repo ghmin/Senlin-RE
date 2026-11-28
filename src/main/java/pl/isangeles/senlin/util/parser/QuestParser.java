@@ -61,7 +61,7 @@ public class QuestParser {
     NodeList stagesList = stagesNode.getChildNodes();
     for (int i = 0; i < stagesList.getLength(); i++) {
       Node stageNode = stagesList.item(i);
-      if (stageNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE)
+      if (stageNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE)
         stages.add(getStageFromNode(stageNode));
     }
 
@@ -93,7 +93,7 @@ public class QuestParser {
     for (int i = 0; i < objectivesList.getLength(); i++) // accepts both objectives and finishers
     {
       Node objectiveNode = objectivesList.item(i);
-      if (objectiveNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectiveNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Objective objective = getObjectiveFromNode(objectiveNode);
         objectives.add(objective);
       }
@@ -146,7 +146,7 @@ public class QuestParser {
     NodeList flagNl = flagsE.getElementsByTagName("flag");
     for (int i = 0; i < flagNl.getLength(); i++) {
       Node flagNode = flagNl.item(i);
-      if (flagNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (flagNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element flagE = (Element) flagNode;
         String flagType = flagE.getAttribute("type");
         String flagTrigger = flagE.getAttribute("on");

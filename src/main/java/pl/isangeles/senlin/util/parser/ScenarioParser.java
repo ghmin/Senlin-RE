@@ -75,7 +75,7 @@ public final class ScenarioParser {
    */
   public static Scenario getScenarioFromNode(Node scenarioNode, GameContainer gc)
       throws SlickException, IOException, FontFormatException {
-    if (scenarioNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+    if (scenarioNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
       Element scenarioE = (Element) scenarioNode;
 
       String id = scenarioE.getAttribute("id");
@@ -91,7 +91,7 @@ public final class ScenarioParser {
       NodeList questsNl = mainareaE.getElementsByTagName("quests").item(0).getChildNodes();
       for (int j = 0; j < questsNl.getLength(); j++) {
         Node questNode = questsNl.item(j);
-        if (questNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (questNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element questE = (Element) questNode;
           String trigger = questE.getAttribute("trigger");
           quests.put(questE.getTextContent(), trigger);
@@ -145,7 +145,7 @@ public final class ScenarioParser {
       NodeList mobsNl = spawnE.getElementsByTagName("mobs");
       for (int j = 0; j < mobsNl.getLength(); j++) {
         Node mobsNode = mobsNl.item(j);
-        if (mobsNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (mobsNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           try {
             SpawnArea area = getSpawnAreaFromNode(mobsNode);
             if (area != null) mobs.add(area);
@@ -158,7 +158,7 @@ public final class ScenarioParser {
       NodeList sObjectsNl = spawnE.getElementsByTagName("sObjects");
       for (int j = 0; j < sObjectsNl.getLength(); j++) {
         Node sObjectNode = sObjectsNl.item(j);
-        if (sObjectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (sObjectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           try {
             SpawnArea area = getSpawnAreaFromNode(sObjectNode);
             if (area != null) mobs.add(area);
@@ -183,7 +183,7 @@ public final class ScenarioParser {
     NodeList npcNl = npcsNode.getChildNodes();
     for (int j = 0; j < npcNl.getLength(); j++) {
       Node npcNode = npcNl.item(j);
-      if (npcNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (npcNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           Element npcE = (Element) npcNode;
           String npcId = npcE.getTextContent();
@@ -225,7 +225,7 @@ public final class ScenarioParser {
     NodeList objectsNl = objectsNode.getChildNodes();
     for (int j = 0; j < objectsNl.getLength(); j++) {
       Node objectNode = objectsNl.item(j);
-      if (objectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
 
           Element objectE = (Element) objectNode;
@@ -254,7 +254,7 @@ public final class ScenarioParser {
     NodeList exitNl = exitsNode.getChildNodes();
     for (int j = 0; j < exitNl.getLength(); j++) {
       Node exitNode = exitNl.item(j);
-      if (exitNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (exitNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           Element exitE = (Element) exitNode;
           String exitToId = exitE.getTextContent();
@@ -289,7 +289,7 @@ public final class ScenarioParser {
     NodeList subareasNl = subareasE.getElementsByTagName("area");
     for (int i = 0; i < subareasNl.getLength(); i++) {
       Node areaNode = subareasNl.item(i);
-      if (areaNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (areaNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           Area area = getAreaFromNode(areaNode, gc);
           subAreas.add(area);
@@ -319,7 +319,7 @@ public final class ScenarioParser {
     NodeList objectsNl = spawnAreaNode.getChildNodes();
     for (int k = 0; k < objectsNl.getLength(); k++) {
       Node objectNode = objectsNl.item(k);
-      if (objectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element mobE = (Element) objectNode;
         int min = 1;
         int max = 1;
@@ -357,7 +357,7 @@ public final class ScenarioParser {
     NodeList musicsNl = musicE.getElementsByTagName("track");
     for (int j = 0; j < musicsNl.getLength(); j++) {
       Node trackNode = musicsNl.item(j);
-      if (trackNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (trackNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element trackE = (Element) trackNode;
         String trackName = trackE.getTextContent();
         String trackCategory = trackE.getAttribute("category");

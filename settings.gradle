@@ -1,0 +1,3 @@
+// Gradle 4.8 时代没有 settings.gradle 也能跑, Gradle 7/8 下缺少它时
+// 项目名会取自目录名(如 Senlin-RE-main), 建议显式声明:
+rootProject.name = 'Senlin-RE'

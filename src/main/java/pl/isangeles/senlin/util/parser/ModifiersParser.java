@@ -67,7 +67,7 @@ public final class ModifiersParser {
     NodeList modifiersNodes = modifiersNode.getChildNodes();
     for (int i = 0; i < modifiersNodes.getLength(); i++) {
       Node modifierNode = modifiersNodes.item(i);
-      if (modifierNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (modifierNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element modifierE = (Element) modifierNode;
 
         ModifierType type = ModifierType.fromString(modifierE.getNodeName());

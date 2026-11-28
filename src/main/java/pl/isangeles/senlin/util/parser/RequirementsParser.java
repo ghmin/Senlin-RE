@@ -63,7 +63,7 @@ public final class RequirementsParser {
     NodeList reqsList = reqsNode.getChildNodes();
     for (int i = 0; i < reqsList.getLength(); i++) {
       Node reqNode = reqsList.item(i);
-      if (reqNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (reqNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           Element reqE = (Element) reqNode;
           switch (reqE.getNodeName()) {

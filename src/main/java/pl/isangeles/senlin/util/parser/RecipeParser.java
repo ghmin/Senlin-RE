@@ -79,7 +79,7 @@ public final class RecipeParser {
     NodeList itemsList = componentsE.getElementsByTagName("item");
     for (int i = 0; i < itemsList.getLength(); i++) {
       Node itemNode = itemsList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element itemE = (Element) itemNode;
         try {
           componentsMap.put(itemE.getTextContent(), Integer.parseInt(itemE.getAttribute("amount")));
@@ -105,7 +105,7 @@ public final class RecipeParser {
     NodeList itemsList = resultE.getElementsByTagName("item");
     for (int i = 0; i < itemsList.getLength(); i++) {
       Node itemNode = itemsList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element itemE = (Element) itemNode;
         try {
           int amount = Integer.parseInt(itemE.getAttribute("amount"));

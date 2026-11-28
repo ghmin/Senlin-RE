@@ -85,7 +85,7 @@ public class DialogueParser {
    */
   private static DialoguePart getDialoguePartFromNode(Node textNode) {
     List<Answer> answersList = new ArrayList<>();
-    if (textNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+    if (textNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
       Element textE = (Element) textNode;
       String id = textE.getAttribute("id");
       String ordinalId = textE.getAttribute("ordinal");
@@ -94,7 +94,7 @@ public class DialogueParser {
       NodeList answers = textE.getElementsByTagName("answer");
       for (int i = 0; i < answers.getLength(); i++) {
         Node answerNode = answers.item(i);
-        if (answerNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (answerNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           answersList.add(getAnswerFromNode(answerNode, id));
         }
       }
@@ -176,7 +176,7 @@ public class DialogueParser {
       NodeList itemsToGiveList = giveE.getChildNodes();
       for (int j = 0; j < itemsToGiveList.getLength(); j++) {
         Node itemNode = itemsToGiveList.item(j);
-        if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element itemE = (Element) itemNode;
           int amount = 1;
           if (itemE.hasAttribute("amount")) {
@@ -196,7 +196,7 @@ public class DialogueParser {
       NodeList itemsToTakeList = takeE.getChildNodes();
       for (int j = 0; j < itemsToTakeList.getLength(); j++) {
         Node itemNode = itemsToTakeList.item(j);
-        if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+        if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
           Element itemE = (Element) itemNode;
           int amount = 1;
           if (itemE.hasAttribute("amount")) {

@@ -111,7 +111,7 @@ public final class DConnector {
       // Puts all nodes inside npcs node to list
       Node npcNode = nList.item(i);
       // Iterates over all nodes inside npcs node
-      if (npcNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (npcNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           NpcPattern npcp = NpcParser.getNpcFromNode(npcNode);
           npcMap.put(npcp.getId(), npcp);
@@ -150,7 +150,7 @@ public final class DConnector {
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
       Node guildNode = nl.item(i);
-      if (guildNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (guildNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Element guild = (Element) guildNode;
         String guildId = guild.getTextContent();
         Guild guildOb = new Guild(guildId);
@@ -184,7 +184,7 @@ public final class DConnector {
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
       Node dialogueNode = nl.item(i);
-      if (dialogueNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (dialogueNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         Dialogue dialogueOb = DialogueParser.getDialogueFromNode(dialogueNode);
 
         dialogsMap.put(dialogueOb.getId(), dialogueOb);
@@ -218,7 +218,7 @@ public final class DConnector {
     // Iterating skills nodes
     for (int i = 0; i < nl.getLength(); i++) {
       Node skillNode = nl.item(i);
-      if (skillNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (skillNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           AttackPattern pattern = SkillParser.getAttackFromNode(skillNode);
           attacksMap.put(pattern.getId(), pattern);
@@ -256,7 +256,7 @@ public final class DConnector {
     // Iterating skills nodes
     for (int i = 0; i < nl.getLength(); i++) {
       Node skillNode = nl.item(i);
-      if (skillNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (skillNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           BuffPattern pattern = SkillParser.getBuffFromNode(skillNode);
           buffsMap.put(pattern.getId(), pattern);
@@ -292,7 +292,7 @@ public final class DConnector {
     // Iterating skills nodes
     for (int i = 0; i < nl.getLength(); i++) {
       Node skillNode = nl.item(i);
-      if (skillNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (skillNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           PassivePattern pattern = SkillParser.getPassiveFromNode(skillNode);
           passivesMap.put(pattern.getId(), pattern);
@@ -329,7 +329,7 @@ public final class DConnector {
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
       Node effectNode = nl.item(i);
-      if (effectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (effectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         EffectPattern pattern = EffectParser.getEffectFromNode(effectNode);
         effectsMap.put(pattern.getId(), pattern);
       }
@@ -470,7 +470,7 @@ public final class DConnector {
     NodeList questsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < questsList.getLength(); i++) {
       Node questNode = questsList.item(i);
-      if (questNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (questNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           Quest quest = QuestParser.getQuestFromNode(questNode);
           questsMap.put(quest.getId(), quest);
@@ -508,7 +508,7 @@ public final class DConnector {
     NodeList objectsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < objectsList.getLength(); i++) {
       Node objectNode = objectsList.item(i);
-      if (objectNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (objectNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           ObjectPattern pattern = ObjectParser.getObjectFormNode(objectNode);
           objectsMap.put(pattern.getId(), pattern);
@@ -545,7 +545,7 @@ public final class DConnector {
     NodeList weaponsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < weaponsList.getLength(); i++) {
       Node itemNode = weaponsList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           WeaponPattern wp = ItemParser.getWeaponFromNode(itemNode);
           weaponsMap.put(wp.getId(), wp);
@@ -581,7 +581,7 @@ public final class DConnector {
     NodeList armorsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < armorsList.getLength(); i++) {
       Node itemNode = armorsList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           ArmorPattern ap = ItemParser.getArmorFromNode(itemNode);
           armorsMap.put(ap.getId(), ap);
@@ -614,7 +614,7 @@ public final class DConnector {
     NodeList trinketsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < trinketsList.getLength(); i++) {
       Node itemNode = trinketsList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           TrinketPattern tp = ItemParser.getTrinketFromNode(itemNode);
           trinketsMap.put(tp.getId(), tp);
@@ -650,7 +650,7 @@ public final class DConnector {
     NodeList miscList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < miscList.getLength(); i++) {
       Node itemNode = miscList.item(i);
-      if (itemNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (itemNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           MiscPattern mp = ItemParser.getMiscFromNode(itemNode);
           miscMap.put(mp.getId(), mp);
@@ -686,7 +686,7 @@ public final class DConnector {
     NodeList recipesList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < recipesList.getLength(); i++) {
       Node recipeNode = recipesList.item(i);
-      if (recipeNode.getNodeType() == javax.xml.soap.Node.ELEMENT_NODE) {
+      if (recipeNode.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
         try {
           recipes.add(RecipeParser.getRecipeFromNode(recipeNode));
         } catch (NullPointerException e) {
