@@ -301,6 +301,27 @@ public class Image {
   }
 
   /**
+   * Returns a copy of the texture region oriented for standard libGDX scene2d
+   * (vis-ui) rendering.
+   *
+   * Engine regions are flipY-ed at load time because the game painter uses a
+   * y-down camera (Slick2D parity). The vis-ui Stage, however, renders with a
+   * NORMAL y-up camera, so feeding it the engine region shows the image
+   * vertically mirrored (the "upside-down portrait" bug). This method swaps
+   * v/v2 back on a copy; the engine region itself is untouched.
+   *
+   * @return Region suitable for TextureRegionDrawable / scene2d widgets
+   */
+  public com.badlogic.gdx.graphics.g2d.TextureRegion getScene2dRegion() {
+    com.badlogic.gdx.graphics.g2d.TextureRegion scene2d =
+        new com.badlogic.gdx.graphics.g2d.TextureRegion(region);
+    if (scene2d.isFlipY()) {
+      scene2d.flip(false, true); // involution: restores y-up orientation
+    }
+    return scene2d;
+  }
+
+  /**
    * Replaces texture region of this image.
    *
    * @param region New texture region

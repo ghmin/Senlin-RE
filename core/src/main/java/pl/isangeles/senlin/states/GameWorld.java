@@ -138,6 +138,18 @@ public class GameWorld extends BasicGameState implements SaveElement {
   public void setGui(UserInterface gui) {
     ui = gui;
   }
+  /** DIAG: opens the quest journal (autopilot visual verification). */
+  public void diagOpenJournal() {
+    if (ui != null) ui.diagOpenJournal();
+  }
+  /** DIAG: opens the wait window (autopilot visual verification). */
+  public void diagOpenWait() {
+    if (ui != null) ui.diagOpenWait();
+  }
+  /** DIAG: closes all migrated vis-ui windows. */
+  public void diagCloseVisWindows() {
+    if (ui != null) ui.diagCloseVisWindows();
+  }
   /**
    * Sets specified CLI as game CLI
    *
@@ -222,6 +234,62 @@ public class GameWorld extends BasicGameState implements SaveElement {
       g.resetTransform();
       day.draw();
       ui.draw(g);
+      // DIAG probe: world census + camera, once
+      if (pl.isangeles.senlin.util.Diag.ON) {
+        if (pl.isangeles.senlin.util.Diag.uiOnceProbe("gameworld.census")) {
+          pl.isangeles.senlin.util.Diag.raw(
+              "gameworld | objects="
+                  + area.getObjects().size()
+                  + " npcs="
+                  + area.getNpcs().size()
+                  + " exits="
+                  + area.getExits().size()
+                  + " playerPos="
+                  + player.getPosition()[0]
+                  + ","
+                  + player.getPosition()[1]
+                  + " camPos="
+                  + ui.getCamera().getPos().x
+                  + ","
+                  + ui.getCamera().getPos().y
+                  + " camZoom="
+                  + ui.getCamera().getZoom()
+                  + " mapRenderType="
+                  + Settings.getMapRenderType()
+                  + " fowType="
+                  + Settings.getFowType());
+          int drawnObjects = 0;
+          for (TargetableObject object : area.getObjects()) {
+            if (player.isNearby(object)) drawnObjects++;
+          }
+          int drawnNpcs = 0;
+          for (Character npc : area.getNpcs()) {
+            if (player.isNearby(npc)) drawnNpcs++;
+          }
+          pl.isangeles.senlin.util.Diag.raw(
+              "gameworld | nearby(drawn) objects="
+                  + drawnObjects
+                  + " npcs="
+                  + drawnNpcs);
+          // control draw: known-good tile texture at player world pos
+          try {
+            pl.isangeles.senlin.engine.Image ctrl =
+                new pl.isangeles.senlin.engine.Image("graphic/sprite/avatar/f-cloth-1222211-80x90.png");
+            ctrl.draw(player.getPosition()[0], player.getPosition()[1], 1.5f);
+            pl.isangeles.senlin.util.Diag.raw(
+                "gameworld | CONTROL draw full sheet at player pos ("
+                    + player.getPosition()[0]
+                    + ","
+                    + player.getPosition()[1]
+                    + ") size "
+                    + ctrl.getWidth()
+                    + "x"
+                    + ctrl.getHeight());
+          } catch (Exception e) {
+            pl.isangeles.senlin.util.Diag.raw("gameworld | CONTROL draw failed: " + e);
+          }
+        }
+      }
 
       if (ui.takeScreenshotReq()) {
         try {
@@ -444,6 +512,15 @@ public class GameWorld extends BasicGameState implements SaveElement {
   @Override
   public int getID() {
     return 2;
+  }
+  /* (non-Javadoc)
+   * @see pl.isangeles.senlin.engine.BasicGameState#visUiRoot()
+   */
+  @Override
+  protected com.badlogic.gdx.scenes.scene2d.ui.Table visUiRoot() {
+    // game-world vis-ui window layer: hosts the migrated in-game popups
+    // (in-game menu, journal, wait/rest window) on the shared stage
+    return pl.isangeles.senlin.gui.visui.GameWindows.root();
   }
   /* (non-Javadoc)
    * @see pl.isangeles.senlin.data.save.SaveElement#getSave(org.w3c.dom.Document)

@@ -592,4 +592,19 @@ public class UserInterface implements MouseListener, KeyListener, SaveElement {
   private void hideMenu() {
     igMenu.close();
   }
+  // ---- diagnostics-only hooks (autopilot visual verification) ----
+  /** DIAG: opens the quest journal window (vis-ui pilot verification). */
+  public void diagOpenJournal() {
+    journal.open();
+  }
+  /** DIAG: opens the wait window (vis-ui pilot verification). */
+  public void diagOpenWait() {
+    waitWin.open(false);
+  }
+  /** DIAG: closes all migrated vis-ui windows. */
+  public void diagCloseVisWindows() {
+    journal.close();
+    waitWin.close();
+    igMenu.close();
+  }
 }

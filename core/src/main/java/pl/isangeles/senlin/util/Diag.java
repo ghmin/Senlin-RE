@@ -272,4 +272,15 @@ public final class Diag {
   private static String fmt(float v) {
     return String.format("%.3f", v);
   }
+
+  /** Probe helper: true only the first time per tag (probe gate, no logging). */
+  public static boolean uiOnceProbe(String tag) {
+    return ON && onceTags.add(tag);
+  }
+
+  /** Probe helper: raw log line. */
+  public static void raw(String msg) {
+    if (!ON) return;
+    Gdx.app.log("DIAG", msg);
+  }
 }

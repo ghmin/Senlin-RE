@@ -108,6 +108,45 @@ public class DynamicAvatar extends CharacterAvatar {
     head.draw(x, y);
     ttf.drawString(x, (y - head.getDis(25)), character.getName());
     if (weapon != null) weapon.draw(x, y);
+    // DIAG probe: log the actual region + draw rect of torso sprite (once)
+    if (pl.isangeles.senlin.util.Diag.ON) {
+      String tag = "avatar.torso." + character.getId();
+      if (pl.isangeles.senlin.util.Diag.uiOnceProbe(tag)) {
+        com.badlogic.gdx.graphics.g2d.TextureRegion r =
+            torso.getCurrentSprite().getRegion();
+        if (r == null) {
+          pl.isangeles.senlin.util.Diag.ui(tag, false, x, y, 0, 0);
+        } else {
+          pl.isangeles.senlin.util.Diag.ui(
+              tag + " region",
+              true,
+              r.getRegionX(),
+              r.getRegionY(),
+              r.getRegionWidth(),
+              r.getRegionHeight());
+          pl.isangeles.senlin.util.Diag.ui(
+              tag + " drawRect", true, x, y, torso.getScale() * 1.5f * r.getRegionWidth(),
+              torso.getScale() * 1.5f * r.getRegionHeight());
+          pl.isangeles.senlin.util.Diag.tex(tag + " tex", r.getTexture());
+          pl.isangeles.senlin.util.Diag.raw(
+              tag
+                  + " uv=[u="
+                  + r.getU()
+                  + " v="
+                  + r.getV()
+                  + " u2="
+                  + r.getU2()
+                  + " v2="
+                  + r.getV2()
+                  + "] flipY="
+                  + r.isFlipY()
+                  + " scale="
+                  + torso.getScale()
+                  + " charPos="
+                  + character.getPosition());
+        }
+      }
+    }
   }
   /**
    * Updates avatar animations

@@ -30,6 +30,7 @@ import pl.isangeles.senlin.states.LoadMenu;
 import pl.isangeles.senlin.states.MainMenu;
 import pl.isangeles.senlin.states.NewGameMenu;
 import pl.isangeles.senlin.states.SettingsMenu;
+import pl.isangeles.senlin.states.GameWorld;
 import pl.isangeles.senlin.util.Diag;
 
 /**
@@ -114,18 +115,46 @@ public class SenlinGame extends StateBasedGame {
     // world load happens between frames; generous gaps
     at.accept(400, () -> Diag.shot("20-world-loading"));
     at.accept(800, () -> Diag.shot("21-gameworld"));
+    // force rain to verify the weather overlay (issue: "rain barely visible")
+    at.accept(
+        810,
+        () -> {
+          pl.isangeles.senlin.core.day.Day day = ((GameWorld) getState(2)).getDay();
+          day.setWeather(pl.isangeles.senlin.core.day.WeatherType.RAIN, 0, 999999);
+          Diag.shot("27-gameworld-rain-start");
+        });
+    at.accept(900, () -> Diag.shot("28-gameworld-rain"));
+    // open the in-game menu with ESC (real key event through the input
+    // multiplexer) and verify the vis-ui window layer
+    at.accept(
+        910,
+        () -> {
+          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
+          proc.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE);
+          proc.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE);
+        });
+    at.accept(970, () -> Diag.shot("29-igmenu-visui"));
+    at.accept(990, () -> click.accept("igmenu.resume"));
+    at.accept(1010, () -> Diag.shot("30-igmenu-after-resume"));
+    // vis-ui pilots: quest journal + wait window
+    at.accept(1020, () -> ((GameWorld) getState(2)).diagOpenJournal());
+    at.accept(1080, () -> Diag.shot("31-journal-visui"));
+    at.accept(1090, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
+    at.accept(1100, () -> ((GameWorld) getState(2)).diagOpenWait());
+    at.accept(1160, () -> Diag.shot("32-waitwindow-visui"));
+    at.accept(1170, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
     // return to main menu programmatically (world exit), then test the
     // settings/load screens and the back-to-menu transition (dark-screen bug)
-    at.accept(810, () -> enterState(0));
-    at.accept(880, () -> Diag.shot("22-mainmenu-after-world"));
-    at.accept(890, () -> click.accept("menu.settings"));
-    at.accept(950, () -> Diag.shot("23-settings-visui"));
-    at.accept(960, () -> click.accept("settings.back"));
-    at.accept(1020, () -> Diag.shot("24-mainmenu-after-settings-back"));
-    at.accept(1030, () -> click.accept("menu.loadGame"));
-    at.accept(1100, () -> Diag.shot("25-loadmenu-visui"));
-    at.accept(1110, () -> click.accept("load.back"));
-    at.accept(1170, () -> Diag.shot("26-mainmenu-final"));
-    at.accept(1200, Gdx.app::exit);
+    at.accept(1180, () -> enterState(0));
+    at.accept(1250, () -> Diag.shot("22-mainmenu-after-world"));
+    at.accept(1260, () -> click.accept("menu.settings"));
+    at.accept(1320, () -> Diag.shot("23-settings-visui"));
+    at.accept(1330, () -> click.accept("settings.back"));
+    at.accept(1390, () -> Diag.shot("24-mainmenu-after-settings-back"));
+    at.accept(1400, () -> click.accept("menu.loadGame"));
+    at.accept(1470, () -> Diag.shot("25-loadmenu-visui"));
+    at.accept(1480, () -> click.accept("load.back"));
+    at.accept(1540, () -> Diag.shot("26-mainmenu-final"));
+    at.accept(1570, Gdx.app::exit);
   }
 }

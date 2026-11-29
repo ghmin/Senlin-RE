@@ -53,10 +53,14 @@ public class Day implements SaveElement {
     phase = new DayPhase();
     time = new WorldTime();
   }
-  /** Draws current weather and day phase filter */
+  /** Draws current day phase filter and weather effect */
   public void draw() {
-    conditions.draw(0, 0);
+    // IMPORTANT: the phase filter (e.g. 45% black night overlay) must be
+    // drawn UNDER the weather animation. The old order (weather, then phase)
+    // darkened the semi-transparent rain streaks by the night filter, which
+    // made night rain almost invisible ("can't tell it's raining").
     phase.draw(0, 0);
+    conditions.draw(0, 0);
   }
   /**
    * Updates day manager

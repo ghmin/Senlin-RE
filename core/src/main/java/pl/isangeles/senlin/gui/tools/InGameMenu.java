@@ -1,156 +1,158 @@
 /*
  * InGameMenu.java
  *
- * Copyright 2017 Dariusz Sikora <dev@isangeles.pl>
+ * In-game menu (resume/save/load/settings/exit) as a vis-ui window.
+ *
+ * The legacy version laid out five hand-drawn buttons with manual
+ * coordinate math (x + getDis(30), y + getDis(80), ...) and polled clicks
+ * in mouseReleased(). This version builds the same menu as a VisWindow
+ * with VisTextButtons and a VisDialog exit confirmation; the public
+ * contract (open/close/isOpenReq/isResumeReq/isSaveReq/isLoadReq/
+ * isSettingsReq/isExitReq/...) is unchanged, so UserInterface, BottomBar
+ * and GameWorld keep working without modification.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
- * MA 02110-1301, USA.
- *
- *
  */
 package pl.isangeles.senlin.gui.tools;
 
-import java.awt.FontFormatException;
-import java.io.IOException;
+import com.kotcrab.vis.ui.widget.VisDialog;
+import com.kotcrab.vis.ui.widget.VisTextButton;
+import com.kotcrab.vis.ui.widget.VisWindow;
 import pl.isangeles.senlin.engine.GameContainer;
-import pl.isangeles.senlin.engine.GameInput;
-import pl.isangeles.senlin.engine.Keys;
-import pl.isangeles.senlin.engine.MouseListener;
 import pl.isangeles.senlin.engine.GameException;
-import pl.isangeles.senlin.engine.MouseOverArea;
-import pl.isangeles.senlin.gui.Button;
-import pl.isangeles.senlin.gui.InterfaceObject;
-import pl.isangeles.senlin.gui.Warning;
-import pl.isangeles.senlin.util.Coords;
-import pl.isangeles.senlin.util.GConnector;
+import pl.isangeles.senlin.engine.GameInput;
+import pl.isangeles.senlin.engine.MouseListener;
+import pl.isangeles.senlin.gui.visui.GameWindows;
+import pl.isangeles.senlin.gui.visui.UiAction;
+import pl.isangeles.senlin.gui.visui.VisUi;
 import pl.isangeles.senlin.util.TConnector;
 
 /**
- * In-game menu class
+ * In-game menu class (vis-ui implementation)
  *
- * @author Isangeles
+ * @author Isangeles / Senlin-RE migration
  */
-class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
-  private Button resume;
-  private Button save;
-  private Button load;
-  private Button settings;
-  private Button exit;
-  private MouseOverArea menuMOA;
-  private Warning menuWarning;
+class InGameMenu implements UiElement, MouseListener {
+  private final VisWindow menu;
+  private final VisDialog exitConfirm;
 
-  private boolean openReq;
   private boolean resumeReq;
   private boolean saveReq;
   private boolean loadReq;
   private boolean settingsReq;
   private boolean exitReq;
+
   /**
    * In-game menu constructor
    *
    * @param gc Game container for superclass
-   * @throws GameException
-   * @throws IOException
-   * @throws FontFormatException
+   * @throws GameException On UI failure
    */
-  public InGameMenu(GameContainer gc) throws GameException, IOException, FontFormatException {
-    super(GConnector.getInput("ui/background/bgInGameMenuDG.png"), "bgIGMenu", false, gc);
-    gc.getInput().addMouseListener(this);
+  public InGameMenu(GameContainer gc) throws GameException {
+    // plain window title (no dedicated lang key in the original menu.lang)
+    menu = new VisWindow("Senlin " + pl.isangeles.senlin.SenlinGame.VERSION);
+    menu.setMovable(false);
+    menu.setResizable(false);
+    menu.defaults().padTop(8).padBottom(8);
 
-    resume =
-        new Button(
-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
-            "buttIGM",
-            false,
-            TConnector.getText("menu", "resName"),
-            gc);
-    save =
-        new Button(
-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
-            "buttIGM",
-            false,
-            TConnector.getText("menu", "sgName"),
-            gc);
-    load =
-        new Button(
-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
-            "buttIGM",
-            false,
-            TConnector.getText("menu", "lgName"),
-            gc);
-    settings =
-        new Button(
-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
-            "buttIGM",
-            false,
-            TConnector.getText("menu", "settName"),
-            gc);
-    exit =
-        new Button(
-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
-            "buttIGM",
-            false,
-            TConnector.getText("menu", "exitName"),
-            gc);
+    VisTextButton resume = addButton(TConnector.getText("menu", "resName"), "igmenu.resume");
+    resume.addListener(
+        new UiAction(
+            () -> {
+              resumeReq = true;
+              close();
+            }));
+    VisTextButton save = addButton(TConnector.getText("menu", "sgName"), "igmenu.save");
+    save.addListener(
+        new UiAction(
+            () -> {
+              saveReq = true;
+            }));
+    VisTextButton load = addButton(TConnector.getText("menu", "lgName"), "igmenu.load");
+    load.addListener(
+        new UiAction(
+            () -> {
+              loadReq = true;
+            }));
+    VisTextButton settings = addButton(TConnector.getText("menu", "settName"), "igmenu.settings");
+    settings.addListener(
+        new UiAction(
+            () -> {
+              settingsReq = true;
+            }));
+    // exit confirmation replaces the legacy Warning popup; built BEFORE the
+    // buttons that reference it (blank-final fields cannot be captured
+    // before definite assignment)
+    exitConfirm =
+        new VisDialog("Senlin " + pl.isangeles.senlin.SenlinGame.VERSION) {
+          @Override
+          public void result(Object object) {
+            if (object instanceof Boolean && (Boolean) object) {
+              exitReq = true;
+              close();
+            }
+          }
+        };
+    exitConfirm.text(TConnector.getText("menu", "warnConf"));
+    exitConfirm.button(TConnector.getText("menu", "yesName"), true);
+    exitConfirm.button(TConnector.getText("menu", "noName"), false);
+    exitConfirm.setMovable(false);
+    exitConfirm.pack();
 
-    menuMOA = new MouseOverArea(gc, this, (int) Coords.getX("BR", 0), (int) Coords.getY("BR", 0));
-    menuWarning = new Warning(gc);
+    VisTextButton exit = addButton(TConnector.getText("menu", "exitName"), "igmenu.exit");
+    exit.addListener(
+        new UiAction(
+            () -> {
+              exitConfirm.show(GameWindows.root().getStage());
+            }));
+
+    menu.pack();
   }
-  /**
-   * Draws menu
-   *
-   * @param x Position on X axis
-   * @param y Position on Y axis
-   */
-  public void draw(float x, float y) {
-    super.draw(x, y, false);
 
-    resume.draw(x + getDis(30), y + getDis(30), false);
-    save.draw(x + getDis(30), y + getDis(80), false);
-    load.draw(x + getDis(30), y + getDis(130), false);
-    settings.draw(x + getDis(30), y + getDis(180), false);
-    exit.draw(x + getDis(30), y + getDis(230), false);
-
-    menuMOA.setLocation(super.x, super.y);
-
-    if (menuWarning.isOpenReq()) menuWarning.draw();
-    if (!menuWarning.isUndecided() && menuWarning.isCancel()) {
-      exitReq = false;
-      menuWarning.close();
+  /** Builds one menu button (uniform width) and registers it for diagnostics. */
+  private VisTextButton addButton(String label, String diagName) {
+    VisTextButton button = new VisTextButton(label);
+    menu.add(button).growX().minWidth(180).height(40).row();
+    if (diagName != null) {
+      VisUi.register(diagName, button);
     }
+    return button;
   }
+
+  /**
+   * Legacy draw hook — the vis-ui stage renders this window on its own, so
+   * this is intentionally empty (kept for the UiElement contract).
+   *
+   * @param x Position on X axis (ignored)
+   * @param y Position on Y axis (ignored)
+   */
+  @Override
+  public void draw(float x, float y) {}
 
   @Override
   public void update() {}
+
   /**
    * Checks if mouse is over menu
    *
    * @return Boolean value
    */
   public boolean isMouseOver() {
-    return menuMOA.isMouseOver();
+    return GameWindows.pointerOver(menu);
   }
+
   /**
    * Checks if exit from game is requested
    *
    * @return Boolean value
    */
   public boolean isExitReq() {
-    if (menuWarning.isAccept()) return exitReq;
-    else return false;
+    return exitReq;
   }
+
   /**
    * Checks if resume game is requested
    *
@@ -173,13 +175,16 @@ class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
   }
 
   public void open() {
-    openReq = true;
+    if (menu.getStage() == null) GameWindows.show(menu);
+    reset();
   }
 
   public void close() {
-    openReq = false;
+    GameWindows.hide(menu);
+    if (exitConfirm.getStage() != null) exitConfirm.hide();
     reset();
   }
+
   /** Resets menu to default state */
   public void reset() {
     resumeReq = false;
@@ -187,8 +192,6 @@ class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
     loadReq = false;
     settingsReq = false;
     exitReq = false;
-    menuWarning.close();
-    menuMOA.setLocation(Coords.getX("BR", 0), Coords.getY("BR", 0));
   }
 
   public void saveReq(boolean saveReq) {
@@ -204,7 +207,7 @@ class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
   }
 
   public boolean isOpenReq() {
-    return openReq;
+    return menu.getStage() != null;
   }
 
   @Override
@@ -215,7 +218,7 @@ class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
 
   @Override
   public boolean isAcceptingInput() {
-    return openReq;
+    return isOpenReq();
   }
 
   @Override
@@ -235,21 +238,14 @@ class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
 
   @Override
   public void mouseReleased(int button, int x, int y) {
-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
-      if (exit.isMouseOver()) {
-        exitReq = true;
-        menuWarning.open(TConnector.getText("menu", "warnConf"));
-      }
-      if (resume.isMouseOver()) {
-        resumeReq = true;
-        close();
-      }
-      if (save.isMouseOver()) saveReq = true;
-      if (load.isMouseOver()) loadReq = true;
-      if (settings.isMouseOver()) settingsReq = true;
-    }
+    // clicks are handled by vis-ui buttons; kept for the MouseListener contract
   }
 
   @Override
   public void mouseWheelMoved(int change) {}
+
+  @Override
+  public String toString() {
+    return "InGameMenu[open=" + isOpenReq() + "]";
+  }
 }

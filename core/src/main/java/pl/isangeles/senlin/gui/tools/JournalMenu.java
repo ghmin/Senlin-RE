@@ -1,214 +1,187 @@
 /*
  * JournalMenu.java
  *
- * Copyright 2017 Dariusz Sikora <dev@isangeles.pl>
+ * Quest journal window as a vis-ui window.
+ *
+ * The legacy version drew a ScrollableList, a TextBlock and a close button
+ * with hand-computed offsets; selection was polled in update() through the
+ * custom ScrollableList. This version builds a VisWindow with a scrolling
+ * quest button list (VisScrollPane) and a wrapped description label; the
+ * public contract (open/close/reset/isOpenReq/draw/update/isMouseOver) is
+ * unchanged for UserInterface and BottomBar.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
- * MA 02110-1301, USA.
- *
- *
  */
 package pl.isangeles.senlin.gui.tools;
-import pl.isangeles.senlin.util.Settings;
 
-import pl.isangeles.senlin.engine.GameFont;
-import java.awt.FontFormatException;
-import java.io.IOException;
-import pl.isangeles.senlin.engine.GameContainer;
-import pl.isangeles.senlin.engine.GameInput;
-import pl.isangeles.senlin.engine.Keys;
-import pl.isangeles.senlin.engine.MouseListener;
-import pl.isangeles.senlin.engine.GameException;
-import pl.isangeles.senlin.engine.TextFont;
+import com.badlogic.gdx.utils.Align;
+import com.kotcrab.vis.ui.widget.VisLabel;
+import com.kotcrab.vis.ui.widget.VisScrollPane;
+import com.kotcrab.vis.ui.widget.VisTable;
+import com.kotcrab.vis.ui.widget.VisTextButton;
+import com.kotcrab.vis.ui.widget.VisWindow;
 import pl.isangeles.senlin.core.character.Character;
 import pl.isangeles.senlin.core.quest.Quest;
-import pl.isangeles.senlin.data.GBase;
-import pl.isangeles.senlin.gui.Button;
-import pl.isangeles.senlin.gui.InterfaceObject;
-import pl.isangeles.senlin.gui.ScrollableList;
-import pl.isangeles.senlin.gui.TextBlock;
+import pl.isangeles.senlin.engine.GameContainer;
+import pl.isangeles.senlin.engine.GameException;
+import pl.isangeles.senlin.engine.GameInput;
+import pl.isangeles.senlin.engine.MouseListener;
+import pl.isangeles.senlin.gui.visui.GameWindows;
+import pl.isangeles.senlin.gui.visui.UiAction;
 import pl.isangeles.senlin.states.GameWorld;
-import pl.isangeles.senlin.util.Coords;
-import pl.isangeles.senlin.util.GConnector;
 import pl.isangeles.senlin.util.TConnector;
 
 /**
- * Class for UI journal menu
+ * Quest journal window class (vis-ui implementation)
  *
- * @author Isangeles
+ * @author Isangeles / Senlin-RE migration
  */
-class JournalMenu extends InterfaceObject implements UiElement, MouseListener {
-  private Character player;
-  private GameWorld gw;
-  private ScrollableList questsList;
+class JournalMenu implements UiElement, MouseListener {
+  private final Character player;
+  private final VisWindow window;
+  private final VisTable questListTable;
+  private final VisLabel questDesc;
+
   private Quest selectedQuest;
-  private TextFont ttf;
-  private TextBlock questDesc;
-  private Button closeB;
-  private boolean openReq;
+
   /**
    * Journal menu constructor
    *
    * @param gc Slick game container
+   * @param gw Game world
    * @param player Player character
-   * @throws GameException
-   * @throws IOException
-   * @throws FontFormatException
+   * @throws GameException On UI failure
    */
-  public JournalMenu(GameContainer gc, GameWorld gw, Character player)
-      throws GameException, IOException, FontFormatException {
-    super(GConnector.getInput("ui/background/journalBG.png"), "uiJournalMenuBg", false, gc);
-    gc.getInput().addMouseListener(this);
+  public JournalMenu(GameContainer gc, GameWorld gw, Character player) throws GameException {
     this.player = player;
-    this.gw = gw;
+    window = new VisWindow(TConnector.getText("ui", "jMenuQuests"));
+    window.setMovable(false);
+    window.setResizable(false);
+    window.defaults().pad(6);
 
-    GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+    // ---- left: scrolling quest list ----
+    questListTable = new VisTable();
+    VisScrollPane questListScroll = new VisScrollPane(questListTable);
+    questListScroll.setScrollingDisabled(true, false);
+    questListScroll.setFadeScrollBars(false);
+    window.add(questListScroll).size(240, 340).padRight(12).top();
 
-    questsList = new ScrollableList(10, gc);
-    questDesc = new TextBlock(50, ttf);
-    closeB =
-        new Button(
-            GConnector.getInput("button/buttonS.png"),
-            "uiButtonClose",
-            false,
-            TConnector.getText("ui", "winClose"),
-            gc);
+    // ---- right: description of the selected quest ----
+    questDesc = new VisLabel("", Align.left);
+    questDesc.setWrap(true);
+    window.add(questDesc).size(300, 340).top().row();
+
+    // ---- close button ----
+    VisTextButton closeB = new VisTextButton(TConnector.getText("ui", "winClose"));
+    closeB.addListener(
+        new UiAction(
+            () -> {
+              close();
+            }));
+    window.add(closeB).width(120).height(40).colspan(2).center().row();
+    window.pack();
   }
 
+  /** Fills the quest list (one button per active quest). */
+  private void refreshQuests() {
+    questListTable.clear();
+    for (Quest quest : player.getQuests()) {
+      Quest questRef = quest;
+      VisTextButton questB = new VisTextButton(questRef.getName());
+      questB.getLabel().setAlignment(Align.left);
+      questB.addListener(
+          new UiAction(
+              () -> {
+                selectedQuest = questRef;
+                StringBuilder sb = new StringBuilder();
+                for (String infoLine : questRef.getInfo()) {
+                  if (sb.length() > 0) sb.append("\n\n");
+                  sb.append(infoLine);
+                }
+                questDesc.setText(sb.toString());
+              }));
+      questListTable.add(questB).growX().height(36).row();
+    }
+    questListTable.pack();
+  }
+
+  /** Legacy draw hook — the vis-ui stage renders this window (intentionally empty). */
   @Override
-  public void draw(float x, float y) {
-    super.draw(x, y, false);
-
-    ttf.drawString(x + getDis(90), y + getDis(5), TConnector.getText("ui", "jMenuQuests"));
-
-    int qfFirstX = (int) (x + getDis(30));
-    int qfFirstY = (int) (y + getDis(20));
-
-    questsList.draw(qfFirstX, qfFirstY, false);
-
-    questDesc.draw(x + getDis(285), y + getDis(20));
-    closeB.draw(x + getDis(580), y + getDis(440), false);
-
-    moveMOA(super.x, super.y);
-  }
+  public void draw(float x, float y) {}
 
   @Override
   public void update() {
-    questsList.update();
-
-    Quest quest = (Quest) questsList.getSelected();
-    if (quest != null && selectedQuest != quest) {
-      selectedQuest = quest;
-      questDesc.clear();
-      for (String infoLine : quest.getInfo()) {
-        questDesc.addText(infoLine);
-      }
-    }
+    // legacy polled list selection here; vis-ui buttons select directly
   }
 
   @Override
   public void reset() {
-    moveMOA(Coords.getX("BR", 0), Coords.getY("BR", 0));
     selectedQuest = null;
-    questsList.clear();
-    questDesc.clear();
-    questsList.setFocus(false);
+    questDesc.setText("");
+    refreshQuests();
   }
 
   public void open() {
-    openReq = true;
-    questsList.addAll(player.getQuests());
-    questsList.setFocus(true);
+    if (window.getStage() == null) GameWindows.show(window);
+    refreshQuests();
+    questDesc.setText("");
+    selectedQuest = null;
   }
 
   public void close() {
-    openReq = false;
+    GameWindows.hide(window);
     reset();
   }
 
+  @Override
   public boolean isOpenReq() {
-    return openReq;
+    return window.getStage() != null;
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#inputEnded()
+  /**
+   * Checks if mouse is over window (replaces the inherited MouseOverArea of
+   * the legacy InterfaceObject base).
+   *
+   * @return True if pointer is over the window
    */
+  public boolean isMouseOver() {
+    return GameWindows.pointerOver(window);
+  }
+
   @Override
   public void inputEnded() {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#inputStarted()
-   */
   @Override
-  public void inputStarted() {
-    // TODO Auto-generated method stub
+  public void inputStarted() {}
 
-  }
-
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#isAcceptingInput()
-   */
   @Override
   public boolean isAcceptingInput() {
-    return openReq;
+    return isOpenReq();
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#setInput(org.newdawn.slick.Input)
-   */
   @Override
   public void setInput(GameInput input) {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseClicked(int, int, int, int)
-   */
   @Override
   public void mouseClicked(int button, int x, int y, int clickCount) {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseDragged(int, int, int, int)
-   */
   @Override
   public void mouseDragged(int oldx, int oldy, int newx, int newy) {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseMoved(int, int, int, int)
-   */
   @Override
   public void mouseMoved(int oldx, int oldy, int newx, int newy) {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mousePressed(int, int, int)
-   */
   @Override
   public void mousePressed(int button, int x, int y) {}
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseReleased(int, int, int)
-   */
   @Override
   public void mouseReleased(int button, int x, int y) {
-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
-      if (closeB.isMouseOver()) close();
-    }
+    // handled by vis-ui widgets; kept for the MouseListener contract
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseWheelMoved(int)
-   */
   @Override
   public void mouseWheelMoved(int change) {}
 }

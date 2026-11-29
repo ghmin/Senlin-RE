@@ -146,7 +146,7 @@ public class NewGameMenu extends BasicGameState {
 
     // ---- portrait row ----
     portraitImage =
-        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getRegion()));
+        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getScene2dRegion()));
     prevPortraitB = new VisTextButton("<");
     nextPortraitB = new VisTextButton(">");
     prevPortraitB.addListener(
@@ -249,7 +249,7 @@ public class NewGameMenu extends BasicGameState {
   /** Shows currently selected portrait in the portrait image widget. */
   private void refreshPortrait() {
     portraitImage.setDrawable(
-        new TextureRegionDrawable(portraits.get(imgId).getRegion()));
+        new TextureRegionDrawable(portraits.get(imgId).getScene2dRegion()));
   }
 
   /** Creates the player character and enters the game world (loading screen first). */

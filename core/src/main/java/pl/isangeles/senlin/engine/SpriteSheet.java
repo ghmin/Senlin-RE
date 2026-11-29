@@ -65,13 +65,23 @@ public class SpriteSheet {
     int tilesY = sheet.getRegionHeight() / tileHeight;
     x = Math.floorMod(x, Math.max(1, tilesX));
     y = Math.floorMod(y, Math.max(1, tilesY));
+    // IMPORTANT: slice in IMAGE SPACE of the underlying texture.
+    // The sheet region was flipY-ed at load time (TextureLoader.flip, y-down
+    // painter parity). For a flipY region getRegionY() returns round(v*texH),
+    // i.e. the BOTTOM edge in image space (= texH for a full-image region),
+    // NOT the top edge — offsetting tiles by it pushed every frame outside
+    // the texture (v >= 1.0) and CLAMP_TO_EDGE then sampled the transparent
+    // bottom row of the sheet, which made ALL characters/mobs/effects
+    // invisible while their name labels (drawn separately) stayed visible.
+    // min(u,u2)/min(v,v2) is invariant under flip and always yields the
+    // image-space top-left corner of the sheet.
+    com.badlogic.gdx.graphics.Texture tex = sheet.getTexture();
+    int sheetX = Math.round(Math.min(sheet.getU(), sheet.getU2()) * tex.getWidth());
+    int sheetY = Math.round(Math.min(sheet.getV(), sheet.getV2()) * tex.getHeight());
     com.badlogic.gdx.graphics.g2d.TextureRegion region =
         new com.badlogic.gdx.graphics.g2d.TextureRegion(
-            sheet.getTexture(),
-            sheet.getRegionX() + x * tileWidth,
-            sheet.getRegionY() + y * tileHeight,
-            tileWidth,
-            tileHeight);
+            tex, sheetX + x * tileWidth, sheetY + y * tileHeight, tileWidth, tileHeight);
+    // engine convention: flipY so the tile draws upright under the y-down painter
     return new Image(TextureLoader.flip(region));
   }
 

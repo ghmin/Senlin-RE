@@ -1,0 +1,1423 @@
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/SenlinGame.java b/core/src/main/java/pl/isangeles/senlin/SenlinGame.java
+--- a/core/src/main/java/pl/isangeles/senlin/SenlinGame.java	2026-11-29 14:40:40.412334885 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/SenlinGame.java	2026-11-29 14:40:40.425334956 +0000
+@@ -30,6 +30,7 @@
+ import pl.isangeles.senlin.states.MainMenu;
+ import pl.isangeles.senlin.states.NewGameMenu;
+ import pl.isangeles.senlin.states.SettingsMenu;
++import pl.isangeles.senlin.states.GameWorld;
+ import pl.isangeles.senlin.util.Diag;
+ 
+ /**
+@@ -114,18 +115,46 @@
+     // world load happens between frames; generous gaps
+     at.accept(400, () -> Diag.shot("20-world-loading"));
+     at.accept(800, () -> Diag.shot("21-gameworld"));
++    // force rain to verify the weather overlay (issue: "rain barely visible")
++    at.accept(
++        810,
++        () -> {
++          pl.isangeles.senlin.core.day.Day day = ((GameWorld) getState(2)).getDay();
++          day.setWeather(pl.isangeles.senlin.core.day.WeatherType.RAIN, 0, 999999);
++          Diag.shot("27-gameworld-rain-start");
++        });
++    at.accept(900, () -> Diag.shot("28-gameworld-rain"));
++    // open the in-game menu with ESC (real key event through the input
++    // multiplexer) and verify the vis-ui window layer
++    at.accept(
++        910,
++        () -> {
++          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
++          proc.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE);
++          proc.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE);
++        });
++    at.accept(970, () -> Diag.shot("29-igmenu-visui"));
++    at.accept(990, () -> click.accept("igmenu.resume"));
++    at.accept(1010, () -> Diag.shot("30-igmenu-after-resume"));
++    // vis-ui pilots: quest journal + wait window
++    at.accept(1020, () -> ((GameWorld) getState(2)).diagOpenJournal());
++    at.accept(1080, () -> Diag.shot("31-journal-visui"));
++    at.accept(1090, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
++    at.accept(1100, () -> ((GameWorld) getState(2)).diagOpenWait());
++    at.accept(1160, () -> Diag.shot("32-waitwindow-visui"));
++    at.accept(1170, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
+     // return to main menu programmatically (world exit), then test the
+     // settings/load screens and the back-to-menu transition (dark-screen bug)
+-    at.accept(810, () -> enterState(0));
+-    at.accept(880, () -> Diag.shot("22-mainmenu-after-world"));
+-    at.accept(890, () -> click.accept("menu.settings"));
+-    at.accept(950, () -> Diag.shot("23-settings-visui"));
+-    at.accept(960, () -> click.accept("settings.back"));
+-    at.accept(1020, () -> Diag.shot("24-mainmenu-after-settings-back"));
+-    at.accept(1030, () -> click.accept("menu.loadGame"));
+-    at.accept(1100, () -> Diag.shot("25-loadmenu-visui"));
+-    at.accept(1110, () -> click.accept("load.back"));
+-    at.accept(1170, () -> Diag.shot("26-mainmenu-final"));
+-    at.accept(1200, Gdx.app::exit);
++    at.accept(1180, () -> enterState(0));
++    at.accept(1250, () -> Diag.shot("22-mainmenu-after-world"));
++    at.accept(1260, () -> click.accept("menu.settings"));
++    at.accept(1320, () -> Diag.shot("23-settings-visui"));
++    at.accept(1330, () -> click.accept("settings.back"));
++    at.accept(1390, () -> Diag.shot("24-mainmenu-after-settings-back"));
++    at.accept(1400, () -> click.accept("menu.loadGame"));
++    at.accept(1470, () -> Diag.shot("25-loadmenu-visui"));
++    at.accept(1480, () -> click.accept("load.back"));
++    at.accept(1540, () -> Diag.shot("26-mainmenu-final"));
++    at.accept(1570, Gdx.app::exit);
+   }
+ }
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/core/day/Day.java b/core/src/main/java/pl/isangeles/senlin/core/day/Day.java
+--- a/core/src/main/java/pl/isangeles/senlin/core/day/Day.java	2026-11-29 14:40:40.414334896 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/core/day/Day.java	2026-11-29 14:40:40.426334961 +0000
+@@ -53,10 +53,14 @@
+     phase = new DayPhase();
+     time = new WorldTime();
+   }
+-  /** Draws current weather and day phase filter */
++  /** Draws current day phase filter and weather effect */
+   public void draw() {
+-    conditions.draw(0, 0);
++    // IMPORTANT: the phase filter (e.g. 45% black night overlay) must be
++    // drawn UNDER the weather animation. The old order (weather, then phase)
++    // darkened the semi-transparent rain streaks by the night filter, which
++    // made night rain almost invisible ("can't tell it's raining").
+     phase.draw(0, 0);
++    conditions.draw(0, 0);
+   }
+   /**
+    * Updates day manager
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/core/day/Weather.java b/core/src/main/java/pl/isangeles/senlin/core/day/Weather.java
+--- a/core/src/main/java/pl/isangeles/senlin/core/day/Weather.java	2026-11-29 14:40:40.414334896 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/core/day/Weather.java	2026-11-29 14:40:40.426334961 +0000
+@@ -57,7 +57,10 @@
+     rainFrames[1] = new Image(GConnector.getInput("day/rain/rain02.png"), "rain02", false);
+     rainFrames[2] = new Image(GConnector.getInput("day/rain/rain03.png"), "rain03", false);
+     rainFrames[3] = new Image(GConnector.getInput("day/rain/rain04.png"), "rain04", false);
+-    int[] duration = {300, 300, 300, 300};
++    // 120 ms per frame (~8 FPS): the 300 ms of the original data cycled the
++    // four static streak patterns at 3.3 FPS, which read as a flickering
++    // slideshow instead of falling rain.
++    int[] duration = {120, 120, 120, 120};
+ 
+     rainAnim = new Animation(rainFrames, duration);
+     rainSound = new Sound(AConnector.getInput("effects/rain01.ogg"), "rain01.ogg");
+@@ -70,7 +73,13 @@
+    * @param y
+    */
+   public void draw(float x, float y) {
+-    if (type == WeatherType.RAIN) rainAnim.draw(x, y);
++    if (type == WeatherType.RAIN) {
++      // stretch the 1920x1080 overlay to the actual window, so rain covers
++      // the full screen at any resolution (e.g. fullscreen 2560x1440)
++      rainAnim.draw(
++          x, y, pl.isangeles.senlin.util.Settings.getResolution()[0],
++          pl.isangeles.senlin.util.Settings.getResolution()[1]);
++    }
+   }
+   /**
+    * Updates weather
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/engine/Image.java b/core/src/main/java/pl/isangeles/senlin/engine/Image.java
+--- a/core/src/main/java/pl/isangeles/senlin/engine/Image.java	2026-11-29 14:40:40.416334907 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/engine/Image.java	2026-11-29 14:40:40.429334978 +0000
+@@ -301,6 +301,27 @@
+   }
+ 
+   /**
++   * Returns a copy of the texture region oriented for standard libGDX scene2d
++   * (vis-ui) rendering.
++   *
++   * Engine regions are flipY-ed at load time because the game painter uses a
++   * y-down camera (Slick2D parity). The vis-ui Stage, however, renders with a
++   * NORMAL y-up camera, so feeding it the engine region shows the image
++   * vertically mirrored (the "upside-down portrait" bug). This method swaps
++   * v/v2 back on a copy; the engine region itself is untouched.
++   *
++   * @return Region suitable for TextureRegionDrawable / scene2d widgets
++   */
++  public com.badlogic.gdx.graphics.g2d.TextureRegion getScene2dRegion() {
++    com.badlogic.gdx.graphics.g2d.TextureRegion scene2d =
++        new com.badlogic.gdx.graphics.g2d.TextureRegion(region);
++    if (scene2d.isFlipY()) {
++      scene2d.flip(false, true); // involution: restores y-up orientation
++    }
++    return scene2d;
++  }
++
++  /**
+    * Replaces texture region of this image.
+    *
+    * @param region New texture region
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/engine/SpriteSheet.java b/core/src/main/java/pl/isangeles/senlin/engine/SpriteSheet.java
+--- a/core/src/main/java/pl/isangeles/senlin/engine/SpriteSheet.java	2026-11-29 14:40:40.416334907 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/engine/SpriteSheet.java	2026-11-29 14:40:40.429334978 +0000
+@@ -65,13 +65,23 @@
+     int tilesY = sheet.getRegionHeight() / tileHeight;
+     x = Math.floorMod(x, Math.max(1, tilesX));
+     y = Math.floorMod(y, Math.max(1, tilesY));
++    // IMPORTANT: slice in IMAGE SPACE of the underlying texture.
++    // The sheet region was flipY-ed at load time (TextureLoader.flip, y-down
++    // painter parity). For a flipY region getRegionY() returns round(v*texH),
++    // i.e. the BOTTOM edge in image space (= texH for a full-image region),
++    // NOT the top edge — offsetting tiles by it pushed every frame outside
++    // the texture (v >= 1.0) and CLAMP_TO_EDGE then sampled the transparent
++    // bottom row of the sheet, which made ALL characters/mobs/effects
++    // invisible while their name labels (drawn separately) stayed visible.
++    // min(u,u2)/min(v,v2) is invariant under flip and always yields the
++    // image-space top-left corner of the sheet.
++    com.badlogic.gdx.graphics.Texture tex = sheet.getTexture();
++    int sheetX = Math.round(Math.min(sheet.getU(), sheet.getU2()) * tex.getWidth());
++    int sheetY = Math.round(Math.min(sheet.getV(), sheet.getV2()) * tex.getHeight());
+     com.badlogic.gdx.graphics.g2d.TextureRegion region =
+         new com.badlogic.gdx.graphics.g2d.TextureRegion(
+-            sheet.getTexture(),
+-            sheet.getRegionX() + x * tileWidth,
+-            sheet.getRegionY() + y * tileHeight,
+-            tileWidth,
+-            tileHeight);
++            tex, sheetX + x * tileWidth, sheetY + y * tileHeight, tileWidth, tileHeight);
++    // engine convention: flipY so the tile draws upright under the y-down painter
+     return new Image(TextureLoader.flip(region));
+   }
+ 
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/graphic/DynamicAvatar.java b/core/src/main/java/pl/isangeles/senlin/graphic/DynamicAvatar.java
+--- a/core/src/main/java/pl/isangeles/senlin/graphic/DynamicAvatar.java	2026-11-29 14:40:40.417334913 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/graphic/DynamicAvatar.java	2026-11-29 14:40:40.429334978 +0000
+@@ -108,6 +108,45 @@
+     head.draw(x, y);
+     ttf.drawString(x, (y - head.getDis(25)), character.getName());
+     if (weapon != null) weapon.draw(x, y);
++    // DIAG probe: log the actual region + draw rect of torso sprite (once)
++    if (pl.isangeles.senlin.util.Diag.ON) {
++      String tag = "avatar.torso." + character.getId();
++      if (pl.isangeles.senlin.util.Diag.uiOnceProbe(tag)) {
++        com.badlogic.gdx.graphics.g2d.TextureRegion r =
++            torso.getCurrentSprite().getRegion();
++        if (r == null) {
++          pl.isangeles.senlin.util.Diag.ui(tag, false, x, y, 0, 0);
++        } else {
++          pl.isangeles.senlin.util.Diag.ui(
++              tag + " region",
++              true,
++              r.getRegionX(),
++              r.getRegionY(),
++              r.getRegionWidth(),
++              r.getRegionHeight());
++          pl.isangeles.senlin.util.Diag.ui(
++              tag + " drawRect", true, x, y, torso.getScale() * 1.5f * r.getRegionWidth(),
++              torso.getScale() * 1.5f * r.getRegionHeight());
++          pl.isangeles.senlin.util.Diag.tex(tag + " tex", r.getTexture());
++          pl.isangeles.senlin.util.Diag.raw(
++              tag
++                  + " uv=[u="
++                  + r.getU()
++                  + " v="
++                  + r.getV()
++                  + " u2="
++                  + r.getU2()
++                  + " v2="
++                  + r.getV2()
++                  + "] flipY="
++                  + r.isFlipY()
++                  + " scale="
++                  + torso.getScale()
++                  + " charPos="
++                  + character.getPosition());
++        }
++      }
++    }
+   }
+   /**
+    * Updates avatar animations
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/gui/tools/InGameMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/InGameMenu.java
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/InGameMenu.java	2026-11-29 14:40:40.417334913 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/InGameMenu.java	2026-11-29 14:40:40.430334983 +0000
+@@ -1,156 +1,158 @@
+ /*
+  * InGameMenu.java
+  *
+- * Copyright 2017 Dariusz Sikora <dev@isangeles.pl>
++ * In-game menu (resume/save/load/settings/exit) as a vis-ui window.
++ *
++ * The legacy version laid out five hand-drawn buttons with manual
++ * coordinate math (x + getDis(30), y + getDis(80), ...) and polled clicks
++ * in mouseReleased(). This version builds the same menu as a VisWindow
++ * with VisTextButtons and a VisDialog exit confirmation; the public
++ * contract (open/close/isOpenReq/isResumeReq/isSaveReq/isLoadReq/
++ * isSettingsReq/isExitReq/...) is unchanged, so UserInterface, BottomBar
++ * and GameWorld keep working without modification.
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+  * the Free Software Foundation; either version 2 of the License, or
+  * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program; if not, write to the Free Software
+- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+- * MA 02110-1301, USA.
+- *
+- *
+  */
+ package pl.isangeles.senlin.gui.tools;
+ 
+-import java.awt.FontFormatException;
+-import java.io.IOException;
++import com.kotcrab.vis.ui.widget.VisDialog;
++import com.kotcrab.vis.ui.widget.VisTextButton;
++import com.kotcrab.vis.ui.widget.VisWindow;
+ import pl.isangeles.senlin.engine.GameContainer;
++import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.GameInput;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.MouseListener;
+-import pl.isangeles.senlin.engine.GameException;
+-import pl.isangeles.senlin.engine.MouseOverArea;
+-import pl.isangeles.senlin.gui.Button;
+-import pl.isangeles.senlin.gui.InterfaceObject;
+-import pl.isangeles.senlin.gui.Warning;
+-import pl.isangeles.senlin.util.Coords;
+-import pl.isangeles.senlin.util.GConnector;
++import pl.isangeles.senlin.gui.visui.GameWindows;
++import pl.isangeles.senlin.gui.visui.UiAction;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+ /**
+- * In-game menu class
++ * In-game menu class (vis-ui implementation)
+  *
+- * @author Isangeles
++ * @author Isangeles / Senlin-RE migration
+  */
+-class InGameMenu extends InterfaceObject implements UiElement, MouseListener {
+-  private Button resume;
+-  private Button save;
+-  private Button load;
+-  private Button settings;
+-  private Button exit;
+-  private MouseOverArea menuMOA;
+-  private Warning menuWarning;
++class InGameMenu implements UiElement, MouseListener {
++  private final VisWindow menu;
++  private final VisDialog exitConfirm;
+ 
+-  private boolean openReq;
+   private boolean resumeReq;
+   private boolean saveReq;
+   private boolean loadReq;
+   private boolean settingsReq;
+   private boolean exitReq;
++
+   /**
+    * In-game menu constructor
+    *
+    * @param gc Game container for superclass
+-   * @throws GameException
+-   * @throws IOException
+-   * @throws FontFormatException
++   * @throws GameException On UI failure
+    */
+-  public InGameMenu(GameContainer gc) throws GameException, IOException, FontFormatException {
+-    super(GConnector.getInput("ui/background/bgInGameMenuDG.png"), "bgIGMenu", false, gc);
+-    gc.getInput().addMouseListener(this);
+-
+-    resume =
+-        new Button(
+-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
+-            "buttIGM",
+-            false,
+-            TConnector.getText("menu", "resName"),
+-            gc);
+-    save =
+-        new Button(
+-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
+-            "buttIGM",
+-            false,
+-            TConnector.getText("menu", "sgName"),
+-            gc);
+-    load =
+-        new Button(
+-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
+-            "buttIGM",
+-            false,
+-            TConnector.getText("menu", "lgName"),
+-            gc);
+-    settings =
+-        new Button(
+-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
+-            "buttIGM",
+-            false,
+-            TConnector.getText("menu", "settName"),
+-            gc);
+-    exit =
+-        new Button(
+-            GConnector.getInput("ui/button/buttonMenuSmall.png"),
+-            "buttIGM",
+-            false,
+-            TConnector.getText("menu", "exitName"),
+-            gc);
+-
+-    menuMOA = new MouseOverArea(gc, this, (int) Coords.getX("BR", 0), (int) Coords.getY("BR", 0));
+-    menuWarning = new Warning(gc);
++  public InGameMenu(GameContainer gc) throws GameException {
++    // plain window title (no dedicated lang key in the original menu.lang)
++    menu = new VisWindow("Senlin " + pl.isangeles.senlin.SenlinGame.VERSION);
++    menu.setMovable(false);
++    menu.setResizable(false);
++    menu.defaults().padTop(8).padBottom(8);
++
++    VisTextButton resume = addButton(TConnector.getText("menu", "resName"), "igmenu.resume");
++    resume.addListener(
++        new UiAction(
++            () -> {
++              resumeReq = true;
++              close();
++            }));
++    VisTextButton save = addButton(TConnector.getText("menu", "sgName"), "igmenu.save");
++    save.addListener(
++        new UiAction(
++            () -> {
++              saveReq = true;
++            }));
++    VisTextButton load = addButton(TConnector.getText("menu", "lgName"), "igmenu.load");
++    load.addListener(
++        new UiAction(
++            () -> {
++              loadReq = true;
++            }));
++    VisTextButton settings = addButton(TConnector.getText("menu", "settName"), "igmenu.settings");
++    settings.addListener(
++        new UiAction(
++            () -> {
++              settingsReq = true;
++            }));
++    // exit confirmation replaces the legacy Warning popup; built BEFORE the
++    // buttons that reference it (blank-final fields cannot be captured
++    // before definite assignment)
++    exitConfirm =
++        new VisDialog("Senlin " + pl.isangeles.senlin.SenlinGame.VERSION) {
++          @Override
++          public void result(Object object) {
++            if (object instanceof Boolean && (Boolean) object) {
++              exitReq = true;
++              close();
++            }
++          }
++        };
++    exitConfirm.text(TConnector.getText("menu", "warnConf"));
++    exitConfirm.button(TConnector.getText("menu", "yesName"), true);
++    exitConfirm.button(TConnector.getText("menu", "noName"), false);
++    exitConfirm.setMovable(false);
++    exitConfirm.pack();
++
++    VisTextButton exit = addButton(TConnector.getText("menu", "exitName"), "igmenu.exit");
++    exit.addListener(
++        new UiAction(
++            () -> {
++              exitConfirm.show(GameWindows.root().getStage());
++            }));
++
++    menu.pack();
++  }
++
++  /** Builds one menu button (uniform width) and registers it for diagnostics. */
++  private VisTextButton addButton(String label, String diagName) {
++    VisTextButton button = new VisTextButton(label);
++    menu.add(button).growX().minWidth(180).height(40).row();
++    if (diagName != null) {
++      VisUi.register(diagName, button);
++    }
++    return button;
+   }
++
+   /**
+-   * Draws menu
++   * Legacy draw hook — the vis-ui stage renders this window on its own, so
++   * this is intentionally empty (kept for the UiElement contract).
+    *
+-   * @param x Position on X axis
+-   * @param y Position on Y axis
++   * @param x Position on X axis (ignored)
++   * @param y Position on Y axis (ignored)
+    */
+-  public void draw(float x, float y) {
+-    super.draw(x, y, false);
+-
+-    resume.draw(x + getDis(30), y + getDis(30), false);
+-    save.draw(x + getDis(30), y + getDis(80), false);
+-    load.draw(x + getDis(30), y + getDis(130), false);
+-    settings.draw(x + getDis(30), y + getDis(180), false);
+-    exit.draw(x + getDis(30), y + getDis(230), false);
+-
+-    menuMOA.setLocation(super.x, super.y);
+-
+-    if (menuWarning.isOpenReq()) menuWarning.draw();
+-    if (!menuWarning.isUndecided() && menuWarning.isCancel()) {
+-      exitReq = false;
+-      menuWarning.close();
+-    }
+-  }
++  @Override
++  public void draw(float x, float y) {}
+ 
+   @Override
+   public void update() {}
++
+   /**
+    * Checks if mouse is over menu
+    *
+    * @return Boolean value
+    */
+   public boolean isMouseOver() {
+-    return menuMOA.isMouseOver();
++    return GameWindows.pointerOver(menu);
+   }
++
+   /**
+    * Checks if exit from game is requested
+    *
+    * @return Boolean value
+    */
+   public boolean isExitReq() {
+-    if (menuWarning.isAccept()) return exitReq;
+-    else return false;
++    return exitReq;
+   }
++
+   /**
+    * Checks if resume game is requested
+    *
+@@ -173,13 +175,16 @@
+   }
+ 
+   public void open() {
+-    openReq = true;
++    if (menu.getStage() == null) GameWindows.show(menu);
++    reset();
+   }
+ 
+   public void close() {
+-    openReq = false;
++    GameWindows.hide(menu);
++    if (exitConfirm.getStage() != null) exitConfirm.hide();
+     reset();
+   }
++
+   /** Resets menu to default state */
+   public void reset() {
+     resumeReq = false;
+@@ -187,8 +192,6 @@
+     loadReq = false;
+     settingsReq = false;
+     exitReq = false;
+-    menuWarning.close();
+-    menuMOA.setLocation(Coords.getX("BR", 0), Coords.getY("BR", 0));
+   }
+ 
+   public void saveReq(boolean saveReq) {
+@@ -204,7 +207,7 @@
+   }
+ 
+   public boolean isOpenReq() {
+-    return openReq;
++    return menu.getStage() != null;
+   }
+ 
+   @Override
+@@ -215,7 +218,7 @@
+ 
+   @Override
+   public boolean isAcceptingInput() {
+-    return openReq;
++    return isOpenReq();
+   }
+ 
+   @Override
+@@ -235,21 +238,14 @@
+ 
+   @Override
+   public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
+-      if (exit.isMouseOver()) {
+-        exitReq = true;
+-        menuWarning.open(TConnector.getText("menu", "warnConf"));
+-      }
+-      if (resume.isMouseOver()) {
+-        resumeReq = true;
+-        close();
+-      }
+-      if (save.isMouseOver()) saveReq = true;
+-      if (load.isMouseOver()) loadReq = true;
+-      if (settings.isMouseOver()) settingsReq = true;
+-    }
++    // clicks are handled by vis-ui buttons; kept for the MouseListener contract
+   }
+ 
+   @Override
+   public void mouseWheelMoved(int change) {}
++
++  @Override
++  public String toString() {
++    return "InGameMenu[open=" + isOpenReq() + "]";
++  }
+ }
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java	2026-11-29 14:40:40.417334913 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java	2026-11-29 14:40:40.430334983 +0000
+@@ -1,214 +1,187 @@
+ /*
+  * JournalMenu.java
+  *
+- * Copyright 2017 Dariusz Sikora <dev@isangeles.pl>
++ * Quest journal window as a vis-ui window.
++ *
++ * The legacy version drew a ScrollableList, a TextBlock and a close button
++ * with hand-computed offsets; selection was polled in update() through the
++ * custom ScrollableList. This version builds a VisWindow with a scrolling
++ * quest button list (VisScrollPane) and a wrapped description label; the
++ * public contract (open/close/reset/isOpenReq/draw/update/isMouseOver) is
++ * unchanged for UserInterface and BottomBar.
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+  * the Free Software Foundation; either version 2 of the License, or
+  * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program; if not, write to the Free Software
+- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+- * MA 02110-1301, USA.
+- *
+- *
+  */
+ package pl.isangeles.senlin.gui.tools;
+-import pl.isangeles.senlin.util.Settings;
+ 
+-import pl.isangeles.senlin.engine.GameFont;
+-import java.awt.FontFormatException;
+-import java.io.IOException;
++import com.badlogic.gdx.utils.Align;
++import com.kotcrab.vis.ui.widget.VisLabel;
++import com.kotcrab.vis.ui.widget.VisScrollPane;
++import com.kotcrab.vis.ui.widget.VisTable;
++import com.kotcrab.vis.ui.widget.VisTextButton;
++import com.kotcrab.vis.ui.widget.VisWindow;
++import pl.isangeles.senlin.core.character.Character;
++import pl.isangeles.senlin.core.quest.Quest;
+ import pl.isangeles.senlin.engine.GameContainer;
++import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.GameInput;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.MouseListener;
+-import pl.isangeles.senlin.engine.GameException;
+-import pl.isangeles.senlin.engine.TextFont;
+-import pl.isangeles.senlin.core.character.Character;
+-import pl.isangeles.senlin.core.quest.Quest;
+-import pl.isangeles.senlin.data.GBase;
+-import pl.isangeles.senlin.gui.Button;
+-import pl.isangeles.senlin.gui.InterfaceObject;
+-import pl.isangeles.senlin.gui.ScrollableList;
+-import pl.isangeles.senlin.gui.TextBlock;
++import pl.isangeles.senlin.gui.visui.GameWindows;
++import pl.isangeles.senlin.gui.visui.UiAction;
+ import pl.isangeles.senlin.states.GameWorld;
+-import pl.isangeles.senlin.util.Coords;
+-import pl.isangeles.senlin.util.GConnector;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+ /**
+- * Class for UI journal menu
++ * Quest journal window class (vis-ui implementation)
+  *
+- * @author Isangeles
++ * @author Isangeles / Senlin-RE migration
+  */
+-class JournalMenu extends InterfaceObject implements UiElement, MouseListener {
+-  private Character player;
+-  private GameWorld gw;
+-  private ScrollableList questsList;
++class JournalMenu implements UiElement, MouseListener {
++  private final Character player;
++  private final VisWindow window;
++  private final VisTable questListTable;
++  private final VisLabel questDesc;
++
+   private Quest selectedQuest;
+-  private TextFont ttf;
+-  private TextBlock questDesc;
+-  private Button closeB;
+-  private boolean openReq;
++
+   /**
+    * Journal menu constructor
+    *
+    * @param gc Slick game container
++   * @param gw Game world
+    * @param player Player character
+-   * @throws GameException
+-   * @throws IOException
+-   * @throws FontFormatException
++   * @throws GameException On UI failure
+    */
+-  public JournalMenu(GameContainer gc, GameWorld gw, Character player)
+-      throws GameException, IOException, FontFormatException {
+-    super(GConnector.getInput("ui/background/journalBG.png"), "uiJournalMenuBg", false, gc);
+-    gc.getInput().addMouseListener(this);
++  public JournalMenu(GameContainer gc, GameWorld gw, Character player) throws GameException {
+     this.player = player;
+-    this.gw = gw;
+-
+-    GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+-
+-    questsList = new ScrollableList(10, gc);
+-    questDesc = new TextBlock(50, ttf);
+-    closeB =
+-        new Button(
+-            GConnector.getInput("button/buttonS.png"),
+-            "uiButtonClose",
+-            false,
+-            TConnector.getText("ui", "winClose"),
+-            gc);
++    window = new VisWindow(TConnector.getText("ui", "jMenuQuests"));
++    window.setMovable(false);
++    window.setResizable(false);
++    window.defaults().pad(6);
++
++    // ---- left: scrolling quest list ----
++    questListTable = new VisTable();
++    VisScrollPane questListScroll = new VisScrollPane(questListTable);
++    questListScroll.setScrollingDisabled(true, false);
++    questListScroll.setFadeScrollBars(false);
++    window.add(questListScroll).size(240, 340).padRight(12).top();
++
++    // ---- right: description of the selected quest ----
++    questDesc = new VisLabel("", Align.left);
++    questDesc.setWrap(true);
++    window.add(questDesc).size(300, 340).top().row();
++
++    // ---- close button ----
++    VisTextButton closeB = new VisTextButton(TConnector.getText("ui", "winClose"));
++    closeB.addListener(
++        new UiAction(
++            () -> {
++              close();
++            }));
++    window.add(closeB).width(120).height(40).colspan(2).center().row();
++    window.pack();
++  }
++
++  /** Fills the quest list (one button per active quest). */
++  private void refreshQuests() {
++    questListTable.clear();
++    for (Quest quest : player.getQuests()) {
++      Quest questRef = quest;
++      VisTextButton questB = new VisTextButton(questRef.getName());
++      questB.getLabel().setAlignment(Align.left);
++      questB.addListener(
++          new UiAction(
++              () -> {
++                selectedQuest = questRef;
++                StringBuilder sb = new StringBuilder();
++                for (String infoLine : questRef.getInfo()) {
++                  if (sb.length() > 0) sb.append("\n\n");
++                  sb.append(infoLine);
++                }
++                questDesc.setText(sb.toString());
++              }));
++      questListTable.add(questB).growX().height(36).row();
++    }
++    questListTable.pack();
+   }
+ 
++  /** Legacy draw hook — the vis-ui stage renders this window (intentionally empty). */
+   @Override
+-  public void draw(float x, float y) {
+-    super.draw(x, y, false);
+-
+-    ttf.drawString(x + getDis(90), y + getDis(5), TConnector.getText("ui", "jMenuQuests"));
+-
+-    int qfFirstX = (int) (x + getDis(30));
+-    int qfFirstY = (int) (y + getDis(20));
+-
+-    questsList.draw(qfFirstX, qfFirstY, false);
+-
+-    questDesc.draw(x + getDis(285), y + getDis(20));
+-    closeB.draw(x + getDis(580), y + getDis(440), false);
+-
+-    moveMOA(super.x, super.y);
+-  }
++  public void draw(float x, float y) {}
+ 
+   @Override
+   public void update() {
+-    questsList.update();
+-
+-    Quest quest = (Quest) questsList.getSelected();
+-    if (quest != null && selectedQuest != quest) {
+-      selectedQuest = quest;
+-      questDesc.clear();
+-      for (String infoLine : quest.getInfo()) {
+-        questDesc.addText(infoLine);
+-      }
+-    }
++    // legacy polled list selection here; vis-ui buttons select directly
+   }
+ 
+   @Override
+   public void reset() {
+-    moveMOA(Coords.getX("BR", 0), Coords.getY("BR", 0));
+     selectedQuest = null;
+-    questsList.clear();
+-    questDesc.clear();
+-    questsList.setFocus(false);
++    questDesc.setText("");
++    refreshQuests();
+   }
+ 
+   public void open() {
+-    openReq = true;
+-    questsList.addAll(player.getQuests());
+-    questsList.setFocus(true);
++    if (window.getStage() == null) GameWindows.show(window);
++    refreshQuests();
++    questDesc.setText("");
++    selectedQuest = null;
+   }
+ 
+   public void close() {
+-    openReq = false;
++    GameWindows.hide(window);
+     reset();
+   }
+ 
++  @Override
+   public boolean isOpenReq() {
+-    return openReq;
++    return window.getStage() != null;
+   }
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#inputEnded()
++  /**
++   * Checks if mouse is over window (replaces the inherited MouseOverArea of
++   * the legacy InterfaceObject base).
++   *
++   * @return True if pointer is over the window
+    */
++  public boolean isMouseOver() {
++    return GameWindows.pointerOver(window);
++  }
++
+   @Override
+   public void inputEnded() {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#inputStarted()
+-   */
+   @Override
+-  public void inputStarted() {
+-    // TODO Auto-generated method stub
++  public void inputStarted() {}
+ 
+-  }
+-
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#isAcceptingInput()
+-   */
+   @Override
+   public boolean isAcceptingInput() {
+-    return openReq;
++    return isOpenReq();
+   }
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#setInput(org.newdawn.slick.Input)
+-   */
+   @Override
+   public void setInput(GameInput input) {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseClicked(int, int, int, int)
+-   */
+   @Override
+   public void mouseClicked(int button, int x, int y, int clickCount) {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseDragged(int, int, int, int)
+-   */
+   @Override
+   public void mouseDragged(int oldx, int oldy, int newx, int newy) {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseMoved(int, int, int, int)
+-   */
+   @Override
+   public void mouseMoved(int oldx, int oldy, int newx, int newy) {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mousePressed(int, int, int)
+-   */
+   @Override
+   public void mousePressed(int button, int x, int y) {}
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseReleased(int, int, int)
+-   */
+   @Override
+   public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
+-      if (closeB.isMouseOver()) close();
+-    }
++    // handled by vis-ui widgets; kept for the MouseListener contract
+   }
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseWheelMoved(int)
+-   */
+   @Override
+   public void mouseWheelMoved(int change) {}
+ }
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/gui/tools/UserInterface.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/UserInterface.java
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/UserInterface.java	2026-11-29 14:40:40.418334918 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/UserInterface.java	2026-11-29 14:40:40.430334983 +0000
+@@ -592,4 +592,19 @@
+   private void hideMenu() {
+     igMenu.close();
+   }
++  // ---- diagnostics-only hooks (autopilot visual verification) ----
++  /** DIAG: opens the quest journal window (vis-ui pilot verification). */
++  public void diagOpenJournal() {
++    journal.open();
++  }
++  /** DIAG: opens the wait window (vis-ui pilot verification). */
++  public void diagOpenWait() {
++    waitWin.open(false);
++  }
++  /** DIAG: closes all migrated vis-ui windows. */
++  public void diagCloseVisWindows() {
++    journal.close();
++    waitWin.close();
++    igMenu.close();
++  }
+ }
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java	2026-11-29 14:40:40.418334918 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java	2026-11-29 14:40:40.430334983 +0000
+@@ -1,240 +1,209 @@
+ /*
+  * WaitWindow.java
+  *
+- * Copyright 2017-2018 Dariusz Sikora <dev@isangeles.pl>
++ * Wait/rest window (hours picker + confirm) as a vis-ui window.
++ *
++ * The legacy version assembled a background sprite with two hand-drawn
++ * buttons, an InfoField and a TextFont label, all positioned with manual
++ * offsets and polled in mouseReleased(). This version builds the same
++ * form as a VisWindow with a [- h:m +] picker row and a confirm button;
++ * the public contract (open(rest)/close/reset/isOpenReq/setFocus/update)
++ * is unchanged for UserInterface and BottomBar.
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+  * the Free Software Foundation; either version 2 of the License, or
+  * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program; if not, write to the Free Software
+- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+- * MA 02110-1301, USA.
+- *
+- *
+  */
+ package pl.isangeles.senlin.gui.tools;
+-import pl.isangeles.senlin.util.Settings;
+ 
+-import pl.isangeles.senlin.engine.GameFont;
+-import java.awt.FontFormatException;
+-import java.io.IOException;
++import com.kotcrab.vis.ui.widget.VisLabel;
++import com.kotcrab.vis.ui.widget.VisTextButton;
++import com.kotcrab.vis.ui.widget.VisWindow;
+ import pl.isangeles.senlin.engine.GameContainer;
++import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.GameInput;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.KeyListener;
++import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.MouseListener;
+-import pl.isangeles.senlin.engine.GameException;
+-import pl.isangeles.senlin.engine.TextFont;
+-import pl.isangeles.senlin.data.GBase;
+-import pl.isangeles.senlin.gui.Button;
+-import pl.isangeles.senlin.gui.InfoField;
+-import pl.isangeles.senlin.gui.InterfaceObject;
++import pl.isangeles.senlin.gui.visui.GameWindows;
++import pl.isangeles.senlin.gui.visui.UiAction;
+ import pl.isangeles.senlin.states.GameWorld;
+-import pl.isangeles.senlin.util.GConnector;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+ /**
+- * Class for UI wait window
++ * Waiting window class (vis-ui implementation)
+  *
+- * @author Isangeles
++ * @author Isangeles / Senlin-RE migration
+  */
+-class WaitWindow extends InterfaceObject implements UiElement, KeyListener, MouseListener {
+-  private GameWorld gw;
+-
+-  private Button hPlusB;
+-  private Button hMinusB;
+-  private Button waitB;
+-  // private Button closeB;
+-  private InfoField waitTimeF;
+-  private TextFont ttf;
++class WaitWindow implements UiElement, MouseListener, KeyListener {
++  private final GameWorld gw;
++  private final VisWindow window;
++  private final VisLabel timeLabel;
++  private final VisTextButton waitB;
+ 
+-  // private WorldTime waitTime;
+   private int waitTimeH;
+   private int waitTimeM;
+-
+   private boolean focus;
+-  private boolean openReq;
+   private boolean rest;
++
+   /**
+    * Waiting window constructor
+    *
+    * @param gc Slick game container
+    * @param gw Game world
+-   * @throws IOException
+-   * @throws FontFormatException
+-   * @throws GameException
++   * @throws IOException On UI failure
++   * @throws FontFormatException On font failure
++   * @throws GameException On UI failure
+    */
+-  public WaitWindow(GameContainer gc, GameWorld gw)
+-      throws GameException, FontFormatException, IOException {
+-    super(GConnector.getInput("ui/background/waitBG.png"), "uiWaitBg", false, gc);
+-    gc.getInput().addKeyListener(this);
+-    gc.getInput().addMouseListener(this);
+-
++  public WaitWindow(GameContainer gc, GameWorld gw) throws GameException {
+     this.gw = gw;
+-
+-    hPlusB = new Button(GBase.getImage("buttonNext"), "", gc);
+-    hMinusB = new Button(GBase.getImage("buttonBack"), "", gc);
+-    waitB = new Button(GBase.getImage("buttonS"), TConnector.getText("ui", "waitWinWait"), gc);
+-    // closeB = new Button(GBase.getImage("buttonClose"), TConnector.getText("ui", "close"), gc);
+-    waitTimeF = new InfoField(getSize(70f), getSize(50f), gc);
+-    GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
++    window = new VisWindow(TConnector.getText("ui", "waitWinTitle"));
++    window.setMovable(false);
++    window.setResizable(false);
++    window.defaults().pad(6);
++
++    VisTextButton hMinusB = new VisTextButton("-");
++    timeLabel = new VisLabel("0:0");
++    VisTextButton hPlusB = new VisTextButton("+");
++
++    com.kotcrab.vis.ui.widget.VisTable pickerRow = new com.kotcrab.vis.ui.widget.VisTable();
++    pickerRow.add(hMinusB).size(48, 44).padRight(12);
++    pickerRow.add(timeLabel).width(90).center();
++    pickerRow.add(hPlusB).size(48, 44).padLeft(12);
++
++    waitB = new VisTextButton(TConnector.getText("ui", "waitWinWait"));
++    hMinusB.addListener(
++        new UiAction(
++            () -> {
++              if (waitTimeH > 0) waitTimeH--;
++              update();
++            }));
++    hPlusB.addListener(
++        new UiAction(
++            () -> {
++              waitTimeH += 1;
++              update();
++            }));
++    waitB.addListener(
++        new UiAction(this::confirmWait));
++
++    window.add(pickerRow).row();
++    window.add(waitB).size(160, 46).row();
++    window.pack();
+ 
+     focus = true;
+   }
+-  /** Draws window */
+-  @Override
+-  public void draw(float x, float y) {
+-    super.draw(x, y, false);
+ 
+-    if (rest)
+-      ttf.drawString(
+-          super.getCenter(false).x, super.getTR(false).y, TConnector.getText("ui", "waitWinTitle"));
+-    else
+-      ttf.drawString(
+-          super.getCenter(false).x, super.getTR(false).y, TConnector.getText("ui", "waitWinRest"));
+-    hMinusB.draw(super.x, super.getCenter(false).y, false);
+-    hPlusB.draw(super.getBR(false).x - hPlusB.getScaledWidth(), super.getCenter(false).y, false);
+-    waitB.draw(
+-        super.getCenter(false).x - waitB.getScaledWidth() / 2,
+-        super.getCenter(false).y + getDis(40),
+-        false);
+-    waitTimeF.draw(
+-        super.getCenter(false).x - getSize(35f), super.getCenter(false).y - getSize(25f), false);
++  /** Applies the chosen wait time to the world clock (legacy behaviour). */
++  private void confirmWait() {
++    gw.getDay().getTime().addHours(waitTimeH);
++    gw.getPlayer().modHealth(5 * waitTimeH); // restore player HP during rest
++    waitTimeH = 0;
++    waitTimeM = 0;
++    update();
+   }
++
++  /** Legacy draw hook — the vis-ui stage renders this window (intentionally empty). */
++  @Override
++  public void draw(float x, float y) {}
++
+   /**
+    * Opens window
+    *
+-   * @param rest True if character waiting, false if just waiting
++   * @param rest True if character resting, false if just waiting
+    */
+   public void open(boolean rest) {
+-    openReq = true;
+     this.rest = rest;
+-    if (rest) waitB.setLabel(TConnector.getText("ui", "waitWinRest"));
+-    else waitB.setLabel(TConnector.getText("ui", "waitWinWait"));
++    if (rest) waitB.setText(TConnector.getText("ui", "waitWinRest"));
++    else waitB.setText(TConnector.getText("ui", "waitWinWait"));
++    if (window.getStage() == null) GameWindows.show(window);
++    update();
+   }
+-  /* (non-Javadoc)
+-   * @see pl.isangeles.senlin.gui.tools.UiElement#close()
+-   */
++
+   @Override
+   public void close() {
+-    openReq = false;
++    GameWindows.hide(window);
+     reset();
+   }
+-  /* (non-Javadoc)
+-   * @see pl.isangeles.senlin.gui.tools.UiElement#update()
+-   */
++
+   @Override
+   public void update() {
+-    waitTimeF.setText(waitTimeH + ":" + waitTimeM);
++    timeLabel.setText(waitTimeH + ":" + waitTimeM);
+   }
+-  /* (non-Javadoc)
+-   * @see pl.isangeles.senlin.gui.tools.UiElement#reset()
+-   */
++
+   @Override
+   public void reset() {
+-    hideMOA();
+     rest = false;
+     waitTimeH = 0;
+     waitTimeM = 0;
++    if (timeLabel != null) timeLabel.setText(waitTimeH + ":" + waitTimeM);
+   }
+-  /* (non-Javadoc)
+-   * @see pl.isangeles.senlin.gui.tools.UiElement#isOpenReq()
+-   */
++
+   @Override
+   public boolean isOpenReq() {
+-    return openReq;
++    return window.getStage() != null;
++  }
++
++  /**
++   * Checks if mouse is over window (replaces the inherited MouseOverArea of
++   * the legacy InterfaceObject base).
++   *
++   * @return True if pointer is over the window
++   */
++  public boolean isMouseOver() {
++    return GameWindows.pointerOver(window);
+   }
++
+   /**
+-   * Sets or removes focus from window
++   * Sets or removes focus from window (kept for the legacy contract; vis-ui
++   * handles focus itself).
+    *
+    * @param focus True to set focus, false to remove
+    */
+   public void setFocus(boolean focus) {
+     this.focus = focus;
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#inputEnded()
+-   */
++
+   @Override
+   public void inputEnded() {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#inputStarted()
+-   */
++
+   @Override
+   public void inputStarted() {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#isAcceptingInput()
+-   */
++
+   @Override
+   public boolean isAcceptingInput() {
+     return focus;
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.ControlledInputReciever#setInput(org.newdawn.slick.Input)
+-   */
++
+   @Override
+   public void setInput(GameInput input) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseClicked(int, int, int, int)
+-   */
++
+   @Override
+   public void mouseClicked(int button, int x, int y, int clickCount) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseDragged(int, int, int, int)
+-   */
++
+   @Override
+   public void mouseDragged(int oldx, int oldy, int newx, int newy) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseMoved(int, int, int, int)
+-   */
++
+   @Override
+   public void mouseMoved(int oldx, int oldy, int newx, int newy) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mousePressed(int, int, int)
+-   */
++
+   @Override
+   public void mousePressed(int button, int x, int y) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseReleased(int, int, int)
+-   */
++
+   @Override
+   public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
+-      if (hPlusB.isMouseOver()) waitTimeH += 1;
+-      if (hMinusB.isMouseOver() && waitTimeH > 0) waitTimeH -= 1;
+-      if (waitB.isMouseOver()) {
+-        gw.getDay().getTime().addHours(waitTimeH);
+-        gw.getPlayer().modHealth(5 * waitTimeH); // restore player HP during rest
+-        waitTimeH = 0;
+-        waitTimeM = 0;
+-      }
+-    }
++    // handled by vis-ui widgets; kept for the MouseListener contract
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.MouseListener#mouseWheelMoved(int)
+-   */
++
+   @Override
+   public void mouseWheelMoved(int change) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.KeyListener#keyPressed(int, char)
+-   */
++
+   @Override
+   public void keyPressed(int key, char c) {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.KeyListener#keyReleased(int, char)
+-   */
++
+   @Override
+   public void keyReleased(int key, char c) {
+-    if (key == Keys.T && !openReq) open(false);
+-    else if (key == Keys.ESCAPE || (key == Keys.T && openReq)) close();
++    if (key == Keys.ESCAPE && isOpenReq()) close();
+   }
+ }
+Only in b/core/src/main/java/pl/isangeles/senlin/gui/visui: GameWindows.java
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java b/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java
+--- a/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java	2026-11-29 14:40:40.418334918 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java	2026-11-29 14:40:40.430334983 +0000
+@@ -138,6 +138,18 @@
+   public void setGui(UserInterface gui) {
+     ui = gui;
+   }
++  /** DIAG: opens the quest journal (autopilot visual verification). */
++  public void diagOpenJournal() {
++    if (ui != null) ui.diagOpenJournal();
++  }
++  /** DIAG: opens the wait window (autopilot visual verification). */
++  public void diagOpenWait() {
++    if (ui != null) ui.diagOpenWait();
++  }
++  /** DIAG: closes all migrated vis-ui windows. */
++  public void diagCloseVisWindows() {
++    if (ui != null) ui.diagCloseVisWindows();
++  }
+   /**
+    * Sets specified CLI as game CLI
+    *
+@@ -222,6 +234,62 @@
+       g.resetTransform();
+       day.draw();
+       ui.draw(g);
++      // DIAG probe: world census + camera, once
++      if (pl.isangeles.senlin.util.Diag.ON) {
++        if (pl.isangeles.senlin.util.Diag.uiOnceProbe("gameworld.census")) {
++          pl.isangeles.senlin.util.Diag.raw(
++              "gameworld | objects="
++                  + area.getObjects().size()
++                  + " npcs="
++                  + area.getNpcs().size()
++                  + " exits="
++                  + area.getExits().size()
++                  + " playerPos="
++                  + player.getPosition()[0]
++                  + ","
++                  + player.getPosition()[1]
++                  + " camPos="
++                  + ui.getCamera().getPos().x
++                  + ","
++                  + ui.getCamera().getPos().y
++                  + " camZoom="
++                  + ui.getCamera().getZoom()
++                  + " mapRenderType="
++                  + Settings.getMapRenderType()
++                  + " fowType="
++                  + Settings.getFowType());
++          int drawnObjects = 0;
++          for (TargetableObject object : area.getObjects()) {
++            if (player.isNearby(object)) drawnObjects++;
++          }
++          int drawnNpcs = 0;
++          for (Character npc : area.getNpcs()) {
++            if (player.isNearby(npc)) drawnNpcs++;
++          }
++          pl.isangeles.senlin.util.Diag.raw(
++              "gameworld | nearby(drawn) objects="
++                  + drawnObjects
++                  + " npcs="
++                  + drawnNpcs);
++          // control draw: known-good tile texture at player world pos
++          try {
++            pl.isangeles.senlin.engine.Image ctrl =
++                new pl.isangeles.senlin.engine.Image("graphic/sprite/avatar/f-cloth-1222211-80x90.png");
++            ctrl.draw(player.getPosition()[0], player.getPosition()[1], 1.5f);
++            pl.isangeles.senlin.util.Diag.raw(
++                "gameworld | CONTROL draw full sheet at player pos ("
++                    + player.getPosition()[0]
++                    + ","
++                    + player.getPosition()[1]
++                    + ") size "
++                    + ctrl.getWidth()
++                    + "x"
++                    + ctrl.getHeight());
++          } catch (Exception e) {
++            pl.isangeles.senlin.util.Diag.raw("gameworld | CONTROL draw failed: " + e);
++          }
++        }
++      }
+ 
+       if (ui.takeScreenshotReq()) {
+         try {
+@@ -446,6 +514,15 @@
+     return 2;
+   }
+   /* (non-Javadoc)
++   * @see pl.isangeles.senlin.engine.BasicGameState#visUiRoot()
++   */
++  @Override
++  protected com.badlogic.gdx.scenes.scene2d.ui.Table visUiRoot() {
++    // game-world vis-ui window layer: hosts the migrated in-game popups
++    // (in-game menu, journal, wait/rest window) on the shared stage
++    return pl.isangeles.senlin.gui.visui.GameWindows.root();
++  }
++  /* (non-Javadoc)
+    * @see pl.isangeles.senlin.data.save.SaveElement#getSave(org.w3c.dom.Document)
+    */
+   @Override
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java b/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java
+--- a/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java	2026-11-29 14:40:40.418334918 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java	2026-11-29 14:40:40.431334989 +0000
+@@ -146,7 +146,7 @@
+ 
+     // ---- portrait row ----
+     portraitImage =
+-        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getRegion()));
++        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getScene2dRegion()));
+     prevPortraitB = new VisTextButton("<");
+     nextPortraitB = new VisTextButton(">");
+     prevPortraitB.addListener(
+@@ -249,7 +249,7 @@
+   /** Shows currently selected portrait in the portrait image widget. */
+   private void refreshPortrait() {
+     portraitImage.setDrawable(
+-        new TextureRegionDrawable(portraits.get(imgId).getRegion()));
++        new TextureRegionDrawable(portraits.get(imgId).getScene2dRegion()));
+   }
+ 
+   /** Creates the player character and enters the game world (loading screen first). */
+diff -ru '--exclude=build' '--exclude=.gradle' a/core/src/main/java/pl/isangeles/senlin/util/Diag.java b/core/src/main/java/pl/isangeles/senlin/util/Diag.java
+--- a/core/src/main/java/pl/isangeles/senlin/util/Diag.java	2026-11-29 14:40:40.418334918 +0000
++++ b/core/src/main/java/pl/isangeles/senlin/util/Diag.java	2026-11-29 14:40:40.431334989 +0000
+@@ -272,4 +272,15 @@
+   private static String fmt(float v) {
+     return String.format("%.3f", v);
+   }
++
++  /** Probe helper: true only the first time per tag (probe gate, no logging). */
++  public static boolean uiOnceProbe(String tag) {
++    return ON && onceTags.add(tag);
++  }
++
++  /** Probe helper: raw log line. */
++  public static void raw(String msg) {
++    if (!ON) return;
++    Gdx.app.log("DIAG", msg);
++  }
+ }
+Only in b/doc-dev: ISSUE-ROUND2-FIXES.md
+Only in b/doc-dev/evidence: crop-tree-fixed.png
+Only in b/doc-dev/evidence: senlin-shot-11-bug-portrait-flipped.png
+Only in b/doc-dev/evidence: senlin-shot-11-fixed-newgame-visui.png
+Only in b/doc-dev/evidence: senlin-shot-21-bug-units-invisible.png
+Only in b/doc-dev/evidence: senlin-shot-21-fixed-gameworld.png
+Only in b/doc-dev/evidence: senlin-shot-28-bug-rain-void-only.png
+Only in b/doc-dev/evidence: senlin-shot-28-fixed-rain.png
+Only in b/doc-dev/evidence: senlin-shot-29-igmenu-visui.png
+Only in b/doc-dev/evidence: senlin-shot-31-journal-visui.png
+Only in b/doc-dev/evidence: senlin-shot-32-waitwindow-visui.png

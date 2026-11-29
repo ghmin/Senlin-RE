@@ -1,240 +1,209 @@
 /*
  * WaitWindow.java
  *
- * Copyright 2017-2018 Dariusz Sikora <dev@isangeles.pl>
+ * Wait/rest window (hours picker + confirm) as a vis-ui window.
+ *
+ * The legacy version assembled a background sprite with two hand-drawn
+ * buttons, an InfoField and a TextFont label, all positioned with manual
+ * offsets and polled in mouseReleased(). This version builds the same
+ * form as a VisWindow with a [- h:m +] picker row and a confirm button;
+ * the public contract (open(rest)/close/reset/isOpenReq/setFocus/update)
+ * is unchanged for UserInterface and BottomBar.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
- * MA 02110-1301, USA.
- *
- *
  */
 package pl.isangeles.senlin.gui.tools;
-import pl.isangeles.senlin.util.Settings;
 
-import pl.isangeles.senlin.engine.GameFont;
-import java.awt.FontFormatException;
-import java.io.IOException;
+import com.kotcrab.vis.ui.widget.VisLabel;
+import com.kotcrab.vis.ui.widget.VisTextButton;
+import com.kotcrab.vis.ui.widget.VisWindow;
 import pl.isangeles.senlin.engine.GameContainer;
-import pl.isangeles.senlin.engine.GameInput;
-import pl.isangeles.senlin.engine.Keys;
-import pl.isangeles.senlin.engine.KeyListener;
-import pl.isangeles.senlin.engine.MouseListener;
 import pl.isangeles.senlin.engine.GameException;
-import pl.isangeles.senlin.engine.TextFont;
-import pl.isangeles.senlin.data.GBase;
-import pl.isangeles.senlin.gui.Button;
-import pl.isangeles.senlin.gui.InfoField;
-import pl.isangeles.senlin.gui.InterfaceObject;
+import pl.isangeles.senlin.engine.GameInput;
+import pl.isangeles.senlin.engine.KeyListener;
+import pl.isangeles.senlin.engine.Keys;
+import pl.isangeles.senlin.engine.MouseListener;
+import pl.isangeles.senlin.gui.visui.GameWindows;
+import pl.isangeles.senlin.gui.visui.UiAction;
 import pl.isangeles.senlin.states.GameWorld;
-import pl.isangeles.senlin.util.GConnector;
 import pl.isangeles.senlin.util.TConnector;
 
 /**
- * Class for UI wait window
+ * Waiting window class (vis-ui implementation)
  *
- * @author Isangeles
+ * @author Isangeles / Senlin-RE migration
  */
-class WaitWindow extends InterfaceObject implements UiElement, KeyListener, MouseListener {
-  private GameWorld gw;
+class WaitWindow implements UiElement, MouseListener, KeyListener {
+  private final GameWorld gw;
+  private final VisWindow window;
+  private final VisLabel timeLabel;
+  private final VisTextButton waitB;
 
-  private Button hPlusB;
-  private Button hMinusB;
-  private Button waitB;
-  // private Button closeB;
-  private InfoField waitTimeF;
-  private TextFont ttf;
-
-  // private WorldTime waitTime;
   private int waitTimeH;
   private int waitTimeM;
-
   private boolean focus;
-  private boolean openReq;
   private boolean rest;
+
   /**
    * Waiting window constructor
    *
    * @param gc Slick game container
    * @param gw Game world
-   * @throws IOException
-   * @throws FontFormatException
-   * @throws GameException
+   * @throws IOException On UI failure
+   * @throws FontFormatException On font failure
+   * @throws GameException On UI failure
    */
-  public WaitWindow(GameContainer gc, GameWorld gw)
-      throws GameException, FontFormatException, IOException {
-    super(GConnector.getInput("ui/background/waitBG.png"), "uiWaitBg", false, gc);
-    gc.getInput().addKeyListener(this);
-    gc.getInput().addMouseListener(this);
-
+  public WaitWindow(GameContainer gc, GameWorld gw) throws GameException {
     this.gw = gw;
+    window = new VisWindow(TConnector.getText("ui", "waitWinTitle"));
+    window.setMovable(false);
+    window.setResizable(false);
+    window.defaults().pad(6);
 
-    hPlusB = new Button(GBase.getImage("buttonNext"), "", gc);
-    hMinusB = new Button(GBase.getImage("buttonBack"), "", gc);
-    waitB = new Button(GBase.getImage("buttonS"), TConnector.getText("ui", "waitWinWait"), gc);
-    // closeB = new Button(GBase.getImage("buttonClose"), TConnector.getText("ui", "close"), gc);
-    waitTimeF = new InfoField(getSize(70f), getSize(50f), gc);
-    GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+    VisTextButton hMinusB = new VisTextButton("-");
+    timeLabel = new VisLabel("0:0");
+    VisTextButton hPlusB = new VisTextButton("+");
+
+    com.kotcrab.vis.ui.widget.VisTable pickerRow = new com.kotcrab.vis.ui.widget.VisTable();
+    pickerRow.add(hMinusB).size(48, 44).padRight(12);
+    pickerRow.add(timeLabel).width(90).center();
+    pickerRow.add(hPlusB).size(48, 44).padLeft(12);
+
+    waitB = new VisTextButton(TConnector.getText("ui", "waitWinWait"));
+    hMinusB.addListener(
+        new UiAction(
+            () -> {
+              if (waitTimeH > 0) waitTimeH--;
+              update();
+            }));
+    hPlusB.addListener(
+        new UiAction(
+            () -> {
+              waitTimeH += 1;
+              update();
+            }));
+    waitB.addListener(
+        new UiAction(this::confirmWait));
+
+    window.add(pickerRow).row();
+    window.add(waitB).size(160, 46).row();
+    window.pack();
 
     focus = true;
   }
-  /** Draws window */
-  @Override
-  public void draw(float x, float y) {
-    super.draw(x, y, false);
 
-    if (rest)
-      ttf.drawString(
-          super.getCenter(false).x, super.getTR(false).y, TConnector.getText("ui", "waitWinTitle"));
-    else
-      ttf.drawString(
-          super.getCenter(false).x, super.getTR(false).y, TConnector.getText("ui", "waitWinRest"));
-    hMinusB.draw(super.x, super.getCenter(false).y, false);
-    hPlusB.draw(super.getBR(false).x - hPlusB.getScaledWidth(), super.getCenter(false).y, false);
-    waitB.draw(
-        super.getCenter(false).x - waitB.getScaledWidth() / 2,
-        super.getCenter(false).y + getDis(40),
-        false);
-    waitTimeF.draw(
-        super.getCenter(false).x - getSize(35f), super.getCenter(false).y - getSize(25f), false);
+  /** Applies the chosen wait time to the world clock (legacy behaviour). */
+  private void confirmWait() {
+    gw.getDay().getTime().addHours(waitTimeH);
+    gw.getPlayer().modHealth(5 * waitTimeH); // restore player HP during rest
+    waitTimeH = 0;
+    waitTimeM = 0;
+    update();
   }
+
+  /** Legacy draw hook — the vis-ui stage renders this window (intentionally empty). */
+  @Override
+  public void draw(float x, float y) {}
+
   /**
    * Opens window
    *
-   * @param rest True if character waiting, false if just waiting
+   * @param rest True if character resting, false if just waiting
    */
   public void open(boolean rest) {
-    openReq = true;
     this.rest = rest;
-    if (rest) waitB.setLabel(TConnector.getText("ui", "waitWinRest"));
-    else waitB.setLabel(TConnector.getText("ui", "waitWinWait"));
+    if (rest) waitB.setText(TConnector.getText("ui", "waitWinRest"));
+    else waitB.setText(TConnector.getText("ui", "waitWinWait"));
+    if (window.getStage() == null) GameWindows.show(window);
+    update();
   }
-  /* (non-Javadoc)
-   * @see pl.isangeles.senlin.gui.tools.UiElement#close()
-   */
+
   @Override
   public void close() {
-    openReq = false;
+    GameWindows.hide(window);
     reset();
   }
-  /* (non-Javadoc)
-   * @see pl.isangeles.senlin.gui.tools.UiElement#update()
-   */
+
   @Override
   public void update() {
-    waitTimeF.setText(waitTimeH + ":" + waitTimeM);
+    timeLabel.setText(waitTimeH + ":" + waitTimeM);
   }
-  /* (non-Javadoc)
-   * @see pl.isangeles.senlin.gui.tools.UiElement#reset()
-   */
+
   @Override
   public void reset() {
-    hideMOA();
     rest = false;
     waitTimeH = 0;
     waitTimeM = 0;
+    if (timeLabel != null) timeLabel.setText(waitTimeH + ":" + waitTimeM);
   }
-  /* (non-Javadoc)
-   * @see pl.isangeles.senlin.gui.tools.UiElement#isOpenReq()
-   */
+
   @Override
   public boolean isOpenReq() {
-    return openReq;
+    return window.getStage() != null;
   }
+
   /**
-   * Sets or removes focus from window
+   * Checks if mouse is over window (replaces the inherited MouseOverArea of
+   * the legacy InterfaceObject base).
+   *
+   * @return True if pointer is over the window
+   */
+  public boolean isMouseOver() {
+    return GameWindows.pointerOver(window);
+  }
+
+  /**
+   * Sets or removes focus from window (kept for the legacy contract; vis-ui
+   * handles focus itself).
    *
    * @param focus True to set focus, false to remove
    */
   public void setFocus(boolean focus) {
     this.focus = focus;
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#inputEnded()
-   */
+
   @Override
   public void inputEnded() {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#inputStarted()
-   */
+
   @Override
   public void inputStarted() {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#isAcceptingInput()
-   */
+
   @Override
   public boolean isAcceptingInput() {
     return focus;
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.ControlledInputReciever#setInput(org.newdawn.slick.Input)
-   */
+
   @Override
   public void setInput(GameInput input) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseClicked(int, int, int, int)
-   */
+
   @Override
   public void mouseClicked(int button, int x, int y, int clickCount) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseDragged(int, int, int, int)
-   */
+
   @Override
   public void mouseDragged(int oldx, int oldy, int newx, int newy) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseMoved(int, int, int, int)
-   */
+
   @Override
   public void mouseMoved(int oldx, int oldy, int newx, int newy) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mousePressed(int, int, int)
-   */
+
   @Override
   public void mousePressed(int button, int x, int y) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseReleased(int, int, int)
-   */
+
   @Override
   public void mouseReleased(int button, int x, int y) {
-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
-      if (hPlusB.isMouseOver()) waitTimeH += 1;
-      if (hMinusB.isMouseOver() && waitTimeH > 0) waitTimeH -= 1;
-      if (waitB.isMouseOver()) {
-        gw.getDay().getTime().addHours(waitTimeH);
-        gw.getPlayer().modHealth(5 * waitTimeH); // restore player HP during rest
-        waitTimeH = 0;
-        waitTimeM = 0;
-      }
-    }
+    // handled by vis-ui widgets; kept for the MouseListener contract
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.MouseListener#mouseWheelMoved(int)
-   */
+
   @Override
   public void mouseWheelMoved(int change) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.KeyListener#keyPressed(int, char)
-   */
+
   @Override
   public void keyPressed(int key, char c) {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.KeyListener#keyReleased(int, char)
-   */
+
   @Override
   public void keyReleased(int key, char c) {
-    if (key == Keys.T && !openReq) open(false);
-    else if (key == Keys.ESCAPE || (key == Keys.T && openReq)) close();
+    if (key == Keys.ESCAPE && isOpenReq()) close();
   }
 }

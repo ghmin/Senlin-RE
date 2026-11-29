@@ -57,7 +57,10 @@ class Weather implements SaveElement {
     rainFrames[1] = new Image(GConnector.getInput("day/rain/rain02.png"), "rain02", false);
     rainFrames[2] = new Image(GConnector.getInput("day/rain/rain03.png"), "rain03", false);
     rainFrames[3] = new Image(GConnector.getInput("day/rain/rain04.png"), "rain04", false);
-    int[] duration = {300, 300, 300, 300};
+    // 120 ms per frame (~8 FPS): the 300 ms of the original data cycled the
+    // four static streak patterns at 3.3 FPS, which read as a flickering
+    // slideshow instead of falling rain.
+    int[] duration = {120, 120, 120, 120};
 
     rainAnim = new Animation(rainFrames, duration);
     rainSound = new Sound(AConnector.getInput("effects/rain01.ogg"), "rain01.ogg");
@@ -70,7 +73,13 @@ class Weather implements SaveElement {
    * @param y
    */
   public void draw(float x, float y) {
-    if (type == WeatherType.RAIN) rainAnim.draw(x, y);
+    if (type == WeatherType.RAIN) {
+      // stretch the 1920x1080 overlay to the actual window, so rain covers
+      // the full screen at any resolution (e.g. fullscreen 2560x1440)
+      rainAnim.draw(
+          x, y, pl.isangeles.senlin.util.Settings.getResolution()[0],
+          pl.isangeles.senlin.util.Settings.getResolution()[1]);
+    }
   }
   /**
    * Updates weather
