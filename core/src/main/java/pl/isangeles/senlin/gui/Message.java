@@ -61,7 +61,7 @@ public class Message extends InterfaceObject implements MouseListener {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    textTtf = new TextFont(textFont.deriveFont(12f), true);
+    textTtf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
 
     buttonOk = new Button(GConnector.getInput("button/buttonOK.png"), "buttOk", false, "", gc);
   }

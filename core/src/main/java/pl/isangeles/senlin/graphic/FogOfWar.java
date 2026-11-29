@@ -22,7 +22,6 @@
  */
 package pl.isangeles.senlin.graphic;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import pl.isangeles.senlin.engine.Image;
 import pl.isangeles.senlin.engine.GameException;
@@ -37,13 +36,13 @@ public class FogOfWar {
   public Image fowTex;
   public Image visArea;
   public Image fowTile;
-  public BufferedImage fowTileBuf;
 
   public FogOfWar() throws GameException, IOException {
     fowTex = new Image(GConnector.getInput("day/fow.png"), "fowLight", false);
     visArea = new Image(GConnector.getInput("day/visArea.png"), "visArea", false);
     fowTile = new Image(GConnector.getInput("day/fowTile.png"), "fowTile", false);
-    fowTileBuf = new BufferedImage(32, 32, BufferedImage.TYPE_BYTE_BINARY);
+    // NOTE: unused AWT BufferedImage field removed — class-initializing java.awt
+    // on load crashes Linux systems without libXtst (Slick2D leftover)
   }
 
   public void draw(float x, float y, float width, float height) {

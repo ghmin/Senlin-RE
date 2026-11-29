@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -85,7 +86,7 @@ class WaitWindow extends InterfaceObject implements UiElement, KeyListener, Mous
     // closeB = new Button(GBase.getImage("buttonClose"), TConnector.getText("ui", "close"), gc);
     waitTimeF = new InfoField(getSize(70f), getSize(50f), gc);
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
 
     focus = true;
   }

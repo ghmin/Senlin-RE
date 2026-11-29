@@ -80,7 +80,7 @@ public final class FontStore {
    *
    * @return Charset string for FreeType generation
    */
-  private static String getCharset() {
+  public static String getCharset() {
     if (charset != null) {
       return charset;
     }

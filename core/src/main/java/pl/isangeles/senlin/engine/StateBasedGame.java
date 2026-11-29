@@ -78,6 +78,10 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
     Gdx.input.setInputProcessor(input);
     container = new GameContainer(input, painter);
 
+    // vis-ui: skin (CJK font) + shared stage prepended to the input chain
+    pl.isangeles.senlin.gui.visui.VisUi.init();
+    pl.isangeles.senlin.gui.visui.VisUi.createStage(designWidth, designHeight, input);
+
     try {
       initStatesList(container);
     } catch (GameException e) {
@@ -141,6 +145,7 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
 
   @Override
   public void dispose() {
+    pl.isangeles.senlin.gui.visui.VisUi.dispose();
     FontStore.dispose();
     painter.getBatch().dispose();
   }

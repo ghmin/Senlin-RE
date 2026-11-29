@@ -50,7 +50,13 @@ public final class Settings {
   private static String module;
   private static boolean hwCursor;
   private static boolean fullscreen;
+  private static int uiFontSize;
   public static final String SCREENSHOTS_DIR = "screenshots";
+  /** Default UI font size. */
+  public static final int DEFAULT_UI_FONT_SIZE = 16;
+  /** Minimum/maximum selectable UI font size. */
+  public static final int MIN_UI_FONT_SIZE = 12;
+  public static final int MAX_UI_FONT_SIZE = 28;
   /** Private constructor to prevent initialization */
   private Settings() {}
   /**
@@ -103,6 +109,11 @@ public final class Settings {
       fullscreen = Boolean.parseBoolean(TConnector.getSetting("fullscreen"));
     } catch (Exception e) {
       fullscreen = false;
+    }
+    try {
+      uiFontSize = clampUiFontSize(Integer.parseInt(TConnector.getSetting("uiFontSize").trim()));
+    } catch (NumberFormatException | FileNotFoundException | NoSuchElementException e) {
+      uiFontSize = DEFAULT_UI_FONT_SIZE;
     }
     setScale();
   }
@@ -246,6 +257,38 @@ public final class Settings {
     return fullscreen;
   }
   /**
+   * Returns configured UI font size in pixels (used by vis-ui skin and as
+   * multiplier base for all legacy widget fonts).
+   *
+   * @return UI font size
+   */
+  public static int getUiFontSize() {
+    return uiFontSize;
+  }
+  /**
+   * Sets UI font size (clamped to {@link #MIN_UI_FONT_SIZE}..{@link
+   * #MAX_UI_FONT_SIZE}). Takes effect after restart (like resolution).
+   *
+   * @param size Desired font size in pixels
+   */
+  public static void setUiFontSize(int size) {
+    uiFontSize = clampUiFontSize(size);
+  }
+  /**
+   * Returns multiplier applied to every legacy (non vis-ui) widget font so
+   * all hardcoded sizes (9-18px) scale proportionally with the UI font size
+   * setting (multiplier = uiFontSize / 12).
+   *
+   * @return Font scale multiplier
+   */
+  public static float getUiFontScale() {
+    return uiFontSize / 12f;
+  }
+  /** Clamps UI font size to the supported range. */
+  private static int clampUiFontSize(int size) {
+    return Math.max(MIN_UI_FONT_SIZE, Math.min(MAX_UI_FONT_SIZE, size));
+  }
+  /**
    * Sets specified size as game resolution(needs game restart)
    *
    * @param resolution Size with width and height
@@ -348,6 +391,9 @@ public final class Settings {
       pw.write(";" + System.lineSeparator());
 
       pw.write("fullscreen:" + fullscreen);
+      pw.write(";" + System.lineSeparator());
+
+      pw.write("uiFontSize:" + uiFontSize);
       pw.write(";" + System.lineSeparator());
 
       pw.write("module:" + module);

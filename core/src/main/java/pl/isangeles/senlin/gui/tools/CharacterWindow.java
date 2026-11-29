@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.io.IOException;
@@ -70,7 +71,7 @@ class CharacterWindow extends InterfaceObject implements UiElement, MouseListene
     this.player = player;
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
 
     upInfoA = new TextBlock(30, ttf);
     upInfoB = new TextBlock(30, ttf);

@@ -1,4 +1,5 @@
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -362,7 +363,7 @@ class BottomBar extends InterfaceObject
       File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
       GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
-      slotsTtf = new TextFont(font.deriveFont(10f), true);
+      slotsTtf = new TextFont(font.deriveFont(10f * Settings.getUiFontScale()), true);
     }
     /**
      * Draws all skill slots

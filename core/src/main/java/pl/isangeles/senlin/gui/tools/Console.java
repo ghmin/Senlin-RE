@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -89,7 +90,7 @@ final class Console extends TextInput implements UiElement {
     logBox.setFocus(true);
 
     GameFont font = GBase.getFont("mainUiFont");
-    alertTtf = new TextFont(font.deriveFont(Coords.getSize(18f)), true);
+    alertTtf = new TextFont(font.deriveFont(Coords.getSize(18f) * Settings.getUiFontScale()), true);
 
     warningCatName = TConnector.getText("ui", "logWarn");
   }

@@ -22,7 +22,6 @@
  */
 package pl.isangeles.senlin.states;
 
-import java.awt.Toolkit;
 import java.io.File;
 import java.io.IOException;
 import java.util.Date;
@@ -192,7 +191,9 @@ public class GameWorld extends BasicGameState implements SaveElement {
   @Override
   public void render(GameContainer container, StateBasedGame game, Painter g)
       throws GameException {
-    Toolkit.getDefaultToolkit().sync();
+    // NOTE: the Slick2D-era Toolkit.getDefaultToolkit().sync() flush was removed:
+    // LWJGL3 handles frame pacing/vsync itself, and the AWT X11 toolkit crashes
+    // on systems without libXtst
     if (ui != null) {
       // game world
       g.translate(-ui.getCamera().getPos().x, -ui.getCamera().getPos().y);

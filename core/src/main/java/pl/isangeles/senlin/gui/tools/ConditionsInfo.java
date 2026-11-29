@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.io.FileNotFoundException;
@@ -46,7 +47,7 @@ class ConditionsInfo extends InterfaceObject implements UiElement {
     conInfo = " ";
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(10f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(10f) * Settings.getUiFontScale()), true);
   }
 
   @Override

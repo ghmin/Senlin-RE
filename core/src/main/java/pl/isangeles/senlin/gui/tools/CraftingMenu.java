@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -81,7 +82,7 @@ class CraftingMenu extends InterfaceObject implements UiElement, MouseListener {
     professionsList = new ScrollableList(10, gc);
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
     recipeInfo = new TextBlock("", 60, ttf);
 
     closeB =

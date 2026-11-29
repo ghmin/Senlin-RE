@@ -54,8 +54,12 @@ public final class TextureLoader {
    * @throws GameException On load failure
    */
   public static TextureRegion loadFile(File file) throws GameException {
-    return flip(
-        new TextureRegion(new Texture(Gdx.files.absolute(file.getAbsolutePath()))));
+    Texture texture = new Texture(Gdx.files.absolute(file.getAbsolutePath()));
+    // Slick2D parity: NEAREST filtering. libGDX defaults to Linear, which
+    // resamples every texture drawn at the resolution scale (0.8 at 1600x900)
+    // and blurs the whole pixel-art game world (the "blurry screen" bug).
+    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+    return flip(new TextureRegion(texture));
   }
 
   /**
@@ -84,7 +88,9 @@ public final class TextureLoader {
    * @return Flipped texture region
    */
   public static TextureRegion load(Pixmap pixmap) {
-    return flip(new TextureRegion(new Texture(pixmap)));
+    Texture texture = new Texture(pixmap);
+    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+    return flip(new TextureRegion(texture));
   }
 
   /**

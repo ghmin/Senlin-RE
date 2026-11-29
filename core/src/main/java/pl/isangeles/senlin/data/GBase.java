@@ -96,10 +96,11 @@ public final class GBase {
     texturesMap.put(
         "defIcon", new Image(GConnector.getInput("icon/unknown.png"), "errorIcon", false));
 
-    GameFont simsun =
-        GameFont.createFont(
-            GameFont.TRUETYPE_FONT,
-            Fs.data("font" + File.separator + "SIMSUN.ttf"));
-    fontsMap.put("mainUiFont", simsun);
+    // main UI font: NotoSansSC (clean sans-serif, much more readable than
+    // SIMSUN at small sizes), fallback to SIMSUN when not bundled
+    File notoFont = Fs.internal("font" + File.separator + "NotoSansSC-Regular.ttf");
+    File uiFontFile = notoFont.exists() ? notoFont : Fs.internal("font" + File.separator + "SIMSUN.ttf");
+    GameFont uiFont = GameFont.createFont(GameFont.TRUETYPE_FONT, uiFontFile);
+    fontsMap.put("mainUiFont", uiFont);
   }
 }

@@ -23,15 +23,15 @@
 package pl.isangeles.senlin.states;
 
 import com.badlogic.gdx.Gdx;
-import pl.isangeles.senlin.engine.GameInput;
+import com.kotcrab.vis.ui.widget.VisTable;
+import com.kotcrab.vis.ui.widget.VisTextButton;
+import pl.isangeles.senlin.gui.visui.UiAction;
+import pl.isangeles.senlin.gui.visui.VisUi;
 import java.awt.FontFormatException;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 import pl.isangeles.senlin.engine.GameContainer;
 import pl.isangeles.senlin.engine.Painter;
-import pl.isangeles.senlin.engine.Keys;
 import pl.isangeles.senlin.engine.GameException;
 import pl.isangeles.senlin.engine.BasicGameState;
 import pl.isangeles.senlin.engine.StateBasedGame;
@@ -39,27 +39,26 @@ import pl.isangeles.senlin.audio.AudioPlayer;
 import pl.isangeles.senlin.data.ABase;
 import pl.isangeles.senlin.data.GBase;
 import pl.isangeles.senlin.graphic.Sprite;
-import pl.isangeles.senlin.gui.*;
+import pl.isangeles.senlin.gui.GameCursor;
+import pl.isangeles.senlin.gui.visui.VisUi;
 import pl.isangeles.senlin.util.*;
 
 /**
- * Class for main menu of the game
+ * Class for main menu of the game.
+ * Layout is built with vis-ui (VisTable) instead of hardcoded coordinates:
+ * adding a new menu entry is one table row, no position math.
  *
  * @author Isangeles
  */
 public class MainMenu extends BasicGameState {
   private Sprite background;
   private Sprite logo;
-  private Button buttNewGame, buttLoadGame, buttOptions, buttExit;
+  private VisTextButton buttNewGame, buttLoadGame, buttOptions, buttExit;
+  private VisTable menuRoot;
   private boolean closeReq;
-  private boolean newGameReq;
-  private boolean loadGameReq;
-  private boolean settingsReq;
   private static AudioPlayer menuMusic = new AudioPlayer(); // one player for all menus states
   private static GameCursor cursor;
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
-   */
+
   @Override
   public void init(GameContainer container, StateBasedGame game) throws GameException {
     try {
@@ -71,44 +70,33 @@ public class MainMenu extends BasicGameState {
       }
       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
       logo = new Sprite(GConnector.getInput("field/logox3green.png"), "menuLogo", false);
-      buttNewGame =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "ngName"),
-              container);
-      buttLoadGame =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "lgName"),
-              container);
-      buttOptions =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "settName"),
-              container);
-      buttExit =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "exitName"),
-              container);
+
+      // ---- vis-ui menu column (replaces draw(0, y) coordinate layout) ----
+      buttNewGame = menuButton(TConnector.getText("menu", "ngName"));
+      buttLoadGame = menuButton(TConnector.getText("menu", "lgName"));
+      buttOptions = menuButton(TConnector.getText("menu", "settName"));
+      buttExit = menuButton(TConnector.getText("menu", "exitName"));
+
+      buttNewGame.addListener(new UiAction(() -> game.enterState(1)));
+      buttLoadGame.addListener(new UiAction(() -> game.enterState(7))); // LoadMenu (own id, see LoadMenu.getID)
+      buttOptions.addListener(new UiAction(() -> game.enterState(3)));
+      buttExit.addListener(new UiAction(() -> closeReq = true));
+
+      menuRoot = new VisTable();
+      menuRoot.top().left();
+      menuRoot.defaults().left();
+      menuRoot.add(menuColumn()).padLeft(40).padTop(430);
+      VisUi.register("menu.newGame", buttNewGame);
+      VisUi.register("menu.loadGame", buttLoadGame);
+      VisUi.register("menu.settings", buttOptions);
+      VisUi.register("menu.exit", buttExit);
+
       menuMusic.add("special", "mainTheme.ogg");
       menuMusic.addAll("special");
 
       // diagnostic: texture integrity of every menu asset
       Diag.tex("menu.background", background.getRegion().getTexture());
       Diag.tex("menu.logo", logo.getRegion().getTexture());
-      Diag.tex("menu.buttNewGame", buttNewGame.getRegion().getTexture());
-      Diag.tex("menu.buttLoadGame", buttLoadGame.getRegion().getTexture());
-      Diag.tex("menu.buttOptions", buttOptions.getRegion().getTexture());
-      Diag.tex("menu.buttExit", buttExit.getRegion().getTexture());
 
       // starts music in background
       Thread musicBg =
@@ -118,83 +106,52 @@ public class MainMenu extends BasicGameState {
             }
           };
       musicBg.start();
-      // menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
     } catch (IOException | FontFormatException e) {
       e.printStackTrace();
     }
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
+
+  /**
+   * Builds the vertical column of menu buttons (vis-ui layout, sizes and
+   * spacing come from the table, not from coordinate math).
    */
+  private VisTable menuColumn() {
+    VisTable col = new VisTable();
+    float w = 280, h = 56, gap = 18;
+    col.add(buttNewGame).size(w, h).padBottom(gap).row();
+    col.add(buttLoadGame).size(w, h).padBottom(gap).row();
+    col.add(buttOptions).size(w, h).padBottom(gap).row();
+    col.add(buttExit).size(w, h).row();
+    return col;
+  }
+
+  /** Creates a menu button with uniform size/label. */
+  private VisTextButton menuButton(String label) {
+    return new VisTextButton(label);
+  }
+
   @Override
   public void render(GameContainer container, StateBasedGame game, Painter g)
       throws GameException {
-    // diagnostic: element visibility / position / size sanity (checks real
-    // drawn values; run logs against window 1600x900)
-    Diag.uiOnce("menu.background", true, 0, 0, background.getWidth(), background.getHeight());
-    Diag.uiOnce("menu.logo", true, 0, 0, logo.getWidth(), logo.getHeight());
-    Diag.uiOnce("menu.buttNewGame", buttNewGame.isActive(), 0, 500, buttNewGame.getWidth(), buttNewGame.getHeight());
-    Diag.uiOnce("menu.buttLoadGame", buttLoadGame.isActive(), 0, 650, buttLoadGame.getWidth(), buttLoadGame.getHeight());
-    Diag.uiOnce("menu.buttOptions", buttOptions.isActive(), 0, 800, buttOptions.getWidth(), buttOptions.getHeight());
-    Diag.uiOnce("menu.buttExit", buttExit.isActive(), 0, 950, buttExit.getWidth(), buttExit.getHeight());
-
+    // background + logo are plain sprites (drawn under the vis-ui stage)
     background.drawFullScreen();
     logo.draw(0, 0, true);
-    buttNewGame.draw(0, 500);
-    buttLoadGame.draw(0, 650);
-    buttOptions.draw(0, 800);
-    buttExit.draw(0, 950);
-
-//    if(true){
-//      List<Button> buttons=new ArrayList<>();
-//      buttons.add(buttNewGame);
-//      buttons.add(buttLoadGame);
-//      buttons.add(buttOptions);
-//      buttons.add(buttExit);
-//      // TODO::排查 为什么 mainMenu无法显示出来。。。
-//      for(var element : buttons){
-//        Gdx.app.log("Debug", element.getName()+" X:" + element.getX() + " Y:" + element.getY() +
-//                " W:" + element.getWidth() + " H:" + element.getHeight());
-//      }
-//
-//    }
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
-   */
+
   @Override
   public void update(GameContainer container, StateBasedGame game, int delta)
       throws GameException {
-    if (newGameReq) {
-      newGameReq = false;
-      game.enterState(1);
-    }
-    if (loadGameReq) {
-      loadGameReq = false;
-      game.enterState(4);
-    }
-    if (settingsReq) {
-      settingsReq = false;
-      game.enterState(3);
-    }
     if (closeReq) container.exit();
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.BasicGameState#getID()
-   */
+
   @Override
   public int getID() {
     return 0;
   }
 
   @Override
-  public void mouseReleased(int button, int x, int y) {
-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
-      if (buttNewGame.isMouseOver()) newGameReq = true;
-      if (buttLoadGame.isMouseOver()) loadGameReq = true;
-      if (buttOptions.isMouseOver()) settingsReq = true;
-      if (buttExit.isMouseOver()) closeReq = true;
-    }
+  protected VisTable visUiRoot() {
+    return menuRoot;
   }
 
   public void replayMusic() {

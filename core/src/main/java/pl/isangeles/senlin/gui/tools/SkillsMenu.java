@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -109,7 +110,7 @@ class SkillsMenu extends InterfaceObject implements UiElement, MouseListener {
     this.slots = new SlotsPages(slots, gc);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(12f), true);
+    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
 
     this.slots.insertContent(skills);
   }

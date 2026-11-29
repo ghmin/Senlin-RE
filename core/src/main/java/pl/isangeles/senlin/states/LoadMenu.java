@@ -22,245 +22,163 @@
  */
 package pl.isangeles.senlin.states;
 
-import pl.isangeles.senlin.engine.GameInput;
-import java.awt.FontFormatException;
+import com.kotcrab.vis.ui.widget.VisLabel;
+import com.kotcrab.vis.ui.widget.VisScrollPane;
+import com.kotcrab.vis.ui.widget.VisTable;
+import com.kotcrab.vis.ui.widget.VisTextButton;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import pl.isangeles.senlin.engine.GameContainer;
 import pl.isangeles.senlin.engine.Painter;
-import pl.isangeles.senlin.engine.Image;
-import pl.isangeles.senlin.engine.Keys;
 import pl.isangeles.senlin.engine.GameException;
 import pl.isangeles.senlin.engine.BasicGameState;
 import pl.isangeles.senlin.engine.StateBasedGame;
 import pl.isangeles.senlin.data.save.SaveEngine;
 import pl.isangeles.senlin.graphic.Sprite;
-import pl.isangeles.senlin.gui.Button;
-import pl.isangeles.senlin.gui.TextButton;
-import pl.isangeles.senlin.util.Coords;
+import pl.isangeles.senlin.gui.visui.UiAction;
+import pl.isangeles.senlin.gui.visui.VisUi;
 import pl.isangeles.senlin.util.GConnector;
 import pl.isangeles.senlin.util.TConnector;
 
-/** @author Isangeles */
+/**
+ * Load game menu. The save list is a scrollable vis-ui table (one button per
+ * save), replacing the fixed ten-slot coordinate layout.
+ *
+ * @author Isangeles
+ */
 public class LoadMenu extends BasicGameState {
   private Sprite background;
-  private Image listBg;
-  private Button backB;
-  private Button loadB;
-  private Button upB;
-  private Button downB;
+  private VisTable menuRoot;
+  private VisTable savesList;
+  private VisTextButton backB;
+  private VisTextButton loadB;
   private File selSave;
-  private List<File> saves = new ArrayList<>();
-  private List<SaveSlot> saveSlots;
-  private int startIndex;
-
-  private boolean backReq;
-  private boolean loadReq;
+  private final List<File> saves = new ArrayList<>();
+  private final List<VisTextButton> saveButtons = new ArrayList<>();
 
   public LoadMenu() {}
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
-   */
+
   @Override
   public void init(GameContainer container, StateBasedGame game) throws GameException {
     try {
       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
-      listBg = new Image(GConnector.getInput("field/messageBG.png"), "loadMenuBg", false);
-      backB =
-          new Button(
-              GConnector.getInput("button/buttonS.png"),
-              "loadMenuBack",
-              false,
-              TConnector.getText("menu", "backName"),
-              container);
-      loadB =
-          new Button(
-              GConnector.getInput("button/buttonS.png"),
-              "loadMenuLoad",
-              false,
-              TConnector.getText("menu", "loadName"),
-              container);
-      upB =
-          new Button(
-              GConnector.getInput("button/buttonUp.png"), "loadMenuUp", false, "", container);
-      downB =
-          new Button(
-              GConnector.getInput("button/buttonDown.png"), "loadMenuDown", false, "", container);
 
-      saveSlots = new ArrayList<>();
-      for (int i = 0; i < 10; i++) {
-        saveSlots.add(new SaveSlot(container));
-      }
-    } catch (FontFormatException | IOException e) {
+      backB = new VisTextButton(TConnector.getText("menu", "backName"));
+      loadB = new VisTextButton(TConnector.getText("menu", "loadName"));
+      loadB.setDisabled(true);
+      backB.addListener(new UiAction(() -> game.enterState(0)));
+      loadB.addListener(new UiAction(this::loadSelected));
+      VisUi.register("load.back", backB);
+      VisUi.register("load.load", loadB);
+
+      savesList = new VisTable();
+      savesList.defaults().left().padBottom(6);
+      buildSavesList();
+
+      VisScrollPane scrollPane = new VisScrollPane(savesList);
+      scrollPane.setFadeScrollBars(false);
+
+      menuRoot = new VisTable();
+      menuRoot.top().left();
+      menuRoot.add(new VisLabel(TConnector.getText("menu", "lgName")))
+          .padTop(50)
+          .padLeft(40)
+          .left()
+          .row();
+      menuRoot.add(scrollPane)
+          .size(600, 620)
+          .padLeft(40)
+          .padTop(20)
+          .padBottom(20)
+          .row();
+      VisTable bottomRow = new VisTable();
+      bottomRow.add(backB).size(160, 46).padRight(40);
+      bottomRow.add(loadB).size(160, 46);
+      menuRoot.add(bottomRow).padLeft(40).left().row();
+    } catch (Exception e) {
       e.printStackTrace();
     }
 
     loadSaves();
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
-   */
-  @Override
-  public void render(GameContainer container, StateBasedGame game, Painter g)
-      throws GameException {
-    float bgX = Coords.getX("CE", -400);
-    float bgY = Coords.getY("CE", -250);
-    background.drawFullScreen();
-    listBg.draw(bgX, bgY, Coords.getSize(800), Coords.getDis(500));
-    loadB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(460), false);
-    backB.draw(bgX + Coords.getDis(20), bgY + Coords.getDis(460), false);
-    upB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(25), false);
-    downB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(425), false);
-
-    float firstSlotX = bgX + Coords.getDis(300);
-    float firstSlotY = bgY + Coords.getDis(20);
-    int row = 0;
-    for (SaveSlot slot : saveSlots) {
-      slot.draw(firstSlotX, firstSlotY + ((slot.getScaledHeight() + 10) * row), false);
-      row++;
+  /** Fills the scrollable list with one button per save file. */
+  private void buildSavesList() {
+    File savesDir = new File(SaveEngine.SAVES_PATH);
+    if (!savesDir.exists()) {
+      savesDir.mkdirs();
+    }
+    File[] files = savesDir.listFiles();
+    if (files == null) {
+      return;
+    }
+    for (File save : files) {
+      if (save.getName().endsWith(".ssg")) {
+        saves.add(save);
+        VisTextButton slot =
+            new VisTextButton(save.getName().replaceAll("[.]ssg$", ""));
+        slot.addListener(new UiAction(() -> selectSave(save)));
+        savesList.add(slot).width(560).height(40).row();
+        saveButtons.add(slot);
+      }
+    }
+    if (saves.isEmpty()) {
+      savesList.add(new VisLabel(TConnector.getText("menu", "loadEmptyName"))).left().row();
     }
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
-   */
-  @Override
-  public void update(GameContainer container, StateBasedGame game, int delta)
-      throws GameException {
-    if (backReq) {
-      backReq = false;
-      game.enterState(0);
+  /** Loads save files list (kept for save-dir creation side effect). */
+  private void loadSaves() {
+    File savesDir = new File(SaveEngine.SAVES_PATH);
+    if (!savesDir.exists()) {
+      savesDir.mkdirs();
     }
-    if (loadReq) {
-      loadReq = false;
+  }
+
+  /** Marks given save as selected (exclusive checked state). */
+  private void selectSave(File save) {
+    selSave = save;
+    for (VisTextButton button : saveButtons) {
+      button.setChecked(button.getText().equals(save.getName().replaceAll("[.]ssg$", "")));
+    }
+    loadB.setDisabled(false);
+  }
+
+  /** Starts loading screen for the selected save. */
+  private void loadSelected() {
+    if (selSave == null) {
+      return;
+    }
+    try {
       game.addState(new LoadingScreen(selSave.getName().replaceAll("[.]ssg$", "")));
       game.getState(4).init(container, game);
       game.enterState(4);
+    } catch (GameException e) {
+      e.printStackTrace();
     }
   }
 
   @Override
-  public void mouseReleased(int button, int x, int y) {
-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
-      if (backB.isMouseOver()) backReq = true;
-      if (loadB.isMouseOver()) loadReq = true;
-    }
+  public void render(GameContainer container, StateBasedGame game, Painter g)
+      throws GameException {
+    background.drawFullScreen();
   }
 
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.BasicGameState#getID()
-   */
+  @Override
+  public void update(GameContainer container, StateBasedGame game, int delta)
+      throws GameException {}
+
   @Override
   public int getID() {
-    return 4;
-  }
-  /** Loads save files to list */
-  private void loadSaves() {
-    File savesDir = new File(SaveEngine.SAVES_PATH);
-    if (!savesDir.exists()) savesDir.mkdirs();
-
-    for (File save : savesDir.listFiles()) {
-      if (save.getName().endsWith(".ssg")) {
-        saves.add(save);
-        addSave(save);
-      }
-    }
+    // own state id: 4 is LoadingScreen's id (they previously collided, which
+    // broke the 读取游戏 button after starting any game once)
+    return 7;
   }
 
-  private void unselectAll() {
-    for (SaveSlot slot : saveSlots) {
-      slot.unselect();
-    }
-  }
-  /** Adds saves files to list and insert them to slots */
-  private void addSave(File save) {
-    for (SaveSlot slot : saveSlots) {
-      if (slot.isEmpty()) {
-        slot.insertSave(save);
-        break;
-      }
-    }
-  }
-  /**
-   * Selects specified save file
-   *
-   * @param save Save game file
-   */
-  private void selectSave(File save) {
-    selSave = save;
-  }
-  /**
-   * Inner class for saves slots
-   *
-   * @author Isangeles
-   */
-  private class SaveSlot extends TextButton {
-    private File saveFile;
-    private Image selectTex;
-    private boolean select;
-    /**
-     * SaveSlot constructor
-     *
-     * @param gc Slick game container
-     * @throws GameException
-     * @throws FontFormatException
-     * @throws IOException
-     */
-    public SaveSlot(GameContainer gc) throws GameException, FontFormatException, IOException {
-      super(gc);
-      selectTex = new Image(GConnector.getInput("field/select.png"), "sSlotSelect", false);
-    }
-
-    @Override
-    public void draw(float x, float y, boolean scaledPos) {
-      if (select) selectTex.draw(x, y, getScale());
-
-      super.draw(x, y, scaledPos);
-    }
-    /**
-     * Inserts file into slot
-     *
-     * @param saveFile
-     */
-    public void insertSave(File saveFile) {
-      this.saveFile = saveFile;
-      setLabel(saveFile.getName().replaceAll("[.]ssg$", ""));
-    }
-    /** Clears slot(removes save file from slot) */
-    public void clear() {
-      saveFile = null;
-    }
-    /**
-     * Returns save file inside slot
-     *
-     * @return Save file
-     */
-    public File getSaveFile() {
-      return saveFile;
-    }
-    /**
-     * Checks if slot is empty
-     *
-     * @return True if slot is empty, false otherwise
-     */
-    public boolean isEmpty() {
-      return (saveFile == null);
-    }
-    /** Deselects slot */
-    public void unselect() {
-      select = false;
-    }
-
-    @Override
-    public void mouseReleased(int button, int x, int y) {
-      if (button == GameInput.MOUSE_LEFT_BUTTON && isMouseOver()) {
-        unselectAll();
-        selectSave(saveFile);
-        select = true;
-      }
-    }
+  @Override
+  protected VisTable visUiRoot() {
+    return menuRoot;
   }
 }

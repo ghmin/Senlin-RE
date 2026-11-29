@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import java.awt.FontFormatException;
 import java.io.IOException;
@@ -46,13 +47,13 @@ public class EffectTile extends InterfaceTile {
       InputStream fileInput, String ref, boolean flipped, GameContainer gc, String info)
       throws GameException, IOException, FontFormatException {
     super(fileInput, ref, flipped, gc, info);
-    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f), true);
+    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f * Settings.getUiFontScale()), true);
   }
 
   public EffectTile(Image iconImg, GameContainer gc, String info)
       throws GameException, IOException, FontFormatException {
     super(iconImg, gc, info);
-    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f), true);
+    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f * Settings.getUiFontScale()), true);
   }
   /**
    * Draws icon with label at center

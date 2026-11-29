@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.graphic;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -74,7 +75,7 @@ public abstract class CharacterAvatar implements MouseListener, Effective {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(font.deriveFont(11f), true);
+    ttf = new TextFont(font.deriveFont(11f * Settings.getUiFontScale()), true);
 
     avName = new InfoWindow(gc, character.getName());
     speakWindow = new InfoWindow(gc, "");

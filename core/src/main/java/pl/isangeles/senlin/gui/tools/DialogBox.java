@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -88,7 +89,7 @@ class DialogBox extends InterfaceObject implements UiElement, MouseListener {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
 
     textBox = new MessageBox(gc);
 

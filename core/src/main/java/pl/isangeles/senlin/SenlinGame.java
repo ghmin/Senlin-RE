@@ -71,55 +71,61 @@ public class SenlinGame extends StateBasedGame {
   }
 
   /**
-   * Headless UI-flow reproduction: simulates the exact click sequence of the
-   * reported bug (menu -> settings -> back / new game / load game) and takes
-   * framebuffer snapshots at every step. Activated via -Ddiag.autopilot=true.
+   * Headless UI-flow reproduction for the vis-ui menus + game world blur
+   * check. Clicks are injected through the REAL input chain
+   * (InputMultiplexer -> vis-ui Stage / GameInput) using widget bounds from
+   * the VisUi diagnostic registry. Framebuffer snapshots at every step.
+   * Activated via -Ddiag.autopilot=true.
    */
   private void autopilot(GameContainer container) {
     if (!Boolean.getBoolean("diag.autopilot")) return;
     Gdx.app.log("DIAG", "autopilot armed");
-    pl.isangeles.senlin.engine.GameInput input = container.getInput();
-    java.util.function.BiConsumer<Integer, int[]> click =
-        (frame, pos) ->
-            Diag.at(
-                frame,
-                () -> {
-                  Gdx.app.log("DIAG", "autopilot: touchDown at " + pos[0] + "," + pos[1]);
-                  input.touchDown(pos[0], pos[1], 0, 0);
-                });
-    java.util.function.BiConsumer<Integer, int[]> release =
-        (frame, pos) ->
-            Diag.at(
-                frame,
-                () -> {
-                  Gdx.app.log("DIAG", "autopilot: touchUp at " + pos[0] + "," + pos[1]);
-                  input.touchUp(pos[0], pos[1], 0, 0);
-                });
 
-    Diag.at(90, () -> Diag.shot("01-mainmenu-initial"));
-    // Settings (buttOptions at (0,640) 374x48)
-    click.accept(100, new int[] {180, 660});
-    release.accept(104, new int[] {180, 660});
-    Diag.at(115, () -> Diag.shot("02-settings"));
-    // Settings back button at BL(40,120) -> (32,804) 28x28
-    click.accept(125, new int[] {46, 818});
-    release.accept(129, new int[] {46, 818});
-    Diag.at(145, () -> Diag.shot("03-mainmenu-after-back"));
-    // New game (buttNewGame at (0,400))
-    click.accept(155, new int[] {180, 420});
-    release.accept(159, new int[] {180, 420});
-    Diag.at(175, () -> Diag.shot("04-newgame"));
-    // New game back at BL(80,100) -> (64,820)
-    click.accept(185, new int[] {78, 834});
-    release.accept(189, new int[] {78, 834});
-    // Load game (buttLoadGame at (0,520))
-    click.accept(200, new int[] {180, 540});
-    release.accept(204, new int[] {180, 540});
-    Diag.at(220, () -> Diag.shot("05-loadmenu"));
-    // Load menu back at (496,618) 56x28
-    click.accept(230, new int[] {520, 630});
-    release.accept(234, new int[] {520, 630});
-    Diag.at(250, () -> Diag.shot("06-mainmenu-final"));
-    Diag.at(265, Gdx.app::exit);
+    java.util.function.Consumer<String> click =
+        name -> {
+          com.badlogic.gdx.scenes.scene2d.Actor a =
+              pl.isangeles.senlin.gui.visui.VisUi.actor(name);
+          if (a == null) {
+            Gdx.app.error("DIAG", "autopilot: no actor registered as " + name);
+            return;
+          }
+          com.badlogic.gdx.math.Vector2 c =
+              a.localToStageCoordinates(
+                  new com.badlogic.gdx.math.Vector2(a.getWidth() / 2f, a.getHeight() / 2f));
+          // stage coords are y-up; the real input chain is y-down window px
+          int x = Math.round(c.x);
+          int y = Math.round(pl.isangeles.senlin.util.Settings.getResolution()[1] - c.y);
+          Gdx.app.log("DIAG", "autopilot: click " + name + " at " + x + "," + y);
+          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
+          proc.mouseMoved(x, y);
+          proc.touchDown(x, y, 0, 0);
+          proc.touchUp(x, y, 0, 0);
+        };
+
+    java.util.function.BiConsumer<Integer, Runnable> at = Diag::at;
+
+    // menu
+    at.accept(70, () -> Diag.shot("10-mainmenu-visui"));
+    // menu -> new game (real click through vis-ui stage)
+    at.accept(80, () -> click.accept("menu.newGame"));
+    at.accept(130, () -> Diag.shot("11-newgame-visui"));
+    at.accept(140, () -> ((NewGameMenu) getState(1)).diagAutofill());
+    at.accept(150, () -> click.accept("newgame.start"));
+    // world load happens between frames; generous gaps
+    at.accept(400, () -> Diag.shot("20-world-loading"));
+    at.accept(800, () -> Diag.shot("21-gameworld"));
+    // return to main menu programmatically (world exit), then test the
+    // settings/load screens and the back-to-menu transition (dark-screen bug)
+    at.accept(810, () -> enterState(0));
+    at.accept(880, () -> Diag.shot("22-mainmenu-after-world"));
+    at.accept(890, () -> click.accept("menu.settings"));
+    at.accept(950, () -> Diag.shot("23-settings-visui"));
+    at.accept(960, () -> click.accept("settings.back"));
+    at.accept(1020, () -> Diag.shot("24-mainmenu-after-settings-back"));
+    at.accept(1030, () -> click.accept("menu.loadGame"));
+    at.accept(1100, () -> Diag.shot("25-loadmenu-visui"));
+    at.accept(1110, () -> click.accept("load.back"));
+    at.accept(1170, () -> Diag.shot("26-mainmenu-final"));
+    at.accept(1200, Gdx.app::exit);
   }
 }

@@ -1,0 +1,3274 @@
+diff --git a/assets/game.conf b/assets/game.conf
+index 6d6c308..7562c6b 100644
+--- a/assets/game.conf
++++ b/assets/game.conf
+@@ -6,4 +6,5 @@ effectsVol:1.0;
+ musicVol:1.0;
+ hwCursor:true;
+ fullscreen:false;
++uiFontSize:16;
+ module:arena;
+diff --git a/assets/lang/chinese/menu.lang b/assets/lang/chinese/menu.lang
+index 7a5afa7..6d2ccbd 100644
+--- a/assets/lang/chinese/menu.lang
++++ b/assets/lang/chinese/menu.lang
+@@ -10,3 +10,7 @@ settMessConf:部分改动需要重启游戏后生效;
+ warnConf:确定吗?;
+ backName:返回;
+ loadName:读取存档;
++settFontName:字体大小;
++yesName:确定;
++noName:取消;
++loadEmptyName:没有找到存档;
+diff --git a/assets/lang/chinese/ui.lang b/assets/lang/chinese/ui.lang
+index f59cad7..2b64d96 100644
+--- a/assets/lang/chinese/ui.lang
++++ b/assets/lang/chinese/ui.lang
+@@ -166,3 +166,4 @@ sValue_on:开;
+ sValue_light:轻量;
+ sValue_full:完整;
+ errorName:错误;
++charName:角色名;
+diff --git a/assets/lang/english/menu.lang b/assets/lang/english/menu.lang
+index 0184dfe..8479554 100644
+--- a/assets/lang/english/menu.lang
++++ b/assets/lang/english/menu.lang
+@@ -10,3 +10,7 @@ settMessConf:Some changes needs game restart;
+ warnConf:Are you sure ?;
+ backName:Back;
+ loadName:Load;
++settFontName:UI font size;
++yesName:Yes;
++noName:Cancel;
++loadEmptyName:No saves found;
+diff --git a/assets/lang/english/ui.lang b/assets/lang/english/ui.lang
+index 0d013e9..d25f3a3 100644
+--- a/assets/lang/english/ui.lang
++++ b/assets/lang/english/ui.lang
+@@ -168,3 +168,4 @@ sValue_on:ON;
+ sValue_light:Light;
+ sValue_full:Full;
+ errorName:Error;
++charName:Character name;
+diff --git a/assets/visui/uiskin-cjk.json b/assets/visui/uiskin-cjk.json
+new file mode 100644
+index 0000000..aaa2f93
+--- /dev/null
++++ b/assets/visui/uiskin-cjk.json
+@@ -0,0 +1,197 @@
++{
++
++com.badlogic.gdx.graphics.Color: {
++	black: {a: 1, b: 0, g: 0, r: 0 },
++	white: {a: 1, b: 1, g: 1, r: 1 },
++	green: {a: 1, b: 0, g: 1, r: 0 },
++	red: {a: 1, b: 0, g: 0, r: 1 },
++	blue: {a: 1, b: 1, g: 0, r: 0 },
++	grey: {a: 1, b: 0.32, g: 0.32, r: 0.32 },
++	vis-blue: {a: 1, b: 0.886, g: 0.631, r: 0.105 },
++	vis-red: {a: 1, b: 0.047, g: 0, r: 0.862 },
++	menuitem: {a: 1, b: 0.65, g: 0.65, r: 0.65 },
++	link-label: {a: 1, b: 0.886, g: 0.631, r: 0.105 }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Skin$TintedDrawable: {
++	dialogDim: {name: white, color: {r: 0, g: 0, b: 0, a: 0.45} }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle: {
++	default: {down: button-down, up: button },
++	blue: {down: button-blue-down, up: button-blue },
++	toggle: {checked: button-down, down: button-down, up: button }
++},
++com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle: {
++	default: {over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey, down: button-down, up: button },
++	blue: {over: button-blue-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey, down: button-blue-down, up: button-blue },
++	toggle: {font: default-font, fontColor: white, checked: button-down, down: button-down, up: button, over: button-over, disabled: button, disabledFontColor: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.ImageButton$ImageButtonStyle: {
++	default: {down: button-down, up: button },
++	blue: {down: button-blue-down, up: button-blue },
++	toggle: {checked: button-down, down: button-down, up: button }
++},
++com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton$ImageTextButtonStyle: {
++	default: {down: button-down, up: button, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	blue: {down: button-blue-down, up: button-blue, over: button-blue-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	toggle: {checked: button-down, down: button-down, up: button, font: default-font, fontColor: white, over: button-over, disabled: button, disabledFontColor: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.ScrollPane$ScrollPaneStyle: {
++	list: {vScroll: scroll, vScrollKnob: scroll-knob-vertical, hScroll: scroll-horizontal, hScrollKnob: scroll-knob-horizontal, corner: grey },
++	default: {background: border, vScroll: scroll, vScrollKnob: scroll-knob-vertical, hScroll: scroll-horizontal, hScrollKnob: scroll-knob-horizontal, corner: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.SelectBox$SelectBoxStyle: {
++	default: {background: default-select, scrollStyle: default, listStyle: {font: default-font, selection: padded-list-selection, background: select-box-list-bg}, font: default-font, fontColor: white, disabledFontColor: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.SplitPane$SplitPaneStyle: {
++	default-vertical: {handle: splitpane-vertical },
++	default-horizontal: {handle: splitpane }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Window$WindowStyle: {
++	default: {titleFont: default-font, background: window, titleFontColor: white },
++	resizable: {background: window-resizable, titleFont: default-font, titleFontColor: white },
++	noborder: {background: window-noborder, titleFont: default-font, titleFontColor: white },
++	dialog: {stageBackground: dialogDim, titleFont: default-font, background: window, titleFontColor: white }
++},
++com.badlogic.gdx.scenes.scene2d.ui.ProgressBar$ProgressBarStyle: {
++	default-horizontal: {background: progressbar, knob: progressbar-filled, knobBefore: progressbar-filled },
++	default-vertical: {background: progressbar-vertical, knob: progressbar-filled-vertical, knobBefore: progressbar-filled-vertical }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Slider$SliderStyle: {
++	default-horizontal: {background: slider, knob: slider-knob, knobOver: slider-knob-over, knobDown: slider-knob-down, disabledKnob: slider-knob-disabled },
++	default-vertical: {background: slider-vertical, knob: slider-knob, knobOver: slider-knob-over, knobDown: slider-knob-down, disabledKnob: slider-knob-disabled }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
++	default: {font: default-font, fontColor: white },
++	link-label: {fontColor: link-label, font: default-font },
++	small: {font: small-font, fontColor: white },
++	menuitem-shortcut: {font: default-font, fontColor: menuitem }
++},
++com.badlogic.gdx.scenes.scene2d.ui.TextField$TextFieldStyle: {
++	default: {font: default-font, fontColor: white, disabledFontColor: grey, selection: selection, background: textfield, cursor: cursor, messageFont: default-font, messageFontColor: grey },
++	small: {font: small-font, fontColor: white, disabledFontColor: grey, selection: selection, background: textfield, cursor: cursor, messageFont: default-font, messageFontColor: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.CheckBox$CheckBoxStyle: {
++	default: {checkboxOn: check-on, checkboxOff: check-off, font: default-font, fontColor: white, disabledFontColor: grey },
++	radio: {checkboxOn: radio-on, checkboxOff: radio-off, font: default-font, fontColor: white, disabledFontColor: grey }
++},
++com.badlogic.gdx.scenes.scene2d.ui.List$ListStyle: {
++	default: {fontColorUnselected: white, selection: padded-list-selection, fontColorSelected: white, font: default-font }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Touchpad$TouchpadStyle: {
++	default: {background: default-pane, knob: touchpad-knob }
++},
++com.badlogic.gdx.scenes.scene2d.ui.Tree$TreeStyle: {
++	default: {minus: tree-minus, plus: tree-plus, selection: tree-selection, over: tree-over }
++},
++com.badlogic.gdx.scenes.scene2d.ui.TextTooltip$TextTooltipStyle: {
++	default: {background: default-pane, label: {font: default-font, fontColor: white} }
++},
++com.kotcrab.vis.ui.Sizes: {
++	default: {scaleFactor: 1, spacingBottom: 8, spacingRight: 6, buttonBarSpacing: 10, menuItemIconSize: 22, borderSize: 1, spinnerButtonHeight: 12, spinnerFieldSize: 40, fileChooserViewModeBigIconsSize: 200, fileChooserViewModeMediumIconsSize: 128, fileChooserViewModeSmallIconsSize: 64, fileChooserViewModeListWidthSize: 155 },
++	x2: {scaleFactor: 2, menuItemIconSize: 44, spinnerButtonHeight: 24, spinnerFieldSize: 80, spacingBottom: 8, spacingRight: 6, buttonBarSpacing: 10, borderSize: 1, fileChooserViewModeBigIconsSize: 200, fileChooserViewModeMediumIconsSize: 128, fileChooserViewModeSmallIconsSize: 64, fileChooserViewModeListWidthSize: 155 }
++},
++com.kotcrab.vis.ui.widget.VisTextField$VisTextFieldStyle: {
++	default: {focusBorder: border, errorBorder: border-error, font: default-font, fontColor: white, disabledFontColor: grey, selection: selection, background: textfield, backgroundOver: textfield-over, cursor: cursor },
++	textArea: {errorBorder: border-error, font: default-font, fontColor: white, disabledFontColor: grey, selection: selection, background: textfield, cursor: cursor },
++	small: {focusBorder: border, errorBorder: border-error, font: small-font, fontColor: white, disabledFontColor: grey, selection: selection, background: textfield, backgroundOver: textfield-over, cursor: cursor },
++	label: {selection: selection, errorBorder: border-error, font: default-font, fontColor: white, disabledFontColor: grey }
++},
++com.kotcrab.vis.ui.widget.VisTextButton$VisTextButtonStyle: {
++	default: {focusBorder: border, down: button-down, up: button, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	toggle: {focusBorder: border, checked: button-down, down: button-down, up: button, font: default-font, fontColor: white, over: button-over, disabled: button, disabledFontColor: grey },
++	blue: {focusBorder: border-dark-blue, down: button-blue-down, up: button-blue, over: button-blue-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	menu-bar: {over: button-down, font: default-font, fontColor: white, down: button-down, up: button, disabled: button, disabledFontColor: grey }
++},
++com.kotcrab.vis.ui.widget.VisImageButton$VisImageButtonStyle: {
++	default: {down: button-down, up: button, over: button-over, disabled: button, focusBorder: border },
++	blue: {down: button-blue-down, up: button-blue, over: button-blue-over, disabled: button-blue, focusBorder: border-dark-blue },
++	toggle: {checked: button-down, focusBorder: border, down: button-down, up: button, over: button-over, disabled: button },
++	close: {down: button-red, up: button, over: button-over, imageUp: icon-close, disabled: button },
++	close-active-tab: {down: button-red, imageUp: icon-close, up: button-blue, over: button-blue-over, disabled: button-blue },
++	close-window: {up: button-window-bg, down: button-red, over: button-over, imageUp: icon-close, disabled: button },
++	close-titlebar: {imageUp: icon-close-titlebar, down: button-red, up: button, over: button-over, disabled: button }
++},
++com.kotcrab.vis.ui.widget.VisImageTextButton$VisImageTextButtonStyle: {
++	default: {down: button-down, up: button, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey, focusBorder: border },
++	toggle: {checked: button-down, down: button-down, up: button, font: default-font, fontColor: white, over: button-over, disabled: button, disabledFontColor: grey, focusBorder: border },
++	blue: {down: button-blue-down, up: button-blue, over: button-blue-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey, focusBorder: border-dark-blue },
++	default-noborder: {down: button-down, up: button, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	toggle-noborder: {checked: button-down, down: button-down, up: button, font: default-font, fontColor: white, over: button-over, disabled: button, disabledFontColor: grey },
++	menu-bar: {over: button-down, font: default-font, fontColor: white, down: button-down, up: button, disabled: button, disabledFontColor: grey }
++},
++com.kotcrab.vis.ui.widget.VisCheckBox$VisCheckBoxStyle: {
++	default: {checkBackground: vis-check, checkBackgroundOver: vis-check-over, checkBackgroundDown: vis-check-down, tick: vis-check-tick, tickDisabled: vis-check-tick-disabled, focusBorder: border, errorBorder: border-error, font: default-font, fontColor: white, disabledFontColor: grey },
++	radio: {checkBackground: vis-radio, checkBackgroundOver: vis-radio-over, checkBackgroundDown: vis-radio-down, tick: vis-radio-tick, tickDisabled: vis-radio-tick-disabled, focusBorder: border-circle, errorBorder: border-circle-error, font: default-font, fontColor: white, disabledFontColor: grey }
++},
++com.kotcrab.vis.ui.widget.PopupMenu$PopupMenuStyle: {
++	noborder: {background: button },
++	default: {background: button, border: border }
++},
++com.kotcrab.vis.ui.widget.Menu$MenuStyle: {
++	default: {background: button, border: border, openButtonStyle: menu-bar },
++	noborder: {background: button, openButtonStyle: menu-bar }
++},
++com.kotcrab.vis.ui.widget.MenuBar$MenuBarStyle: {
++	default: {background: menu-bg }
++},
++com.kotcrab.vis.ui.widget.Separator$SeparatorStyle: {
++	default: {background: separator, thickness: 4 },
++	vertical: {background: separator, thickness: 4 },
++	menu: {background: separator-menu, thickness: 3 }
++},
++com.kotcrab.vis.ui.widget.VisSplitPane$VisSplitPaneStyle: {
++	default-vertical: {handle: splitpane-vertical, handleOver: splitpane-vertical-over },
++	default-horizontal: {handle: splitpane, handleOver: splitpane-over }
++},
++com.kotcrab.vis.ui.widget.MultiSplitPane$MultiSplitPaneStyle: {
++	default-vertical: {handle: splitpane-vertical, handleOver: splitpane-vertical-over },
++	default-horizontal: {handle: splitpane, handleOver: splitpane-over }
++},
++com.kotcrab.vis.ui.widget.MenuItem$MenuItemStyle: {
++	default: {subMenu: sub-menu, down: button-down, up: button, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	blue: {down: button-blue-down, up: button-blue, over: button-blue-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey },
++	toggle: {checked: button-down, down: button-down, up: button, font: default-font, fontColor: white, over: button-over, disabled: button, disabledFontColor: grey, subMenu: sub-menu }
++},
++com.kotcrab.vis.ui.widget.Tooltip$TooltipStyle: {
++	default: {background: tooltip-bg }
++},
++com.kotcrab.vis.ui.widget.LinkLabel$LinkLabelStyle: {
++	default: {fontColor: link-label, underline: white, font: default-font }
++},
++com.kotcrab.vis.ui.widget.tabbedpane.TabbedPane$TabbedPaneStyle: {
++	default: {background: menu-bg, separatorBar: list-selection, vertical: false, buttonStyle: {down: button-down, up: button, checked: button-down, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey} },
++	vertical: {vertical: true, background: menu-bg, separatorBar: list-selection, buttonStyle: {down: button-down, up: button, checked: button-down, over: button-over, disabled: button, font: default-font, fontColor: white, disabledFontColor: grey} }
++},
++com.kotcrab.vis.ui.widget.spinner.Spinner$SpinnerStyle: {
++	default: {down: select-down, up: select-up }
++},
++com.kotcrab.vis.ui.widget.file.FileChooserStyle: {
++	default: {highlight: list-selection, popupMenuStyle: "default", iconArrowLeft: icon-arrow-left, iconArrowRight: icon-arrow-right, iconFolder: icon-folder, iconFolderParent: icon-folder-parent, iconFolderNew: icon-folder-new, iconDrive: icon-drive, iconFolderStar: icon-folder-star, iconTrash: icon-trash, iconStar: icon-star, iconStarOutline: icon-star-outline, iconRefresh: icon-refresh, iconFileText: icon-file-text, iconFileImage: icon-file-image, iconFilePdf: icon-file-pdf, iconFileAudio: icon-file-audio, iconListSettings: icon-list-settings, contextMenuSelectedItem: vis-radio-tick, expandDropdown: select-down }
++},
++com.kotcrab.vis.ui.widget.color.ColorPickerWidgetStyle: {
++	default: {barSelector: color-picker-bar-selector, cross: color-picker-cross, iconArrowRight: icon-arrow-right, verticalSelector: color-picker-selector-vertical, horizontalSelector: color-picker-selector-horizontal }
++},
++com.kotcrab.vis.ui.widget.color.ColorPickerStyle: {
++	default: {pickerStyle: {barSelector: color-picker-bar-selector, cross: color-picker-cross, iconArrowRight: icon-arrow-right, verticalSelector: color-picker-selector-vertical, horizontalSelector: color-picker-selector-horizontal}, titleFont: default-font, background: window, titleFontColor: white }
++},
++com.kotcrab.vis.ui.widget.toast.Toast$ToastStyle: {
++	default: {background: tooltip-bg, closeButtonStyle: close },
++	dark: {background: window-border-bg, closeButtonStyle: close-window }
++},
++com.kotcrab.vis.ui.widget.BusyBar$BusyBarStyle: {
++	default: {height: 2, segment: vis-blue, segmentWidth: 100, segmentOverflow: 50 },
++	slim: {height: 1, segment: vis-blue, segmentWidth: 100, segmentOverflow: 50 },
++	thick: {height: 6, segment: vis-blue, segmentWidth: 100, segmentOverflow: 50 }
++},
++com.kotcrab.vis.ui.widget.ListViewStyle: {
++	default: {scrollPaneStyle: list }
++},
++com.kotcrab.vis.ui.util.form.SimpleFormValidator$FormValidatorStyle: {
++	default: {errorLabelColor: vis-red, validLabelColor: white },
++	smooth: {colorTransitionDuration: 0.3, errorLabelColor: vis-red, validLabelColor: white }
++},
++com.kotcrab.vis.ui.util.adapter.SimpleListAdapter$SimpleListAdapterStyle: {
++	default: {background: window-bg, selection: list-selection }
++}
++
++}
+\ No newline at end of file
+diff --git a/build.gradle b/build.gradle
+index c12d6b8..b3b4ef4 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -7,6 +7,7 @@ allprojects {
+     version = '1.0.0'
+     ext {
+         gdxVersion = '1.13.1'
++        visUiVersion = '1.5.5'
+     }
+ 
+     repositories {
+@@ -37,6 +38,8 @@ project(":core") {
+         implementation 'ch.qos.logback:logback-classic:1.4.14'
+         api "com.badlogicgames.gdx:gdx:$gdxVersion"
+         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
++        // vis-ui: scene2d 布局式 UI 框架（VisTable/VisTextButton/VisSelectBox/VisSlider...）
++        api "com.kotcrab.vis:vis-ui:$visUiVersion"
+     }
+ }
+ 
+diff --git a/core/src/main/java/pl/isangeles/senlin/SenlinGame.java b/core/src/main/java/pl/isangeles/senlin/SenlinGame.java
+index f829e08..4d061f4 100644
+--- a/core/src/main/java/pl/isangeles/senlin/SenlinGame.java
++++ b/core/src/main/java/pl/isangeles/senlin/SenlinGame.java
+@@ -71,55 +71,61 @@ public class SenlinGame extends StateBasedGame {
+   }
+ 
+   /**
+-   * Headless UI-flow reproduction: simulates the exact click sequence of the
+-   * reported bug (menu -> settings -> back / new game / load game) and takes
+-   * framebuffer snapshots at every step. Activated via -Ddiag.autopilot=true.
++   * Headless UI-flow reproduction for the vis-ui menus + game world blur
++   * check. Clicks are injected through the REAL input chain
++   * (InputMultiplexer -> vis-ui Stage / GameInput) using widget bounds from
++   * the VisUi diagnostic registry. Framebuffer snapshots at every step.
++   * Activated via -Ddiag.autopilot=true.
+    */
+   private void autopilot(GameContainer container) {
+     if (!Boolean.getBoolean("diag.autopilot")) return;
+     Gdx.app.log("DIAG", "autopilot armed");
+-    pl.isangeles.senlin.engine.GameInput input = container.getInput();
+-    java.util.function.BiConsumer<Integer, int[]> click =
+-        (frame, pos) ->
+-            Diag.at(
+-                frame,
+-                () -> {
+-                  Gdx.app.log("DIAG", "autopilot: touchDown at " + pos[0] + "," + pos[1]);
+-                  input.touchDown(pos[0], pos[1], 0, 0);
+-                });
+-    java.util.function.BiConsumer<Integer, int[]> release =
+-        (frame, pos) ->
+-            Diag.at(
+-                frame,
+-                () -> {
+-                  Gdx.app.log("DIAG", "autopilot: touchUp at " + pos[0] + "," + pos[1]);
+-                  input.touchUp(pos[0], pos[1], 0, 0);
+-                });
+ 
+-    Diag.at(90, () -> Diag.shot("01-mainmenu-initial"));
+-    // Settings (buttOptions at (0,640) 374x48)
+-    click.accept(100, new int[] {180, 660});
+-    release.accept(104, new int[] {180, 660});
+-    Diag.at(115, () -> Diag.shot("02-settings"));
+-    // Settings back button at BL(40,120) -> (32,804) 28x28
+-    click.accept(125, new int[] {46, 818});
+-    release.accept(129, new int[] {46, 818});
+-    Diag.at(145, () -> Diag.shot("03-mainmenu-after-back"));
+-    // New game (buttNewGame at (0,400))
+-    click.accept(155, new int[] {180, 420});
+-    release.accept(159, new int[] {180, 420});
+-    Diag.at(175, () -> Diag.shot("04-newgame"));
+-    // New game back at BL(80,100) -> (64,820)
+-    click.accept(185, new int[] {78, 834});
+-    release.accept(189, new int[] {78, 834});
+-    // Load game (buttLoadGame at (0,520))
+-    click.accept(200, new int[] {180, 540});
+-    release.accept(204, new int[] {180, 540});
+-    Diag.at(220, () -> Diag.shot("05-loadmenu"));
+-    // Load menu back at (496,618) 56x28
+-    click.accept(230, new int[] {520, 630});
+-    release.accept(234, new int[] {520, 630});
+-    Diag.at(250, () -> Diag.shot("06-mainmenu-final"));
+-    Diag.at(265, Gdx.app::exit);
++    java.util.function.Consumer<String> click =
++        name -> {
++          com.badlogic.gdx.scenes.scene2d.Actor a =
++              pl.isangeles.senlin.gui.visui.VisUi.actor(name);
++          if (a == null) {
++            Gdx.app.error("DIAG", "autopilot: no actor registered as " + name);
++            return;
++          }
++          com.badlogic.gdx.math.Vector2 c =
++              a.localToStageCoordinates(
++                  new com.badlogic.gdx.math.Vector2(a.getWidth() / 2f, a.getHeight() / 2f));
++          // stage coords are y-up; the real input chain is y-down window px
++          int x = Math.round(c.x);
++          int y = Math.round(pl.isangeles.senlin.util.Settings.getResolution()[1] - c.y);
++          Gdx.app.log("DIAG", "autopilot: click " + name + " at " + x + "," + y);
++          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
++          proc.mouseMoved(x, y);
++          proc.touchDown(x, y, 0, 0);
++          proc.touchUp(x, y, 0, 0);
++        };
++
++    java.util.function.BiConsumer<Integer, Runnable> at = Diag::at;
++
++    // menu
++    at.accept(70, () -> Diag.shot("10-mainmenu-visui"));
++    // menu -> new game (real click through vis-ui stage)
++    at.accept(80, () -> click.accept("menu.newGame"));
++    at.accept(130, () -> Diag.shot("11-newgame-visui"));
++    at.accept(140, () -> ((NewGameMenu) getState(1)).diagAutofill());
++    at.accept(150, () -> click.accept("newgame.start"));
++    // world load happens between frames; generous gaps
++    at.accept(400, () -> Diag.shot("20-world-loading"));
++    at.accept(800, () -> Diag.shot("21-gameworld"));
++    // return to main menu programmatically (world exit), then test the
++    // settings/load screens and the back-to-menu transition (dark-screen bug)
++    at.accept(810, () -> enterState(0));
++    at.accept(880, () -> Diag.shot("22-mainmenu-after-world"));
++    at.accept(890, () -> click.accept("menu.settings"));
++    at.accept(950, () -> Diag.shot("23-settings-visui"));
++    at.accept(960, () -> click.accept("settings.back"));
++    at.accept(1020, () -> Diag.shot("24-mainmenu-after-settings-back"));
++    at.accept(1030, () -> click.accept("menu.loadGame"));
++    at.accept(1100, () -> Diag.shot("25-loadmenu-visui"));
++    at.accept(1110, () -> click.accept("load.back"));
++    at.accept(1170, () -> Diag.shot("26-mainmenu-final"));
++    at.accept(1200, Gdx.app::exit);
+   }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/data/GBase.java b/core/src/main/java/pl/isangeles/senlin/data/GBase.java
+index 96b6b15..e0ccac9 100644
+--- a/core/src/main/java/pl/isangeles/senlin/data/GBase.java
++++ b/core/src/main/java/pl/isangeles/senlin/data/GBase.java
+@@ -96,10 +96,11 @@ public final class GBase {
+     texturesMap.put(
+         "defIcon", new Image(GConnector.getInput("icon/unknown.png"), "errorIcon", false));
+ 
+-    GameFont simsun =
+-        GameFont.createFont(
+-            GameFont.TRUETYPE_FONT,
+-            Fs.data("font" + File.separator + "SIMSUN.ttf"));
+-    fontsMap.put("mainUiFont", simsun);
++    // main UI font: NotoSansSC (clean sans-serif, much more readable than
++    // SIMSUN at small sizes), fallback to SIMSUN when not bundled
++    File notoFont = Fs.internal("font" + File.separator + "NotoSansSC-Regular.ttf");
++    File uiFontFile = notoFont.exists() ? notoFont : Fs.internal("font" + File.separator + "SIMSUN.ttf");
++    GameFont uiFont = GameFont.createFont(GameFont.TRUETYPE_FONT, uiFontFile);
++    fontsMap.put("mainUiFont", uiFont);
+   }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/engine/BasicGameState.java b/core/src/main/java/pl/isangeles/senlin/engine/BasicGameState.java
+index 27063d0..c33b66c 100644
+--- a/core/src/main/java/pl/isangeles/senlin/engine/BasicGameState.java
++++ b/core/src/main/java/pl/isangeles/senlin/engine/BasicGameState.java
+@@ -106,8 +106,19 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
+ 
+   @Override
+   public void show() {
+-    // state re-entry hook (slick enter(container, game)); game states do not
+-    // override enter, so nothing to do here
++    // attach this state's vis-ui root table (null for states without vis-ui)
++    pl.isangeles.senlin.gui.visui.VisUi.setActiveRoot(visUiRoot());
++  }
++
++  /**
++   * Returns the vis-ui root table of this state (null = state does not use
++   * vis-ui). Converted menu states override this to return their layout
++   * table; the engine attaches it to the shared stage on every show().
++   *
++   * @return vis-ui root table or null
++   */
++  protected com.badlogic.gdx.scenes.scene2d.ui.Table visUiRoot() {
++    return null;
+   }
+ 
+   @Override
+@@ -125,10 +136,14 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
+     } finally {
+       painter.endFrame();
+     }
++    // vis-ui stage (menu states) draws on top of the game render
++    pl.isangeles.senlin.gui.visui.VisUi.renderFrame(delta);
+   }
+ 
+   @Override
+-  public void resize(int width, int height) {}
++  public void resize(int width, int height) {
++    pl.isangeles.senlin.gui.visui.VisUi.resize(width, height);
++  }
+ 
+   @Override
+   public void pause() {}
+@@ -137,7 +152,10 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
+   public void resume() {}
+ 
+   @Override
+-  public void hide() {}
++  public void hide() {
++    // detach vis-ui root when leaving the state
++    pl.isangeles.senlin.gui.visui.VisUi.setActiveRoot(null);
++  }
+ 
+   @Override
+   public void dispose() {}
+diff --git a/core/src/main/java/pl/isangeles/senlin/engine/FontStore.java b/core/src/main/java/pl/isangeles/senlin/engine/FontStore.java
+index 706c700..fbe818d 100644
+--- a/core/src/main/java/pl/isangeles/senlin/engine/FontStore.java
++++ b/core/src/main/java/pl/isangeles/senlin/engine/FontStore.java
+@@ -80,7 +80,7 @@ public final class FontStore {
+    *
+    * @return Charset string for FreeType generation
+    */
+-  private static String getCharset() {
++  public static String getCharset() {
+     if (charset != null) {
+       return charset;
+     }
+diff --git a/core/src/main/java/pl/isangeles/senlin/engine/StateBasedGame.java b/core/src/main/java/pl/isangeles/senlin/engine/StateBasedGame.java
+index f27eae5..22a19d3 100644
+--- a/core/src/main/java/pl/isangeles/senlin/engine/StateBasedGame.java
++++ b/core/src/main/java/pl/isangeles/senlin/engine/StateBasedGame.java
+@@ -78,6 +78,10 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
+     Gdx.input.setInputProcessor(input);
+     container = new GameContainer(input, painter);
+ 
++    // vis-ui: skin (CJK font) + shared stage prepended to the input chain
++    pl.isangeles.senlin.gui.visui.VisUi.init();
++    pl.isangeles.senlin.gui.visui.VisUi.createStage(designWidth, designHeight, input);
++
+     try {
+       initStatesList(container);
+     } catch (GameException e) {
+@@ -141,6 +145,7 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
+ 
+   @Override
+   public void dispose() {
++    pl.isangeles.senlin.gui.visui.VisUi.dispose();
+     FontStore.dispose();
+     painter.getBatch().dispose();
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/engine/TextureLoader.java b/core/src/main/java/pl/isangeles/senlin/engine/TextureLoader.java
+index 97591a5..b412133 100644
+--- a/core/src/main/java/pl/isangeles/senlin/engine/TextureLoader.java
++++ b/core/src/main/java/pl/isangeles/senlin/engine/TextureLoader.java
+@@ -54,8 +54,12 @@ public final class TextureLoader {
+    * @throws GameException On load failure
+    */
+   public static TextureRegion loadFile(File file) throws GameException {
+-    return flip(
+-        new TextureRegion(new Texture(Gdx.files.absolute(file.getAbsolutePath()))));
++    Texture texture = new Texture(Gdx.files.absolute(file.getAbsolutePath()));
++    // Slick2D parity: NEAREST filtering. libGDX defaults to Linear, which
++    // resamples every texture drawn at the resolution scale (0.8 at 1600x900)
++    // and blurs the whole pixel-art game world (the "blurry screen" bug).
++    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
++    return flip(new TextureRegion(texture));
+   }
+ 
+   /**
+@@ -84,7 +88,9 @@ public final class TextureLoader {
+    * @return Flipped texture region
+    */
+   public static TextureRegion load(Pixmap pixmap) {
+-    return flip(new TextureRegion(new Texture(pixmap)));
++    Texture texture = new Texture(pixmap);
++    texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
++    return flip(new TextureRegion(texture));
+   }
+ 
+   /**
+diff --git a/core/src/main/java/pl/isangeles/senlin/engine/TiledMap.java b/core/src/main/java/pl/isangeles/senlin/engine/TiledMap.java
+index 1f19c5b..39c6df8 100644
+--- a/core/src/main/java/pl/isangeles/senlin/engine/TiledMap.java
++++ b/core/src/main/java/pl/isangeles/senlin/engine/TiledMap.java
+@@ -45,10 +45,17 @@ public class TiledMap {
+     this.width = intProperty("width", 0);
+     this.height = intProperty("height", 0);
+     // flip all tile regions for the y-down camera (same normalization as TextureLoader)
++    // and force NEAREST filtering (libGDX TmxMapLoader defaults to Linear, which
++    // blurs the pixel-art tiles when the world is drawn at the resolution scale)
+     for (com.badlogic.gdx.maps.tiled.TiledMapTileSet tileSet : map.getTileSets()) {
+       for (com.badlogic.gdx.maps.tiled.TiledMapTile tile : tileSet) {
+         if (tile.getTextureRegion() != null) {
+           tile.getTextureRegion().flip(false, true);
++          tile.getTextureRegion()
++              .getTexture()
++              .setFilter(
++                  com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest,
++                  com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest);
+         }
+       }
+     }
+diff --git a/core/src/main/java/pl/isangeles/senlin/graphic/CharacterAvatar.java b/core/src/main/java/pl/isangeles/senlin/graphic/CharacterAvatar.java
+index 355ed3c..cf25817 100644
+--- a/core/src/main/java/pl/isangeles/senlin/graphic/CharacterAvatar.java
++++ b/core/src/main/java/pl/isangeles/senlin/graphic/CharacterAvatar.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.graphic;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -74,7 +75,7 @@ public abstract class CharacterAvatar implements MouseListener, Effective {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(11f), true);
++    ttf = new TextFont(font.deriveFont(11f * Settings.getUiFontScale()), true);
+ 
+     avName = new InfoWindow(gc, character.getName());
+     speakWindow = new InfoWindow(gc, "");
+diff --git a/core/src/main/java/pl/isangeles/senlin/graphic/FogOfWar.java b/core/src/main/java/pl/isangeles/senlin/graphic/FogOfWar.java
+index 36f9285..14374d2 100644
+--- a/core/src/main/java/pl/isangeles/senlin/graphic/FogOfWar.java
++++ b/core/src/main/java/pl/isangeles/senlin/graphic/FogOfWar.java
+@@ -22,7 +22,6 @@
+  */
+ package pl.isangeles.senlin.graphic;
+ 
+-import java.awt.image.BufferedImage;
+ import java.io.IOException;
+ import pl.isangeles.senlin.engine.Image;
+ import pl.isangeles.senlin.engine.GameException;
+@@ -37,13 +36,13 @@ public class FogOfWar {
+   public Image fowTex;
+   public Image visArea;
+   public Image fowTile;
+-  public BufferedImage fowTileBuf;
+ 
+   public FogOfWar() throws GameException, IOException {
+     fowTex = new Image(GConnector.getInput("day/fow.png"), "fowLight", false);
+     visArea = new Image(GConnector.getInput("day/visArea.png"), "visArea", false);
+     fowTile = new Image(GConnector.getInput("day/fowTile.png"), "fowTile", false);
+-    fowTileBuf = new BufferedImage(32, 32, BufferedImage.TYPE_BYTE_BINARY);
++    // NOTE: unused AWT BufferedImage field removed — class-initializing java.awt
++    // on load crashes Linux systems without libXtst (Slick2D leftover)
+   }
+ 
+   public void draw(float x, float y, float width, float height) {
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/Bar.java b/core/src/main/java/pl/isangeles/senlin/gui/Bar.java
+index ac898a5..0ac3230 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/Bar.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/Bar.java
+@@ -1,4 +1,5 @@
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -45,7 +46,7 @@ public class Bar extends InterfaceObject {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     barFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    barTtf = new TextFont(barFont.deriveFont(10f), true);
++    barTtf = new TextFont(barFont.deriveFont(10f * Settings.getUiFontScale()), true);
+   }
+   /**
+    * Updates bar max and actual values
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/Button.java b/core/src/main/java/pl/isangeles/senlin/gui/Button.java
+index 38d0f02..eea37ea 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/Button.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/Button.java
+@@ -1,4 +1,5 @@
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -229,6 +230,6 @@ public class Button extends InterfaceObject implements MouseListener {
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+ 
+-    ttf = new TextFont(font.deriveFont(12f), true);
++    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+   }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/InfoField.java b/core/src/main/java/pl/isangeles/senlin/gui/InfoField.java
+index 6fcf4a6..2cc9308 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/InfoField.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/InfoField.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -58,7 +59,7 @@ public class InfoField extends InterfaceObject {
+     setSize(width, height);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+   }
+   /**
+    * Information field constructor
+@@ -78,7 +79,7 @@ public class InfoField extends InterfaceObject {
+     setSize(width, height);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+   }
+ 
+   @Override
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/InfoWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/InfoWindow.java
+index 43297ef..930a1bf 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/InfoWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/InfoWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -55,7 +56,7 @@ public class InfoWindow extends InterfaceObject {
+     super(GBase.getImage("infoWinBg"), gc);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(FONT_SIZE)), true);
++    ttf = new TextFont(font.deriveFont(getSize(FONT_SIZE) * Settings.getUiFontScale()), true);
+ 
+     this.text = new TextBlock(textInfo, MAX_CHARS, ttf);
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/Message.java b/core/src/main/java/pl/isangeles/senlin/gui/Message.java
+index 229e5fb..33ec1f7 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/Message.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/Message.java
+@@ -61,7 +61,7 @@ public class Message extends InterfaceObject implements MouseListener {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    textTtf = new TextFont(textFont.deriveFont(12f), true);
++    textTtf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     buttonOk = new Button(GConnector.getInput("button/buttonOK.png"), "buttOk", false, "", gc);
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/ObjectSwitch.java b/core/src/main/java/pl/isangeles/senlin/gui/ObjectSwitch.java
+index c0ef598..a62be04 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/ObjectSwitch.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/ObjectSwitch.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -67,7 +68,7 @@ public class ObjectSwitch extends InterfaceObject implements MouseListener {
+     gc.getInput().addMouseListener(this);
+ 
+     GameFont textFont = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(textFont.deriveFont(12f), true);
++    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     this.label = label;
+     this.values = values;
+@@ -93,7 +94,7 @@ public class ObjectSwitch extends InterfaceObject implements MouseListener {
+     gc.getInput().addMouseListener(this);
+ 
+     GameFont textFont = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(textFont.deriveFont(12f), true);
++    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     this.label = label;
+     this.values = values;
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/PointsField.java b/core/src/main/java/pl/isangeles/senlin/gui/PointsField.java
+index 46154c1..528b468 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/PointsField.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/PointsField.java
+@@ -1,4 +1,5 @@
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -106,7 +107,7 @@ public class PointsField extends InterfaceObject {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    textTtf = new TextFont(textFont.deriveFont(12f), true);
++    textTtf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     valueWidth = textTtf.getWidth(value.toString());
+     valueHeight = textTtf.getHeight(value.toString());
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/Slot.java b/core/src/main/java/pl/isangeles/senlin/gui/Slot.java
+index d2e6630..53fd85e 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/Slot.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/Slot.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -54,7 +55,7 @@ public abstract class Slot extends InterfaceObject implements MouseListener {
+     gc.getInput().addMouseListener(this);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(9f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(9f) * Settings.getUiFontScale()), true);
+   }
+   /**
+    * Slot constructor
+@@ -70,7 +71,7 @@ public abstract class Slot extends InterfaceObject implements MouseListener {
+     gc.getInput().addMouseListener(this);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(9f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(9f) * Settings.getUiFontScale()), true);
+   }
+ 
+   /**
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/Switch.java b/core/src/main/java/pl/isangeles/senlin/gui/Switch.java
+index 38cdcdb..0849b7f 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/Switch.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/Switch.java
+@@ -76,7 +76,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
+     File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+ 
+-    ttf = new TextFont(labelFont.deriveFont(10f), true);
++    ttf = new TextFont(labelFont.deriveFont(10f * Settings.getUiFontScale()), true);
+   }
+   /**
+    * Switch constructor (with info window)
+@@ -105,7 +105,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
+     File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+ 
+-    ttf = new TextFont(labelFont.deriveFont(10f), true);
++    ttf = new TextFont(labelFont.deriveFont(10f * Settings.getUiFontScale()), true);
+   }
+ 
+   @Override
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/TextInput.java b/core/src/main/java/pl/isangeles/senlin/gui/TextInput.java
+index 1d5927d..c60c509 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/TextInput.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/TextInput.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -76,7 +77,7 @@ public class TextInput extends InterfaceObject
+     height = super.getScaledHeight();
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    textTtf = new TextFont(font.deriveFont(getSize(12f)), true);
++    textTtf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+ 
+     textField =
+         new TextField(
+@@ -118,7 +119,7 @@ public class TextInput extends InterfaceObject
+     this.height = height;
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    textTtf = new TextFont(font.deriveFont(12f), true);
++    textTtf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     textField =
+         new TextField(
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/TextSwitch.java b/core/src/main/java/pl/isangeles/senlin/gui/TextSwitch.java
+index 5e9810c..aa72a4f 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/TextSwitch.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/TextSwitch.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -69,7 +70,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(textFont.deriveFont(12f), true);
++    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     this.label = label;
+     for (String text : textToSwitch) {
+@@ -98,7 +99,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(textFont.deriveFont(12f), true);
++    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     this.label = label;
+     for (String text : textToSwitch) {
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/BottomBar.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/BottomBar.java
+index 2a129d4..15101cc 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/BottomBar.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/BottomBar.java
+@@ -1,4 +1,5 @@
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -362,7 +363,7 @@ class BottomBar extends InterfaceObject
+       File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+       GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+ 
+-      slotsTtf = new TextFont(font.deriveFont(10f), true);
++      slotsTtf = new TextFont(font.deriveFont(10f * Settings.getUiFontScale()), true);
+     }
+     /**
+      * Draws all skill slots
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/CharacterWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/CharacterWindow.java
+index 7679bd8..fe42840 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/CharacterWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/CharacterWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.io.IOException;
+@@ -70,7 +71,7 @@ class CharacterWindow extends InterfaceObject implements UiElement, MouseListene
+     this.player = player;
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
+ 
+     upInfoA = new TextBlock(30, ttf);
+     upInfoB = new TextBlock(30, ttf);
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/ConditionsInfo.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/ConditionsInfo.java
+index cb5750f..4861b87 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/ConditionsInfo.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/ConditionsInfo.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.io.FileNotFoundException;
+@@ -46,7 +47,7 @@ class ConditionsInfo extends InterfaceObject implements UiElement {
+     conInfo = " ";
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(10f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(10f) * Settings.getUiFontScale()), true);
+   }
+ 
+   @Override
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/Console.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/Console.java
+index 2f807f8..607d80d 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/Console.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/Console.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -89,7 +90,7 @@ final class Console extends TextInput implements UiElement {
+     logBox.setFocus(true);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    alertTtf = new TextFont(font.deriveFont(Coords.getSize(18f)), true);
++    alertTtf = new TextFont(font.deriveFont(Coords.getSize(18f) * Settings.getUiFontScale()), true);
+ 
+     warningCatName = TConnector.getText("ui", "logWarn");
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/CraftingMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/CraftingMenu.java
+index 9111495..8e4131e 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/CraftingMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/CraftingMenu.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -81,7 +82,7 @@ class CraftingMenu extends InterfaceObject implements UiElement, MouseListener {
+     professionsList = new ScrollableList(10, gc);
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+     recipeInfo = new TextBlock("", 60, ttf);
+ 
+     closeB =
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/DialogBox.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/DialogBox.java
+index a68e367..1d57a76 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/DialogBox.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/DialogBox.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -88,7 +89,7 @@ class DialogBox extends InterfaceObject implements UiElement, MouseListener {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
+ 
+     textBox = new MessageBox(gc);
+ 
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/EffectTile.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/EffectTile.java
+index 3ba9892..6889aa9 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/EffectTile.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/EffectTile.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import java.awt.FontFormatException;
+ import java.io.IOException;
+@@ -46,13 +47,13 @@ public class EffectTile extends InterfaceTile {
+       InputStream fileInput, String ref, boolean flipped, GameContainer gc, String info)
+       throws GameException, IOException, FontFormatException {
+     super(fileInput, ref, flipped, gc, info);
+-    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f), true);
++    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f * Settings.getUiFontScale()), true);
+   }
+ 
+   public EffectTile(Image iconImg, GameContainer gc, String info)
+       throws GameException, IOException, FontFormatException {
+     super(iconImg, gc, info);
+-    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f), true);
++    ttf = new TextFont(GBase.getFont("mainUiFont").deriveFont(12f * Settings.getUiFontScale()), true);
+   }
+   /**
+    * Draws icon with label at center
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/InventoryMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/InventoryMenu.java
+index abbec53..6807fbb 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/InventoryMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/InventoryMenu.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -82,7 +83,7 @@ class InventoryMenu extends InterfaceObject implements UiElement, SaveElement, M
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    textTtf = new TextFont(font.deriveFont(12f), true);
++    textTtf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     Slot[][] slotsT = new ItemSlot[8][11];
+     for (int i = 0; i < 8; i++) {
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java
+index 0f1c965..b4f22c3 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/JournalMenu.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -74,7 +75,7 @@ class JournalMenu extends InterfaceObject implements UiElement, MouseListener {
+     this.gw = gw;
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(12f), true);
++    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     questsList = new ScrollableList(10, gc);
+     questDesc = new TextBlock(50, ttf);
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/LootWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/LootWindow.java
+index 31dca81..55af4f6 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/LootWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/LootWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -78,7 +79,7 @@ class LootWindow extends InterfaceObject implements UiElement, MouseListener, Ke
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(12f), true);
++    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     takeAll =
+         new Button(GConnector.getInput("button/buttonS.png"), "uiLootB1S", false, "Take all", gc);
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/ReadWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/ReadWindow.java
+index f833432..f75d4af 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/ReadWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/ReadWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -74,7 +75,7 @@ class ReadWindow extends InterfaceObject implements UiElement, MouseListener {
+     gc.getInput().addMouseListener(this);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
+ 
+     title = new TextBlock(60, ttf);
+     text = new TextBox(gc);
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/SkillsMenu.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/SkillsMenu.java
+index 0faf0e4..3d1f215 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/SkillsMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/SkillsMenu.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -109,7 +110,7 @@ class SkillsMenu extends InterfaceObject implements UiElement, MouseListener {
+     this.slots = new SlotsPages(slots, gc);
+ 
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(12f), true);
++    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
+ 
+     this.slots.insertContent(skills);
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/TargetFrame.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/TargetFrame.java
+index c8cd12c..4d8a0aa 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/TargetFrame.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/TargetFrame.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -68,7 +69,7 @@ class TargetFrame extends InterfaceObject {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    textTtf = new TextFont(textFont.deriveFont(getSize(11f)), true);
++    textTtf = new TextFont(textFont.deriveFont(getSize(11f) * Settings.getUiFontScale()), true);
+ 
+     frameMOA = new MouseOverArea(gc, this, 0, 0);
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/TradeWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/TradeWindow.java
+index e706b44..7ba2f7a 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/TradeWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/TradeWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -80,7 +81,7 @@ class TradeWindow extends InterfaceObject implements UiElement, MouseListener {
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(12f * getScale()), true);
++    ttf = new TextFont(font.deriveFont(12f * getScale() * Settings.getUiFontScale()), true);
+ 
+     trade = new Button(GConnector.getInput("button/buttonS.png"), "uiTradeBTrade", false, "", gc);
+     exit =
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/TrainingWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/TrainingWindow.java
+index b774df7..53357d5 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/TrainingWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/TrainingWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -92,7 +93,7 @@ class TrainingWindow extends InterfaceObject implements UiElement, MouseListener
+ 
+     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
+-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+     trainInfo = new TextBlock("", 80, ttf);
+   }
+ 
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java b/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java
+index 29e8551..b87af04 100644
+--- a/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java
++++ b/core/src/main/java/pl/isangeles/senlin/gui/tools/WaitWindow.java
+@@ -21,6 +21,7 @@
+  *
+  */
+ package pl.isangeles.senlin.gui.tools;
++import pl.isangeles.senlin.util.Settings;
+ 
+ import pl.isangeles.senlin.engine.GameFont;
+ import java.awt.FontFormatException;
+@@ -85,7 +86,7 @@ class WaitWindow extends InterfaceObject implements UiElement, KeyListener, Mous
+     // closeB = new Button(GBase.getImage("buttonClose"), TConnector.getText("ui", "close"), gc);
+     waitTimeF = new InfoField(getSize(70f), getSize(50f), gc);
+     GameFont font = GBase.getFont("mainUiFont");
+-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
++    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
+ 
+     focus = true;
+   }
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/visui/UiAction.java b/core/src/main/java/pl/isangeles/senlin/gui/visui/UiAction.java
+new file mode 100644
+index 0000000..b9dbe45
+--- /dev/null
++++ b/core/src/main/java/pl/isangeles/senlin/gui/visui/UiAction.java
+@@ -0,0 +1,38 @@
++/*
++ * UiAction.java
++ *
++ * Tiny adapter turning a Runnable into a scene2d ChangeListener, so widget
++ * callbacks read like direct action handlers:
++ *   button.addListener(new UiAction(() -> game.enterState(1)));
++ *
++ * Replaces the old pattern of polling isMouseOver() in state.mouseReleased()
++ * and deferring the action through a flag processed in update().
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++package pl.isangeles.senlin.gui.visui;
++
++import com.badlogic.gdx.scenes.scene2d.Actor;
++import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
++
++/** Runnable-to-ChangeListener adapter for vis-ui/scene2d widgets. */
++public class UiAction extends ChangeListener {
++  private final Runnable action;
++
++  /**
++   * Creates listener executing given action on widget change (click).
++   *
++   * @param action Action to run
++   */
++  public UiAction(Runnable action) {
++    this.action = action;
++  }
++
++  @Override
++  public void changed(ChangeEvent event, Actor actor) {
++    action.run();
++  }
++}
+diff --git a/core/src/main/java/pl/isangeles/senlin/gui/visui/VisUi.java b/core/src/main/java/pl/isangeles/senlin/gui/visui/VisUi.java
+new file mode 100644
+index 0000000..4e5f32f
+--- /dev/null
++++ b/core/src/main/java/pl/isangeles/senlin/gui/visui/VisUi.java
+@@ -0,0 +1,216 @@
++/*
++ * VisUi.java
++ *
++ * Central vis-ui (scene2d) integration.
++ *
++ * Replaces the hand-written coordinate layouts of the menu screens with
++ * a layout-managed widget tree:
++ *   - one shared Stage (StretchViewport on the game design resolution),
++ *   - skin built from the vis-ui default atlas + CJK TrueType font
++ *     generated through gdx-freetype (size from Settings.getUiFontSize()),
++ *   - input: stage is prepended to the existing GameInput processor via
++ *     InputMultiplexer, so vis-ui widgets get events first and every click
++ *     they do not consume falls through to the legacy listener chain,
++ *   - per-state root tables are attached in BasicGameState.show()/hide().
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++package pl.isangeles.senlin.gui.visui;
++
++import com.badlogic.gdx.Gdx;
++import com.badlogic.gdx.InputMultiplexer;
++import com.badlogic.gdx.files.FileHandle;
++import com.badlogic.gdx.graphics.Pixmap;
++import com.badlogic.gdx.graphics.g2d.BitmapFont;
++import com.badlogic.gdx.graphics.g2d.PixmapPacker;
++import com.badlogic.gdx.graphics.g2d.TextureAtlas;
++import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
++import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
++import com.badlogic.gdx.scenes.scene2d.Actor;
++import com.badlogic.gdx.scenes.scene2d.Stage;
++import com.badlogic.gdx.scenes.scene2d.ui.Skin;
++import com.badlogic.gdx.scenes.scene2d.ui.Table;
++import com.badlogic.gdx.utils.viewport.StretchViewport;
++import java.io.File;
++import java.util.HashMap;
++import java.util.Map;
++import pl.isangeles.senlin.engine.FontStore;
++import pl.isangeles.senlin.util.Fs;
++import pl.isangeles.senlin.util.Settings;
++
++/**
++ * vis-ui bootstrap: skin (CJK font), shared stage, input integration and
++ * per-state root table lifecycle. Also keeps a small name-to-actor registry
++ * used by the diagnostics autopilot to simulate real clicks.
++ */
++public final class VisUi {
++  private static boolean initialized;
++  private static Skin skin;
++  private static Stage stage;
++  private static Table activeRoot;
++
++  /** Name-to-actor registry for diagnostics (autopilot clicks). */
++  private static final Map<String, Actor> actors = new HashMap<>();
++
++  private VisUi() {}
++
++  /**
++   * Loads vis-ui skin (default atlas + CJK generated font). Must be called
++   * once on the GL thread (from StateBasedGame.create).
++   */
++  public static void init() {
++    if (initialized) {
++      return;
++    }
++    initialized = true;
++    skin = buildSkin();
++    com.kotcrab.vis.ui.VisUI.load(skin);
++  }
++
++  /**
++   * Builds vis-ui skin: default atlas from the vis-ui jar + CJK bitmap font
++   * generated from NotoSansSC (fallback SIMSUN) at the configured size.
++   */
++  private static Skin buildSkin() {
++    FreeTypeFontGenerator generator =
++        new FreeTypeFontGenerator(fontHandle("font/NotoSansSC-Regular.ttf", "font/SIMSUN.ttf"));
++
++    FreeTypeFontParameter main = new FreeTypeFontParameter();
++    main.size = Settings.getUiFontSize();
++    main.characters = FontStore.getCharset();
++    // stage camera is y-up (scene2d convention): glyphs must NOT be flipped
++    main.flip = false;
++    main.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
++    main.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
++    // allow multiple 1024x1024 pages for the large CJK charset
++    main.packer = new PixmapPacker(1024, 1024, Pixmap.Format.RGBA8888, 2, false);
++    BitmapFont mainFont = generator.generateFont(main);
++
++    FreeTypeFontParameter small = new FreeTypeFontParameter();
++    small.size = Math.max(10, Settings.getUiFontSize() - 2);
++    small.characters = FontStore.getCharset();
++    small.flip = false;
++    small.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
++    small.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
++    small.packer = new PixmapPacker(1024, 1024, Pixmap.Format.RGBA8888, 2, false);
++    BitmapFont smallFont = generator.generateFont(small);
++    generator.dispose();
++
++    Skin newSkin = new Skin();
++    newSkin.add("default-font", mainFont, BitmapFont.class);
++    newSkin.add("small-font", smallFont, BitmapFont.class);
++    newSkin.addRegions(
++        new TextureAtlas(Gdx.files.classpath("com/kotcrab/vis/ui/skin/x1/uiskin.atlas")));
++    // vis-ui widget styles; font section removed, fonts are pre-added above
++    newSkin.load(Gdx.files.classpath("visui/uiskin-cjk.json"));
++    return newSkin;
++  }
++
++  /** Returns first existing font file handle (preferred, fallback). */
++  private static FileHandle fontHandle(String preferred, String fallback) {
++    File preferredFile = Fs.internal(preferred);
++    if (preferredFile.exists()) {
++      return Gdx.files.absolute(preferredFile.getAbsolutePath());
++    }
++    return Gdx.files.absolute(Fs.internal(fallback).getAbsolutePath());
++  }
++
++  /**
++   * Creates the shared stage and installs the input multiplexer. Called
++   * separately from {@link #init()} so that the stage exists only after the
++   * legacy input processor is known.
++   *
++   * @param designWidth Game design width (game.conf resolution)
++   * @param designHeight Game design height
++   * @param legacyInput Existing input processor (GameInput)
++   */
++  public static void createStage(
++      int designWidth, int designHeight, com.badlogic.gdx.InputProcessor legacyInput) {
++    if (stage != null) {
++      return;
++    }
++    stage = new Stage(new StretchViewport(designWidth, designHeight));
++    Gdx.input.setInputProcessor(new InputMultiplexer(stage, legacyInput));
++  }
++
++  /** Returns vis-ui skin (null before init). */
++  public static Skin skin() {
++    return skin;
++  }
++
++  /** Returns shared stage (null before createStage). */
++  public static Stage stage() {
++    return stage;
++  }
++
++  /**
++   * Replaces the active state root table (called from BasicGameState
++   * show/hide). Null clears the stage.
++   *
++   * @param root New root table or null
++   */
++  public static void setActiveRoot(Table root) {
++    if (stage == null) {
++      return;
++    }
++    activeRoot = root;
++    stage.getRoot().clear();
++    if (root != null) {
++      root.setFillParent(true);
++      stage.addActor(root);
++    }
++  }
++
++  /**
++   * Renders the active vis-ui tree (called once per frame after the game
++   * painter finished its own batch).
++   */
++  public static void renderFrame(float delta) {
++    if (stage == null || activeRoot == null) {
++      return;
++    }
++    stage.act(Math.min(delta, 0.1f));
++    stage.draw();
++  }
++
++  /** Updates stage viewport on window resize. */
++  public static void resize(int width, int height) {
++    if (stage != null) {
++      stage.getViewport().update(width, height, true);
++    }
++  }
++
++  /** Disposes skin and stage (application shutdown). */
++  public static void dispose() {
++    if (stage != null) {
++      stage.dispose();
++      stage = null;
++    }
++    if (skin != null) {
++      skin.dispose();
++      skin = null;
++    }
++    if (initialized && com.kotcrab.vis.ui.VisUI.isLoaded()) {
++      com.kotcrab.vis.ui.VisUI.dispose();
++    }
++    initialized = false;
++  }
++
++  /**
++   * Registers a widget under a diagnostic name (autopilot clicks).
++   *
++   * @param name Widget name, e.g. "menu.newGame"
++   * @param actor Widget actor
++   */
++  public static void register(String name, Actor actor) {
++    actors.put(name, actor);
++  }
++
++  /** Returns registered actor or null. */
++  public static Actor actor(String name) {
++    return actors.get(name);
++  }
++}
+diff --git a/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java b/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java
+index 2d3055d..855535a 100644
+--- a/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java
++++ b/core/src/main/java/pl/isangeles/senlin/states/GameWorld.java
+@@ -22,7 +22,6 @@
+  */
+ package pl.isangeles.senlin.states;
+ 
+-import java.awt.Toolkit;
+ import java.io.File;
+ import java.io.IOException;
+ import java.util.Date;
+@@ -192,7 +191,9 @@ public class GameWorld extends BasicGameState implements SaveElement {
+   @Override
+   public void render(GameContainer container, StateBasedGame game, Painter g)
+       throws GameException {
+-    Toolkit.getDefaultToolkit().sync();
++    // NOTE: the Slick2D-era Toolkit.getDefaultToolkit().sync() flush was removed:
++    // LWJGL3 handles frame pacing/vsync itself, and the AWT X11 toolkit crashes
++    // on systems without libXtst
+     if (ui != null) {
+       // game world
+       g.translate(-ui.getCamera().getPos().x, -ui.getCamera().getPos().y);
+diff --git a/core/src/main/java/pl/isangeles/senlin/states/LoadMenu.java b/core/src/main/java/pl/isangeles/senlin/states/LoadMenu.java
+index 7fed6d5..e85bd65 100644
+--- a/core/src/main/java/pl/isangeles/senlin/states/LoadMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/states/LoadMenu.java
+@@ -22,245 +22,163 @@
+  */
+ package pl.isangeles.senlin.states;
+ 
+-import pl.isangeles.senlin.engine.GameInput;
+-import java.awt.FontFormatException;
++import com.kotcrab.vis.ui.widget.VisLabel;
++import com.kotcrab.vis.ui.widget.VisScrollPane;
++import com.kotcrab.vis.ui.widget.VisTable;
++import com.kotcrab.vis.ui.widget.VisTextButton;
+ import java.io.File;
+ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.List;
+ import pl.isangeles.senlin.engine.GameContainer;
+ import pl.isangeles.senlin.engine.Painter;
+-import pl.isangeles.senlin.engine.Image;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.BasicGameState;
+ import pl.isangeles.senlin.engine.StateBasedGame;
+ import pl.isangeles.senlin.data.save.SaveEngine;
+ import pl.isangeles.senlin.graphic.Sprite;
+-import pl.isangeles.senlin.gui.Button;
+-import pl.isangeles.senlin.gui.TextButton;
+-import pl.isangeles.senlin.util.Coords;
++import pl.isangeles.senlin.gui.visui.UiAction;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import pl.isangeles.senlin.util.GConnector;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+-/** @author Isangeles */
++/**
++ * Load game menu. The save list is a scrollable vis-ui table (one button per
++ * save), replacing the fixed ten-slot coordinate layout.
++ *
++ * @author Isangeles
++ */
+ public class LoadMenu extends BasicGameState {
+   private Sprite background;
+-  private Image listBg;
+-  private Button backB;
+-  private Button loadB;
+-  private Button upB;
+-  private Button downB;
++  private VisTable menuRoot;
++  private VisTable savesList;
++  private VisTextButton backB;
++  private VisTextButton loadB;
+   private File selSave;
+-  private List<File> saves = new ArrayList<>();
+-  private List<SaveSlot> saveSlots;
+-  private int startIndex;
+-
+-  private boolean backReq;
+-  private boolean loadReq;
++  private final List<File> saves = new ArrayList<>();
++  private final List<VisTextButton> saveButtons = new ArrayList<>();
+ 
+   public LoadMenu() {}
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
+-   */
++
+   @Override
+   public void init(GameContainer container, StateBasedGame game) throws GameException {
+     try {
+       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
+-      listBg = new Image(GConnector.getInput("field/messageBG.png"), "loadMenuBg", false);
+-      backB =
+-          new Button(
+-              GConnector.getInput("button/buttonS.png"),
+-              "loadMenuBack",
+-              false,
+-              TConnector.getText("menu", "backName"),
+-              container);
+-      loadB =
+-          new Button(
+-              GConnector.getInput("button/buttonS.png"),
+-              "loadMenuLoad",
+-              false,
+-              TConnector.getText("menu", "loadName"),
+-              container);
+-      upB =
+-          new Button(
+-              GConnector.getInput("button/buttonUp.png"), "loadMenuUp", false, "", container);
+-      downB =
+-          new Button(
+-              GConnector.getInput("button/buttonDown.png"), "loadMenuDown", false, "", container);
+ 
+-      saveSlots = new ArrayList<>();
+-      for (int i = 0; i < 10; i++) {
+-        saveSlots.add(new SaveSlot(container));
+-      }
+-    } catch (FontFormatException | IOException e) {
++      backB = new VisTextButton(TConnector.getText("menu", "backName"));
++      loadB = new VisTextButton(TConnector.getText("menu", "loadName"));
++      loadB.setDisabled(true);
++      backB.addListener(new UiAction(() -> game.enterState(0)));
++      loadB.addListener(new UiAction(this::loadSelected));
++      VisUi.register("load.back", backB);
++      VisUi.register("load.load", loadB);
++
++      savesList = new VisTable();
++      savesList.defaults().left().padBottom(6);
++      buildSavesList();
++
++      VisScrollPane scrollPane = new VisScrollPane(savesList);
++      scrollPane.setFadeScrollBars(false);
++
++      menuRoot = new VisTable();
++      menuRoot.top().left();
++      menuRoot.add(new VisLabel(TConnector.getText("menu", "lgName")))
++          .padTop(50)
++          .padLeft(40)
++          .left()
++          .row();
++      menuRoot.add(scrollPane)
++          .size(600, 620)
++          .padLeft(40)
++          .padTop(20)
++          .padBottom(20)
++          .row();
++      VisTable bottomRow = new VisTable();
++      bottomRow.add(backB).size(160, 46).padRight(40);
++      bottomRow.add(loadB).size(160, 46);
++      menuRoot.add(bottomRow).padLeft(40).left().row();
++    } catch (Exception e) {
+       e.printStackTrace();
+     }
+ 
+     loadSaves();
+   }
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
+-   */
+-  @Override
+-  public void render(GameContainer container, StateBasedGame game, Painter g)
+-      throws GameException {
+-    float bgX = Coords.getX("CE", -400);
+-    float bgY = Coords.getY("CE", -250);
+-    background.drawFullScreen();
+-    listBg.draw(bgX, bgY, Coords.getSize(800), Coords.getDis(500));
+-    loadB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(460), false);
+-    backB.draw(bgX + Coords.getDis(20), bgY + Coords.getDis(460), false);
+-    upB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(25), false);
+-    downB.draw(bgX + Coords.getDis(700), bgY + Coords.getDis(425), false);
+-
+-    float firstSlotX = bgX + Coords.getDis(300);
+-    float firstSlotY = bgY + Coords.getDis(20);
+-    int row = 0;
+-    for (SaveSlot slot : saveSlots) {
+-      slot.draw(firstSlotX, firstSlotY + ((slot.getScaledHeight() + 10) * row), false);
+-      row++;
++  /** Fills the scrollable list with one button per save file. */
++  private void buildSavesList() {
++    File savesDir = new File(SaveEngine.SAVES_PATH);
++    if (!savesDir.exists()) {
++      savesDir.mkdirs();
+     }
+-  }
+-
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
+-   */
+-  @Override
+-  public void update(GameContainer container, StateBasedGame game, int delta)
+-      throws GameException {
+-    if (backReq) {
+-      backReq = false;
+-      game.enterState(0);
++    File[] files = savesDir.listFiles();
++    if (files == null) {
++      return;
+     }
+-    if (loadReq) {
+-      loadReq = false;
+-      game.addState(new LoadingScreen(selSave.getName().replaceAll("[.]ssg$", "")));
+-      game.getState(4).init(container, game);
+-      game.enterState(4);
++    for (File save : files) {
++      if (save.getName().endsWith(".ssg")) {
++        saves.add(save);
++        VisTextButton slot =
++            new VisTextButton(save.getName().replaceAll("[.]ssg$", ""));
++        slot.addListener(new UiAction(() -> selectSave(save)));
++        savesList.add(slot).width(560).height(40).row();
++        saveButtons.add(slot);
++      }
+     }
+-  }
+-
+-  @Override
+-  public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
+-      if (backB.isMouseOver()) backReq = true;
+-      if (loadB.isMouseOver()) loadReq = true;
++    if (saves.isEmpty()) {
++      savesList.add(new VisLabel(TConnector.getText("menu", "loadEmptyName"))).left().row();
+     }
+   }
+ 
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.BasicGameState#getID()
+-   */
+-  @Override
+-  public int getID() {
+-    return 4;
+-  }
+-  /** Loads save files to list */
++  /** Loads save files list (kept for save-dir creation side effect). */
+   private void loadSaves() {
+     File savesDir = new File(SaveEngine.SAVES_PATH);
+-    if (!savesDir.exists()) savesDir.mkdirs();
+-
+-    for (File save : savesDir.listFiles()) {
+-      if (save.getName().endsWith(".ssg")) {
+-        saves.add(save);
+-        addSave(save);
+-      }
++    if (!savesDir.exists()) {
++      savesDir.mkdirs();
+     }
+   }
+ 
+-  private void unselectAll() {
+-    for (SaveSlot slot : saveSlots) {
+-      slot.unselect();
++  /** Marks given save as selected (exclusive checked state). */
++  private void selectSave(File save) {
++    selSave = save;
++    for (VisTextButton button : saveButtons) {
++      button.setChecked(button.getText().equals(save.getName().replaceAll("[.]ssg$", "")));
+     }
++    loadB.setDisabled(false);
+   }
+-  /** Adds saves files to list and insert them to slots */
+-  private void addSave(File save) {
+-    for (SaveSlot slot : saveSlots) {
+-      if (slot.isEmpty()) {
+-        slot.insertSave(save);
+-        break;
+-      }
++
++  /** Starts loading screen for the selected save. */
++  private void loadSelected() {
++    if (selSave == null) {
++      return;
++    }
++    try {
++      game.addState(new LoadingScreen(selSave.getName().replaceAll("[.]ssg$", "")));
++      game.getState(4).init(container, game);
++      game.enterState(4);
++    } catch (GameException e) {
++      e.printStackTrace();
+     }
+   }
+-  /**
+-   * Selects specified save file
+-   *
+-   * @param save Save game file
+-   */
+-  private void selectSave(File save) {
+-    selSave = save;
++
++  @Override
++  public void render(GameContainer container, StateBasedGame game, Painter g)
++      throws GameException {
++    background.drawFullScreen();
+   }
+-  /**
+-   * Inner class for saves slots
+-   *
+-   * @author Isangeles
+-   */
+-  private class SaveSlot extends TextButton {
+-    private File saveFile;
+-    private Image selectTex;
+-    private boolean select;
+-    /**
+-     * SaveSlot constructor
+-     *
+-     * @param gc Slick game container
+-     * @throws GameException
+-     * @throws FontFormatException
+-     * @throws IOException
+-     */
+-    public SaveSlot(GameContainer gc) throws GameException, FontFormatException, IOException {
+-      super(gc);
+-      selectTex = new Image(GConnector.getInput("field/select.png"), "sSlotSelect", false);
+-    }
+ 
+-    @Override
+-    public void draw(float x, float y, boolean scaledPos) {
+-      if (select) selectTex.draw(x, y, getScale());
++  @Override
++  public void update(GameContainer container, StateBasedGame game, int delta)
++      throws GameException {}
+ 
+-      super.draw(x, y, scaledPos);
+-    }
+-    /**
+-     * Inserts file into slot
+-     *
+-     * @param saveFile
+-     */
+-    public void insertSave(File saveFile) {
+-      this.saveFile = saveFile;
+-      setLabel(saveFile.getName().replaceAll("[.]ssg$", ""));
+-    }
+-    /** Clears slot(removes save file from slot) */
+-    public void clear() {
+-      saveFile = null;
+-    }
+-    /**
+-     * Returns save file inside slot
+-     *
+-     * @return Save file
+-     */
+-    public File getSaveFile() {
+-      return saveFile;
+-    }
+-    /**
+-     * Checks if slot is empty
+-     *
+-     * @return True if slot is empty, false otherwise
+-     */
+-    public boolean isEmpty() {
+-      return (saveFile == null);
+-    }
+-    /** Deselects slot */
+-    public void unselect() {
+-      select = false;
+-    }
++  @Override
++  public int getID() {
++    // own state id: 4 is LoadingScreen's id (they previously collided, which
++    // broke the 读取游戏 button after starting any game once)
++    return 7;
++  }
+ 
+-    @Override
+-    public void mouseReleased(int button, int x, int y) {
+-      if (button == GameInput.MOUSE_LEFT_BUTTON && isMouseOver()) {
+-        unselectAll();
+-        selectSave(saveFile);
+-        select = true;
+-      }
+-    }
++  @Override
++  protected VisTable visUiRoot() {
++    return menuRoot;
+   }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/states/MainMenu.java b/core/src/main/java/pl/isangeles/senlin/states/MainMenu.java
+index 4df4c4f..f414048 100644
+--- a/core/src/main/java/pl/isangeles/senlin/states/MainMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/states/MainMenu.java
+@@ -23,15 +23,15 @@
+ package pl.isangeles.senlin.states;
+ 
+ import com.badlogic.gdx.Gdx;
+-import pl.isangeles.senlin.engine.GameInput;
++import com.kotcrab.vis.ui.widget.VisTable;
++import com.kotcrab.vis.ui.widget.VisTextButton;
++import pl.isangeles.senlin.gui.visui.UiAction;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import java.awt.FontFormatException;
+ import java.io.IOException;
+-import java.util.ArrayList;
+-import java.util.List;
+ 
+ import pl.isangeles.senlin.engine.GameContainer;
+ import pl.isangeles.senlin.engine.Painter;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.BasicGameState;
+ import pl.isangeles.senlin.engine.StateBasedGame;
+@@ -39,27 +39,26 @@ import pl.isangeles.senlin.audio.AudioPlayer;
+ import pl.isangeles.senlin.data.ABase;
+ import pl.isangeles.senlin.data.GBase;
+ import pl.isangeles.senlin.graphic.Sprite;
+-import pl.isangeles.senlin.gui.*;
++import pl.isangeles.senlin.gui.GameCursor;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import pl.isangeles.senlin.util.*;
+ 
+ /**
+- * Class for main menu of the game
++ * Class for main menu of the game.
++ * Layout is built with vis-ui (VisTable) instead of hardcoded coordinates:
++ * adding a new menu entry is one table row, no position math.
+  *
+  * @author Isangeles
+  */
+ public class MainMenu extends BasicGameState {
+   private Sprite background;
+   private Sprite logo;
+-  private Button buttNewGame, buttLoadGame, buttOptions, buttExit;
++  private VisTextButton buttNewGame, buttLoadGame, buttOptions, buttExit;
++  private VisTable menuRoot;
+   private boolean closeReq;
+-  private boolean newGameReq;
+-  private boolean loadGameReq;
+-  private boolean settingsReq;
+   private static AudioPlayer menuMusic = new AudioPlayer(); // one player for all menus states
+   private static GameCursor cursor;
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
+-   */
++
+   @Override
+   public void init(GameContainer container, StateBasedGame game) throws GameException {
+     try {
+@@ -71,44 +70,33 @@ public class MainMenu extends BasicGameState {
+       }
+       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
+       logo = new Sprite(GConnector.getInput("field/logox3green.png"), "menuLogo", false);
+-      buttNewGame =
+-          new Button(
+-              GConnector.getInput("button/menuButtonLongG.png"),
+-              "menuButtLong",
+-              false,
+-              TConnector.getText("menu", "ngName"),
+-              container);
+-      buttLoadGame =
+-          new Button(
+-              GConnector.getInput("button/menuButtonLongG.png"),
+-              "menuButtLong",
+-              false,
+-              TConnector.getText("menu", "lgName"),
+-              container);
+-      buttOptions =
+-          new Button(
+-              GConnector.getInput("button/menuButtonLongG.png"),
+-              "menuButtLong",
+-              false,
+-              TConnector.getText("menu", "settName"),
+-              container);
+-      buttExit =
+-          new Button(
+-              GConnector.getInput("button/menuButtonLongG.png"),
+-              "menuButtLong",
+-              false,
+-              TConnector.getText("menu", "exitName"),
+-              container);
++
++      // ---- vis-ui menu column (replaces draw(0, y) coordinate layout) ----
++      buttNewGame = menuButton(TConnector.getText("menu", "ngName"));
++      buttLoadGame = menuButton(TConnector.getText("menu", "lgName"));
++      buttOptions = menuButton(TConnector.getText("menu", "settName"));
++      buttExit = menuButton(TConnector.getText("menu", "exitName"));
++
++      buttNewGame.addListener(new UiAction(() -> game.enterState(1)));
++      buttLoadGame.addListener(new UiAction(() -> game.enterState(7))); // LoadMenu (own id, see LoadMenu.getID)
++      buttOptions.addListener(new UiAction(() -> game.enterState(3)));
++      buttExit.addListener(new UiAction(() -> closeReq = true));
++
++      menuRoot = new VisTable();
++      menuRoot.top().left();
++      menuRoot.defaults().left();
++      menuRoot.add(menuColumn()).padLeft(40).padTop(430);
++      VisUi.register("menu.newGame", buttNewGame);
++      VisUi.register("menu.loadGame", buttLoadGame);
++      VisUi.register("menu.settings", buttOptions);
++      VisUi.register("menu.exit", buttExit);
++
+       menuMusic.add("special", "mainTheme.ogg");
+       menuMusic.addAll("special");
+ 
+       // diagnostic: texture integrity of every menu asset
+       Diag.tex("menu.background", background.getRegion().getTexture());
+       Diag.tex("menu.logo", logo.getRegion().getTexture());
+-      Diag.tex("menu.buttNewGame", buttNewGame.getRegion().getTexture());
+-      Diag.tex("menu.buttLoadGame", buttLoadGame.getRegion().getTexture());
+-      Diag.tex("menu.buttOptions", buttOptions.getRegion().getTexture());
+-      Diag.tex("menu.buttExit", buttExit.getRegion().getTexture());
+ 
+       // starts music in background
+       Thread musicBg =
+@@ -118,83 +106,52 @@ public class MainMenu extends BasicGameState {
+             }
+           };
+       musicBg.start();
+-      // menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
+     } catch (IOException | FontFormatException e) {
+       e.printStackTrace();
+     }
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
++
++  /**
++   * Builds the vertical column of menu buttons (vis-ui layout, sizes and
++   * spacing come from the table, not from coordinate math).
+    */
++  private VisTable menuColumn() {
++    VisTable col = new VisTable();
++    float w = 280, h = 56, gap = 18;
++    col.add(buttNewGame).size(w, h).padBottom(gap).row();
++    col.add(buttLoadGame).size(w, h).padBottom(gap).row();
++    col.add(buttOptions).size(w, h).padBottom(gap).row();
++    col.add(buttExit).size(w, h).row();
++    return col;
++  }
++
++  /** Creates a menu button with uniform size/label. */
++  private VisTextButton menuButton(String label) {
++    return new VisTextButton(label);
++  }
++
+   @Override
+   public void render(GameContainer container, StateBasedGame game, Painter g)
+       throws GameException {
+-    // diagnostic: element visibility / position / size sanity (checks real
+-    // drawn values; run logs against window 1600x900)
+-    Diag.uiOnce("menu.background", true, 0, 0, background.getWidth(), background.getHeight());
+-    Diag.uiOnce("menu.logo", true, 0, 0, logo.getWidth(), logo.getHeight());
+-    Diag.uiOnce("menu.buttNewGame", buttNewGame.isActive(), 0, 500, buttNewGame.getWidth(), buttNewGame.getHeight());
+-    Diag.uiOnce("menu.buttLoadGame", buttLoadGame.isActive(), 0, 650, buttLoadGame.getWidth(), buttLoadGame.getHeight());
+-    Diag.uiOnce("menu.buttOptions", buttOptions.isActive(), 0, 800, buttOptions.getWidth(), buttOptions.getHeight());
+-    Diag.uiOnce("menu.buttExit", buttExit.isActive(), 0, 950, buttExit.getWidth(), buttExit.getHeight());
+-
++    // background + logo are plain sprites (drawn under the vis-ui stage)
+     background.drawFullScreen();
+     logo.draw(0, 0, true);
+-    buttNewGame.draw(0, 500);
+-    buttLoadGame.draw(0, 650);
+-    buttOptions.draw(0, 800);
+-    buttExit.draw(0, 950);
+-
+-//    if(true){
+-//      List<Button> buttons=new ArrayList<>();
+-//      buttons.add(buttNewGame);
+-//      buttons.add(buttLoadGame);
+-//      buttons.add(buttOptions);
+-//      buttons.add(buttExit);
+-//      // TODO::排查 为什么 mainMenu无法显示出来。。。
+-//      for(var element : buttons){
+-//        Gdx.app.log("Debug", element.getName()+" X:" + element.getX() + " Y:" + element.getY() +
+-//                " W:" + element.getWidth() + " H:" + element.getHeight());
+-//      }
+-//
+-//    }
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
+-   */
++
+   @Override
+   public void update(GameContainer container, StateBasedGame game, int delta)
+       throws GameException {
+-    if (newGameReq) {
+-      newGameReq = false;
+-      game.enterState(1);
+-    }
+-    if (loadGameReq) {
+-      loadGameReq = false;
+-      game.enterState(4);
+-    }
+-    if (settingsReq) {
+-      settingsReq = false;
+-      game.enterState(3);
+-    }
+     if (closeReq) container.exit();
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.BasicGameState#getID()
+-   */
++
+   @Override
+   public int getID() {
+     return 0;
+   }
+ 
+   @Override
+-  public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON) {
+-      if (buttNewGame.isMouseOver()) newGameReq = true;
+-      if (buttLoadGame.isMouseOver()) loadGameReq = true;
+-      if (buttOptions.isMouseOver()) settingsReq = true;
+-      if (buttExit.isMouseOver()) closeReq = true;
+-    }
++  protected VisTable visUiRoot() {
++    return menuRoot;
+   }
+ 
+   public void replayMusic() {
+diff --git a/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java b/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java
+index 2e3eefa..41c224a 100644
+--- a/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/states/NewGameMenu.java
+@@ -22,6 +22,13 @@
+  */
+ package pl.isangeles.senlin.states;
+ 
++import com.kotcrab.vis.ui.widget.VisImage;
++import com.kotcrab.vis.ui.widget.VisLabel;
++import com.kotcrab.vis.ui.widget.VisSelectBox;
++import com.kotcrab.vis.ui.widget.VisTable;
++import com.kotcrab.vis.ui.widget.VisTextButton;
++import com.kotcrab.vis.ui.widget.VisTextField;
++import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+ import java.awt.FontFormatException;
+ import java.io.IOException;
+ import java.util.ArrayList;
+@@ -44,45 +51,52 @@ import pl.isangeles.senlin.core.character.Race;
+ import pl.isangeles.senlin.data.EffectsBase;
+ import pl.isangeles.senlin.data.SkillsBase;
+ import pl.isangeles.senlin.graphic.Sprite;
+-import pl.isangeles.senlin.gui.*;
+-import pl.isangeles.senlin.util.Coords;
++import pl.isangeles.senlin.gui.Portrait;
++import pl.isangeles.senlin.gui.visui.UiAction;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import pl.isangeles.senlin.util.GConnector;
+ import pl.isangeles.senlin.util.Settings;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+ /**
+- * Class for new game menu used to create new character for player
++ * Class for new game menu used to create new character for player.
++ * The whole form (name, five attributes, gender, portrait, start/back) is
++ * laid out with vis-ui tables instead of manual coordinate math; widget
++ * callbacks replace the update()-flag polling.
+  *
+  * @author Isangeles
+  */
+ public class NewGameMenu extends BasicGameState {
++  /** Language keys of the five attributes, in display order. */
++  private static final String[] ATTR_KEYS = {
++    "attStrName", "attConName", "attDexName", "attIntName", "attWisName"
++  };
++  /** Language keys of the attribute descriptions (tooltips). */
++  private static final String[] ATTR_INFO_KEYS = {
++    "strInfo", "conInfo", "dexInfo", "intInfo", "wisInfo"
++  };
++
+   private Sprite background;
+-  private Switch strS;
+-  private Switch conS;
+-  private Switch dexS;
+-  private Switch intS;
+-  private Switch wisS;
+-  private TextSwitch genS;
+-  private PointsField attrPointsF;
+-  private Attribute attrPoints;
++  private VisTable menuRoot;
+ 
+-  private TextInput nameI;
++  // character form model
++  private final int[] attrValues = {1, 1, 1, 1, 1};
++  private Attribute attrPoints;
++  private VisLabel[] attrValueLabels;
++  private VisLabel pointsLabel;
++  private VisTextField nameField;
++  private VisSelectBox<String> genderBox;
+ 
++  // portraits
+   private List<Portrait> portraits;
+   private int imgId;
+-  private Button nextPortraitB;
+-  private Button prevPortraitB;
+-
+-  // private Character player;
++  private VisImage portraitImage;
++  private VisTextButton prevPortraitB;
++  private VisTextButton nextPortraitB;
+ 
+-  private Button nextB;
+-  private Button backB;
++  private VisTextButton nextB;
++  private VisTextButton backB;
+ 
+-  private boolean mainMenuReq;
+-  private boolean gameWorldReq;
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
+-   */
+   @Override
+   public void init(GameContainer container, StateBasedGame game) throws GameException {
+     try {
+@@ -91,61 +105,7 @@ public class NewGameMenu extends BasicGameState {
+       SkillsBase.load(Module.getSkillsPath(), container);
+ 
+       attrPoints = new Attribute(5);
+-
+       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
+-      // attribute labels come from the language pack (hardcoded english names
+-      // prevented full localization)
+-      strS =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "attStrName"),
+-              1,
+-              attrPoints,
+-              TConnector.getText("ui", "strInfo"));
+-      conS =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "attConName"),
+-              1,
+-              attrPoints,
+-              TConnector.getText("ui", "conInfo"));
+-      dexS =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "attDexName"),
+-              1,
+-              attrPoints,
+-              TConnector.getText("ui", "dexInfo"));
+-      intS =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "attIntName"),
+-              1,
+-              attrPoints,
+-              TConnector.getText("ui", "intInfo"));
+-      wisS =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "attWisName"),
+-              1,
+-              attrPoints,
+-              TConnector.getText("ui", "wisInfo"));
+-      genS =
+-          new TextSwitch(
+-              container,
+-              TConnector.getText("ui", "genName"),
+-              new String[] {
+-                TConnector.getText("ui", "genMale"), TConnector.getText("ui", "genFemale")
+-              });
+-      attrPointsF =
+-          new PointsField(
+-              GConnector.getInput("field/ptsFieldBG.png"),
+-              "fieldAP",
+-              false,
+-              attrPoints,
+-              TConnector.getText("ui", "attPtsName"),
+-              container,
+-              TConnector.getText("ui", "attPtsInfo"));
+ 
+       portraits = new ArrayList<>();
+       List<Image> imgPorList = GConnector.getPortraits();
+@@ -153,145 +113,194 @@ public class NewGameMenu extends BasicGameState {
+         portraits.add(new Portrait(img, container));
+       }
+ 
+-      nextPortraitB =
+-          new Button(GConnector.getInput("button/buttonNext.png"), "buttNP", false, "", container);
+-      prevPortraitB =
+-          new Button(GConnector.getInput("button/buttonBack.png"), "buttBP", false, "", container);
++      buildForm();
++    } catch (IOException | FontFormatException | SAXException | ParserConfigurationException e) {
++      System.err.println(e.getMessage());
++    }
++  }
+ 
+-      nameI =
+-          new TextInput(
+-              GConnector.getInput("field/textFieldBG.png"), "fieldName", false, container);
++  /** Builds the whole character-creation form as a vis-ui table tree. */
++  private void buildForm() {
++    // ---- name row ----
++    nameField = new VisTextField();
++    nameField.setMessageText(TConnector.getText("ui", "charName"));
++    nameField.setMaxLength(16);
+ 
+-      nextB =
+-          new Button(GConnector.getInput("button/buttonNext.png"), "buttN", false, "", container);
+-      backB =
+-          new Button(GConnector.getInput("button/buttonBack.png"), "buttB", false, "", container);
++    // ---- attributes row: 5 columns of [name / - value +] ----
++    attrValueLabels = new VisLabel[ATTR_KEYS.length];
++    VisTable attrRow = new VisTable();
++    for (int i = 0; i < ATTR_KEYS.length; i++) {
++      attrValueLabels[i] = new VisLabel(String.valueOf(attrValues[i]));
++      attrRow.add(attrColumn(i)).padRight(30);
++    }
+ 
+-      nextB.setActive(false);
+-    } catch (IOException | FontFormatException | SAXException | ParserConfigurationException e) {
+-      System.err.println(e.getMessage());
++    // ---- gender + points row ----
++    genderBox = new VisSelectBox<>();
++    genderBox.setItems(
++        TConnector.getText("ui", "genMale"), TConnector.getText("ui", "genFemale"));
++    pointsLabel = new VisLabel();
++    VisTable subRow = new VisTable();
++    subRow.add(new VisLabel(TConnector.getText("ui", "genName"))).padRight(10);
++    subRow.add(genderBox).width(120).height(34).padRight(40);
++    subRow.add(pointsLabel);
++
++    // ---- portrait row ----
++    portraitImage =
++        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getRegion()));
++    prevPortraitB = new VisTextButton("<");
++    nextPortraitB = new VisTextButton(">");
++    prevPortraitB.addListener(
++        new UiAction(
++            () -> {
++              if (imgId > 0) {
++                imgId--;
++                refreshPortrait();
++              }
++            }));
++    nextPortraitB.addListener(
++        new UiAction(
++            () -> {
++              if (imgId < portraits.size() - 1) {
++                imgId++;
++                refreshPortrait();
++              }
++            }));
++
++    // ---- bottom buttons ----
++    backB = new VisTextButton(TConnector.getText("menu", "backName"));
++    nextB = new VisTextButton(TConnector.getText("menu", "ngName"));
++    nextB.setDisabled(true);
++    backB.addListener(new UiAction(() -> game.enterState(0)));
++    nextB.addListener(new UiAction(this::startGame));
++
++    nameField.addListener(new UiAction(this::refreshUi));
++
++    VisTable bottomRow = new VisTable();
++    bottomRow.add(backB).size(160, 46).padRight(40);
++    bottomRow.add(nextB).size(160, 46);
++
++    // ---- root layout (rows stacked and centered by the table) ----
++    menuRoot = new VisTable();
++    menuRoot.top();
++    menuRoot.add(new VisLabel(TConnector.getText("ui", "charName") + ":"))
++        .padTop(50)
++        .padBottom(8)
++        .row();
++    menuRoot.add(nameField).width(300).height(44).padBottom(30).row();
++    menuRoot.add(attrRow).padBottom(30).row();
++    menuRoot.add(subRow).padBottom(20).row();
++    VisTable porRow = new VisTable();
++    porRow.add(prevPortraitB).size(46, 150).padRight(16);
++    porRow.add(portraitImage).size(120, 150).padRight(16);
++    porRow.add(nextPortraitB).size(46, 150);
++    menuRoot.add(porRow).padBottom(40).row();
++    menuRoot.add(bottomRow).row();
++
++    VisUi.register("newgame.start", nextB);
++    VisUi.register("newgame.back", backB);
++    refreshUi();
++  }
++
++  /** Builds one attribute column: name label, [- value +] switch, tooltip. */
++  private VisTable attrColumn(int index) {
++    VisTable col = new VisTable();
++    VisLabel nameLabel = new VisLabel(TConnector.getText("ui", ATTR_KEYS[index]));
++    VisTextButton minusB = new VisTextButton("-");
++    VisTextButton plusB = new VisTextButton("+");
++    minusB.addListener(new UiAction(() -> changeAttr(index, -1)));
++    plusB.addListener(new UiAction(() -> changeAttr(index, +1)));
++    col.add(nameLabel).padBottom(6).row();
++    VisTable switchRow = new VisTable();
++    switchRow.add(minusB).size(40, 40).padRight(8);
++    switchRow.add(attrValueLabels[index]).width(50).center();
++    switchRow.add(plusB).size(40, 40);
++    col.add(switchRow).row();
++    // attribute description as tooltip
++    new com.kotcrab.vis.ui.widget.Tooltip.Builder(
++            TConnector.getText("ui", ATTR_INFO_KEYS[index]))
++        .target(col)
++        .build();
++    return col;
++  }
++
++  /** Changes attribute value by +/-1, respecting the shared points pool. */
++  private void changeAttr(int index, int delta) {
++    if (delta > 0 && attrPoints.getValue() > 0) {
++      attrValues[index]++;
++      attrPoints.decrement();
++    } else if (delta < 0 && attrValues[index] > 1) {
++      attrValues[index]--;
++      attrPoints.increment();
+     }
++    refreshUi();
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
+-   */
++
++  /** Refreshes attribute values, remaining points and start button state. */
++  private void refreshUi() {
++    for (int i = 0; i < attrValueLabels.length; i++) {
++      attrValueLabels[i].setText(String.valueOf(attrValues[i]));
++    }
++    pointsLabel.setText(TConnector.getText("ui", "attPtsName") + ": " + attrPoints.getValue());
++    boolean ready = nameField.getText() != null && !nameField.getText().isEmpty()
++        && attrPoints.getValue() == 0;
++    nextB.setDisabled(!ready);
++  }
++
++  /** Shows currently selected portrait in the portrait image widget. */
++  private void refreshPortrait() {
++    portraitImage.setDrawable(
++        new TextureRegionDrawable(portraits.get(imgId).getRegion()));
++  }
++
++  /** Creates the player character and enters the game world (loading screen first). */
++  public void startGame() {
++    try {
++      game.addState(new LoadingScreen(createPlayer(container)));
++      game.getState(4).init(container, game);
++      game.enterState(4);
++    } catch (IOException | FontFormatException | GameException e) {
++      e.printStackTrace();
++      System.exit(1);
++    }
++  }
++
+   @Override
+   public void render(GameContainer container, StateBasedGame game, Painter g)
+       throws GameException {
+     background.drawFullScreen();
+-    // Layout: all positions are WINDOW pixels (scaledPos=false), derived from
+-    // Coords anchors so the scene stays centered at any resolution.
+-    // name input: top center
+-    float nameX = Coords.getX("CE", 0) - nameI.getScaledWidth() / 2;
+-    nameI.draw(nameX, Coords.getY("TL", 80), false);
+-    nameI.render(g);
+-    // five attribute switches: one centered row, equal gaps
+-    float barW = strS.getScaledWidth();
+-    float gap = Coords.getDis(40);
+-    float rowW = barW * 5 + gap * 4;
+-    float barX = (container.getWidth() - rowW) / 2;
+-    float barY = Coords.getY("TL", 220);
+-    strS.draw(barX, barY, false);
+-    conS.draw(barX + (barW + gap), barY, false);
+-    dexS.draw(barX + (barW + gap) * 2, barY, false);
+-    intS.draw(barX + (barW + gap) * 3, barY, false);
+-    wisS.draw(barX + (barW + gap) * 4, barY, false);
+-    // points field (right end) and gender switch (left end) below the row
+-    float subY = barY + strS.getScaledHeight() + Coords.getDis(60);
+-    attrPointsF.draw(barX + rowW - attrPointsF.getScaledWidth(), subY, false);
+-    genS.draw(barX, subY, false);
+-    // portrait preview centered under the gender switch, flip buttons aside
+-    float porW = Coords.getSize(120f); // window px
+-    float porH = Coords.getSize(150f); // window px
+-    float porX = barX + (barW - porW) / 2;
+-    float porY = subY + genS.getScaledHeight() + Coords.getDis(80);
+-    // size passed in design px (the 5-arg variant scales size back to window px);
+-    // scaledPos=false keeps the position in window px too
+-    portraits.get(imgId).draw(
+-        porX, porY, porW / Coords.getScale(), porH / Coords.getScale(), false);
+-    prevPortraitB.draw(
+-        porX - prevPortraitB.getScaledWidth() - Coords.getDis(15),
+-        porY + porH / 2 - prevPortraitB.getScaledHeight() / 2,
+-        false);
+-    nextPortraitB.draw(
+-        porX + porW + Coords.getDis(15),
+-        porY + porH / 2 - nextPortraitB.getScaledHeight() / 2,
+-        false);
+-    // bottom corners, fully inside the window
+-    nextB.draw(Coords.getX("BR", 80), Coords.getY("BR", 100), false);
+-    backB.draw(Coords.getX("BL", 80), Coords.getY("BL", 100), false);
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
+-   */
++
+   @Override
+   public void update(GameContainer container, StateBasedGame game, int delta)
+-      throws GameException {
+-    if (mainMenuReq) {
+-      mainMenuReq = false;
+-      game.enterState(0);
+-    }
+-    if (gameWorldReq) {
+-      gameWorldReq = false;
+-      try {
+-        game.addState(new LoadingScreen(createPlayer(container)));
+-      } catch (IOException | FontFormatException e) {
+-        e.printStackTrace();
+-        System.exit(1);
+-      }
+-      game.getState(4).init(container, game);
+-      game.enterState(4);
+-    }
++      throws GameException {}
+ 
+-    if (nameI.getText() != null && attrPoints.getValue() == 0) nextB.setActive(true);
+-    else nextB.setActive(false);
+-  }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.BasicGameState#getID()
+-   */
+   @Override
+   public int getID() {
+     return 1;
+   }
+ 
+   @Override
+-  public void mouseReleased(int button, int x, int y) {
+-    if (nextPortraitB.isMouseOver() && imgId < portraits.size() - 1) imgId++;
+-    else if (prevPortraitB.isMouseOver() && imgId > 0) imgId--;
+-
+-    if (nextB.isMouseOver() && nextB.isActive()) {
+-      gameWorldReq = true;
+-    }
+-
+-    if (backB.isMouseOver()) mainMenuReq = true;
++  protected VisTable visUiRoot() {
++    return menuRoot;
+   }
++
+   /**
+-   * Creates player character
++   * Creates player character.
+    *
+-   * @param gc
+-   * @return
+-   * @throws GameException
+-   * @throws IOException
+-   * @throws FontFormatException
++   * @param gc Game container
++   * @return New player character
++   * @throws GameException On character creation failure
++   * @throws IOException On data load failure
++   * @throws FontFormatException On font load failure
+    */
+-  private Character createPlayer(GameContainer gc)
++  public Character createPlayer(GameContainer gc)
+       throws GameException, IOException, FontFormatException {
+-    String name = nameI.getText();
+-    Gender gender;
+-    switch (genS.getValueId()) {
+-      case 0:
+-        gender = Gender.MALE;
+-        break;
+-      case 1:
+-        gender = Gender.FEMALE;
+-        break;
+-      default:
+-        gender = Gender.MALE;
+-    }
++    String name = nameField.getText();
++    Gender gender = genderBox.getSelectedIndex() == 1 ? Gender.FEMALE : Gender.MALE;
+     Portrait portrait = portraits.get(imgId);
+     Attributes attributes =
+         new Attributes(
+-            strS.getValue(), conS.getValue(), dexS.getValue(), intS.getValue(), wisS.getValue());
++            attrValues[0], attrValues[1], attrValues[2], attrValues[3], attrValues[4]);
+     return new Character(
+         "player",
+         gender,
+@@ -306,4 +315,19 @@ public class NewGameMenu extends BasicGameState {
+         false,
+         gc);
+   }
++
++  /**
++   * Autopilot helper (diagnostics only): fills the form with a valid test
++   * character so the game world can be reached without real input.
++   */
++  public void diagAutofill() {
++    nameField.setText("Test");
++    for (int i = 0; i < attrValues.length; i++) {
++      if (attrPoints.getValue() > 0) {
++        attrValues[i]++;
++        attrPoints.decrement();
++      }
++    }
++    refreshUi();
++  }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/states/SettingsMenu.java b/core/src/main/java/pl/isangeles/senlin/states/SettingsMenu.java
+index 2a65660..65ab02c 100644
+--- a/core/src/main/java/pl/isangeles/senlin/states/SettingsMenu.java
++++ b/core/src/main/java/pl/isangeles/senlin/states/SettingsMenu.java
+@@ -22,216 +22,257 @@
+  */
+ package pl.isangeles.senlin.states;
+ 
+-import pl.isangeles.senlin.engine.GameInput;
++import com.badlogic.gdx.utils.Array;
++import com.kotcrab.vis.ui.widget.VisDialog;
++import com.kotcrab.vis.ui.widget.VisLabel;
++import com.kotcrab.vis.ui.widget.VisSelectBox;
++import com.kotcrab.vis.ui.widget.VisSlider;
++import com.kotcrab.vis.ui.widget.VisTable;
++import com.kotcrab.vis.ui.widget.VisTextButton;
+ import java.awt.FontFormatException;
+ import java.io.IOException;
+-import java.util.ArrayList;
+ import java.util.List;
+ import pl.isangeles.senlin.engine.GameContainer;
+ import pl.isangeles.senlin.engine.Painter;
+-import pl.isangeles.senlin.engine.Keys;
+ import pl.isangeles.senlin.engine.GameException;
+ import pl.isangeles.senlin.engine.BasicGameState;
+ import pl.isangeles.senlin.engine.StateBasedGame;
+-import pl.isangeles.senlin.core.Attribute;
+ import pl.isangeles.senlin.graphic.Sprite;
+-import pl.isangeles.senlin.gui.Button;
+-import pl.isangeles.senlin.gui.Message;
+-import pl.isangeles.senlin.gui.ObjectSwitch;
+-import pl.isangeles.senlin.gui.Switch;
+-import pl.isangeles.senlin.gui.Switchable;
+-import pl.isangeles.senlin.util.Coords;
++import pl.isangeles.senlin.gui.visui.UiAction;
++import pl.isangeles.senlin.gui.visui.VisUi;
+ import pl.isangeles.senlin.util.GConnector;
+ import pl.isangeles.senlin.util.Settings;
+ import pl.isangeles.senlin.util.Size;
+ import pl.isangeles.senlin.util.TConnector;
+ 
+ /**
+- * Game settings state class
++ * Game settings state class.
++ * The settings form is built with vis-ui (select boxes + sliders in a two
++ * column table); includes the new UI font size option (uiFontSize).
+  *
+  * @author Isangeles
+  */
+ public class SettingsMenu extends BasicGameState {
+   private Sprite background;
+-  private ObjectSwitch resolution;
+-  private ObjectSwitch language;
+-  private ObjectSwitch fow;
+-  private ObjectSwitch mapRender;
+-  private ObjectSwitch module;
+-  private Switch effectsVol;
+-  private Switch musicVol;
+-  private Button buttBack;
+-  private Message message;
+-
+-  private boolean backReq;
+-  private boolean changed;
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
+-   */
++  private VisTable menuRoot;
++
++  private VisSelectBox<String> resolution;
++  private VisSelectBox<String> language;
++  private VisSelectBox<String> fow;
++  private VisSelectBox<String> mapRender;
++  private VisSelectBox<String> module;
++  private VisSlider effectsVol;
++  private VisSlider musicVol;
++  private VisSlider fontSize;
++  private VisLabel effectsVolVal;
++  private VisLabel musicVolVal;
++  private VisLabel fontSizeVal;
++  private VisTextButton buttBack;
++
++  /** display-name -> raw-id maps for select boxes whose items are localized */
++  private final java.util.Map<String, String> langIds = new java.util.HashMap<>();
++  private final java.util.Map<String, String> fowIds = new java.util.HashMap<>();
++  private final java.util.Map<String, String> mRenIds = new java.util.HashMap<>();
++
+   @Override
+   public void init(GameContainer container, StateBasedGame game) throws GameException {
+     try {
+-      List<Switchable> resValues = new ArrayList<>();
+-      for (String val : Settings.getResList()) {
+-        Setting res = new Setting(val, val);
+-        resValues.add(res);
+-      }
+-      List<Switchable> langValues = new ArrayList<>();
+-      for (String val : Settings.getLangList()) {
+-        Setting lang = new Setting(val, TConnector.getText("ui", "sValue_" + val));
+-        langValues.add(lang);
+-      }
+-      List<Switchable> fowValues = new ArrayList<>();
+-      for (String val : Settings.getFowTypes()) {
+-        Setting fow = new Setting(val, TConnector.getText("ui", "sValue_" + val));
+-        fowValues.add(fow);
+-      }
+-      List<Switchable> mRenderValues = new ArrayList<>();
+-      for (String val : Settings.getMapRenderTypes()) {
+-        Setting mRender = new Setting(val, TConnector.getText("ui", "sValue_" + val));
+-        mRenderValues.add(mRender);
+-      }
+-      List<Switchable> modulesNames = new ArrayList<>();
+-      for (String val : Settings.getModulesNames()) {
+-        Setting mName = new Setting(val, val);
+-        modulesNames.add(mName);
+-      }
+       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
+-      resolution = new ObjectSwitch(container, TConnector.getText("ui", "settRes"), resValues);
+-      language = new ObjectSwitch(container, TConnector.getText("ui", "settLang"), langValues);
+-      fow = new ObjectSwitch(container, TConnector.getText("ui", "settFow"), fowValues);
+-      mapRender = new ObjectSwitch(container, TConnector.getText("ui", "settMRen"), mRenderValues);
+-      module = new ObjectSwitch(container, TConnector.getText("ui", "settMod"), modulesNames);
+-      effectsVol =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "settEVol"),
+-              (int) (Settings.getEffectsVol() * 100),
+-              new Attribute(100));
+-      musicVol =
+-          new Switch(
+-              container,
+-              TConnector.getText("ui", "settMVol"),
+-              (int) (Settings.getMusicVol() * 100),
+-              new Attribute(100));
+-
+-      buttBack =
+-          new Button(GConnector.getInput("button/buttonBack.png"), "BSB", false, "", container);
+-      message = new Message(container);
+ 
++      resolution = selectBox(Settings.getResList(), null, null);
++      language = selectBox(Settings.getLangList(), "sValue_", langIds);
++      fow = selectBox(Settings.getFowTypes(), "sValue_", fowIds);
++      mapRender = selectBox(Settings.getMapRenderTypes(), "sValue_", mRenIds);
++      module = selectBox(modulesList(), null, null);
++
++      effectsVol = volumeSlider();
++      musicVol = volumeSlider();
++      effectsVolVal = new VisLabel();
++      musicVolVal = new VisLabel();
++      fontSize = new VisSlider(Settings.MIN_UI_FONT_SIZE, Settings.MAX_UI_FONT_SIZE, 1, false);
++      fontSizeVal = new VisLabel();
++      effectsVol.addListener(new UiAction(this::refreshVolumeLabels));
++      musicVol.addListener(new UiAction(this::refreshVolumeLabels));
++      fontSize.addListener(new UiAction(this::refreshVolumeLabels));
++
++      buttBack = new VisTextButton(TConnector.getText("menu", "backName"));
++      buttBack.addListener(new UiAction(this::onBackRequested));
++      VisUi.register("settings.back", buttBack);
++
++      buildForm();
+       setCurrentValues();
+-    } catch (FontFormatException | IOException e) {
++      refreshVolumeLabels();
++    } catch (GameException | IOException e) {
+       e.printStackTrace();
+     }
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
++
++  /** Builds the two-column settings form. */
++  private void buildForm() {
++    menuRoot = new VisTable();
++    menuRoot.top();
++    menuRoot.defaults().padBottom(24);
++
++    VisTable leftCol = new VisTable();
++    leftCol.defaults().left().padBottom(24);
++    leftCol.add(settingRow(TConnector.getText("ui", "settRes"), resolution)).row();
++    leftCol.add(settingRow(TConnector.getText("ui", "settLang"), language)).row();
++    leftCol.add(settingRow(TConnector.getText("ui", "settFow"), fow)).row();
++    leftCol.add(settingRow(TConnector.getText("ui", "settMRen"), mapRender)).row();
++    leftCol.add(settingRow(TConnector.getText("ui", "settMod"), module)).row();
++
++    VisTable rightCol = new VisTable();
++    rightCol.defaults().left().padBottom(24);
++    rightCol.add(volumeRow(TConnector.getText("ui", "settEVol"), effectsVol, effectsVolVal)).row();
++    rightCol.add(volumeRow(TConnector.getText("ui", "settMVol"), musicVol, musicVolVal)).row();
++    rightCol.add(volumeRow(TConnector.getText("menu", "settFontName"), fontSize, fontSizeVal))
++        .row();
++
++    menuRoot.add(new VisLabel(TConnector.getText("menu", "settName")))
++        .padTop(60)
++        .padBottom(40)
++        .colspan(2)
++        .center()
++        .row();
++    menuRoot.add(leftCol).padLeft(60).padRight(60).top();
++    menuRoot.add(rightCol).padLeft(60).padRight(60).top().row();
++    menuRoot.add(buttBack).size(160, 46).colspan(2).padTop(30).center().row();
++  }
++
++  /** Creates a labeled select box row. */
++  private VisTable settingRow(String label, VisSelectBox<String> box) {
++    VisTable row = new VisTable();
++    row.add(new VisLabel(label)).width(110).left().padRight(12);
++    row.add(box).width(180).height(36).left();
++    return row;
++  }
++
++  /** Creates a labeled slider row with current value label. */
++  private VisTable volumeRow(String label, VisSlider slider, VisLabel valueLabel) {
++    VisTable row = new VisTable();
++    row.add(new VisLabel(label)).width(110).left().padRight(12);
++    row.add(slider).width(180).height(30).left().padRight(10);
++    row.add(valueLabel).left();
++    return row;
++  }
++
++  /**
++   * Creates a select box from string values. When a lang prefix is given,
++   * items show localized names and the display->id mapping is filled into
++   * the passed map (so applySettings can store the raw id, never the
++   * localized display text).
+    */
++  private VisSelectBox<String> selectBox(
++      String[] values, String langPrefix, java.util.Map<String, String> idMap) {
++    VisSelectBox<String> box = new VisSelectBox<>();
++    Array<String> items = new Array<>();
++    for (String val : values) {
++      String display = langPrefix != null ? TConnector.getText("ui", langPrefix + val) : val;
++      items.add(display);
++      if (idMap != null) {
++        idMap.put(display, val);
++      }
++    }
++    box.setItems(items);
++    return box;
++  }
++
++  /** Creates a volume slider (0-100). */
++  private VisSlider volumeSlider() {
++    return new VisSlider(0f, 100f, 1f, false);
++  }
++
++  /** Returns available module names as array. */
++  private String[] modulesList() {
++    List<String> names = Settings.getModulesNames();
++    return names.toArray(new String[names.size()]);
++  }
++
++  /** Refreshes slider value labels. */
++  private void refreshVolumeLabels() {
++    effectsVolVal.setText(Math.round(effectsVol.getValue()) + "%");
++    musicVolVal.setText(Math.round(musicVol.getValue()) + "%");
++    fontSizeVal.setText(Math.round(fontSize.getValue()) + " px");
++  }
++
++  /**
++   * Back button action: applies settings and returns to main menu; when the
++   * resolution changed, a confirm dialog warns the user first.
++   */
++  private void onBackRequested() {
++    String currentRes = Settings.getResolution()[0] + "x" + Settings.getResolution()[1];
++    boolean resChanged = !currentRes.equals(resolution.getSelected());
++    if (resChanged) {
++      VisDialog dialog =
++          new VisDialog(TConnector.getText("menu", "settName")) {
++            @Override
++            protected void result(Object object) {
++              if (Boolean.TRUE.equals(object)) {
++                applyAndBack();
++              }
++            }
++          };
++      dialog.text(TConnector.getText("menu", "settMessConf"));
++      dialog.button(TConnector.getText("menu", "yesName"), Boolean.TRUE);
++      dialog.button(TConnector.getText("menu", "noName"), Boolean.FALSE);
++      dialog.show(VisUi.stage());
++    } else {
++      applyAndBack();
++    }
++  }
++
++  /** Applies all settings, saves them and returns to main menu. */
++  private void applyAndBack() {
++    applySettings();
++    Settings.saveSettings();
++    MainMenu mm = (MainMenu) game.getState(0);
++    mm.replayMusic();
++    game.enterState(0);
++  }
++
+   @Override
+   public void render(GameContainer container, StateBasedGame game, Painter g)
+       throws GameException {
+     background.drawFullScreen();
+-    // Layout: two columns symmetric around the window center.
+-    // All positions are WINDOW pixels (scaledPos=false), computed from the
+-    // actual resolution via Coords anchors, so the panel stays centered at
+-    // 1600x900, 1920x1080 and anything else.
+-    float colL = Coords.getX("CE", -300); // left column x
+-    float colR = Coords.getX("CE", 40); // right column x
+-    float rowH = Coords.getDis(130); // row pitch
+-    float topY = Coords.getY("TL", 300); // first row y
+-    resolution.draw(colL, topY, false);
+-    language.draw(colL, topY + rowH, false);
+-    fow.draw(colL, topY + rowH * 2, false);
+-    mapRender.draw(colL, topY + rowH * 3, false);
+-    effectsVol.draw(colL, topY + rowH * 4, false);
+-    musicVol.draw(colR, topY, false);
+-    module.draw(colR, topY + rowH, false);
+-    // back button fully inside the window, bottom-left corner
+-    buttBack.draw(Coords.getX("BL", 40), Coords.getY("BL", 120), false);
+-    if (message.isOpenReq()) message.draw();
+   }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
+-   */
++
+   @Override
+   public void update(GameContainer container, StateBasedGame game, int delta)
+-      throws GameException {
+-    if (backReq && !message.isOpenReq()) {
+-      backReq = false;
+-      applySettings();
+-      Settings.saveSettings();
+-      MainMenu mm = (MainMenu) game.getState(0);
+-      mm.replayMusic();
+-      game.enterState(0);
+-    }
+-  }
++      throws GameException {}
+ 
+-  @Override
+-  public void mouseReleased(int button, int x, int y) {
+-    if (button == GameInput.MOUSE_LEFT_BUTTON && buttBack.isMouseOver()) {
+-      backReq = true;
+-      if (resolution.isChange()) {
+-        message.open(TConnector.getText("menu", "settMessConf"));
+-        changed = true;
+-      }
+-    }
+-  }
+-  /* (non-Javadoc)
+-   * @see org.newdawn.slick.state.BasicGameState#getID()
+-   */
+   @Override
+   public int getID() {
+     return 3;
+   }
++
++  @Override
++  protected VisTable visUiRoot() {
++    return menuRoot;
++  }
++
+   /** Applies settings */
+   private void applySettings() {
+-    Settings.setLang(language.getValue());
+-    Settings.setResolution(new Size(resolution.getValue().replace('x', ';')));
+-    Settings.setFowType(fow.getValue());
+-    Settings.setMapRenderType(mapRender.getValue());
+-    Settings.setEffectsVol((float) effectsVol.getValue() / 100);
+-    Settings.setMusicVol((float) musicVol.getValue() / 100);
+-    Settings.setModuleName(module.getValue());
+-  }
+-  /**
+-   * Sets current values of game settings to settings switches
+-   *
+-   * @throws ArrayIndexOutOfBoundsException
+-   */
+-  private void setCurrentValues() throws ArrayIndexOutOfBoundsException {
+-    String currentRes = Settings.getResolution()[0] + "x" + Settings.getResolution()[1];
+-    resolution.setValue(currentRes);
+-    language.setValue(Settings.getLang());
+-    fow.setValue(Settings.getFowType());
+-    mapRender.setValue(Settings.getMapRenderType());
+-    module.setValue(Settings.getModuleName());
++    // select boxes show localized display names: store raw ids via the maps
++    Settings.setLang(langIds.getOrDefault(language.getSelected(), language.getSelected()));
++    Settings.setResolution(new Size(resolution.getSelected().replace('x', ';')));
++    Settings.setFowType(fowIds.getOrDefault(fow.getSelected(), fow.getSelected()));
++    Settings.setMapRenderType(mRenIds.getOrDefault(mapRender.getSelected(), mapRender.getSelected()));
++    Settings.setEffectsVol(effectsVol.getValue() / 100f);
++    Settings.setMusicVol(musicVol.getValue() / 100f);
++    Settings.setUiFontSize(Math.round(fontSize.getValue()));
++    Settings.setModuleName(module.getSelected());
+   }
+-  /**
+-   * Tuple class for settings switches values
+-   *
+-   * @author Isangeles
+-   */
+-  class Setting implements Switchable {
+-    private String id;
+-    private String name;
+ 
+-    public Setting(String id, String name) {
+-      this.id = id;
+-      this.name = name;
+-    }
+-    /* (non-Javadoc)
+-     * @see pl.isangeles.senlin.gui.Switchable#getName()
+-     */
+-    @Override
+-    public String getName() {
+-      return name;
+-    }
+-    /* (non-Javadoc)
+-     * @see pl.isangeles.senlin.gui.Switchable#getId()
+-     */
+-    @Override
+-    public String getId() {
+-      return id;
+-    }
++  /** Sets current values of game settings to settings widgets. */
++  private void setCurrentValues() {
++    String currentRes = Settings.getResolution()[0] + "x" + Settings.getResolution()[1];
++    resolution.setSelected(currentRes);
++    language.setSelected(TConnector.getText("ui", "sValue_" + Settings.getLang()));
++    fow.setSelected(TConnector.getText("ui", "sValue_" + Settings.getFowType()));
++    mapRender.setSelected(TConnector.getText("ui", "sValue_" + Settings.getMapRenderType()));
++    module.setSelected(Settings.getModuleName());
++    effectsVol.setValue(Settings.getEffectsVol() * 100);
++    musicVol.setValue(Settings.getMusicVol() * 100);
++    fontSize.setValue(Settings.getUiFontSize());
+   }
+ }
+diff --git a/core/src/main/java/pl/isangeles/senlin/util/Settings.java b/core/src/main/java/pl/isangeles/senlin/util/Settings.java
+index 3d1de81..35db206 100644
+--- a/core/src/main/java/pl/isangeles/senlin/util/Settings.java
++++ b/core/src/main/java/pl/isangeles/senlin/util/Settings.java
+@@ -50,7 +50,13 @@ public final class Settings {
+   private static String module;
+   private static boolean hwCursor;
+   private static boolean fullscreen;
++  private static int uiFontSize;
+   public static final String SCREENSHOTS_DIR = "screenshots";
++  /** Default UI font size. */
++  public static final int DEFAULT_UI_FONT_SIZE = 16;
++  /** Minimum/maximum selectable UI font size. */
++  public static final int MIN_UI_FONT_SIZE = 12;
++  public static final int MAX_UI_FONT_SIZE = 28;
+   /** Private constructor to prevent initialization */
+   private Settings() {}
+   /**
+@@ -104,6 +110,11 @@ public final class Settings {
+     } catch (Exception e) {
+       fullscreen = false;
+     }
++    try {
++      uiFontSize = clampUiFontSize(Integer.parseInt(TConnector.getSetting("uiFontSize").trim()));
++    } catch (NumberFormatException | FileNotFoundException | NoSuchElementException e) {
++      uiFontSize = DEFAULT_UI_FONT_SIZE;
++    }
+     setScale();
+   }
+   /**
+@@ -245,6 +256,38 @@ public final class Settings {
+   public static boolean isFullscreen() {
+     return fullscreen;
+   }
++  /**
++   * Returns configured UI font size in pixels (used by vis-ui skin and as
++   * multiplier base for all legacy widget fonts).
++   *
++   * @return UI font size
++   */
++  public static int getUiFontSize() {
++    return uiFontSize;
++  }
++  /**
++   * Sets UI font size (clamped to {@link #MIN_UI_FONT_SIZE}..{@link
++   * #MAX_UI_FONT_SIZE}). Takes effect after restart (like resolution).
++   *
++   * @param size Desired font size in pixels
++   */
++  public static void setUiFontSize(int size) {
++    uiFontSize = clampUiFontSize(size);
++  }
++  /**
++   * Returns multiplier applied to every legacy (non vis-ui) widget font so
++   * all hardcoded sizes (9-18px) scale proportionally with the UI font size
++   * setting (multiplier = uiFontSize / 12).
++   *
++   * @return Font scale multiplier
++   */
++  public static float getUiFontScale() {
++    return uiFontSize / 12f;
++  }
++  /** Clamps UI font size to the supported range. */
++  private static int clampUiFontSize(int size) {
++    return Math.max(MIN_UI_FONT_SIZE, Math.min(MAX_UI_FONT_SIZE, size));
++  }
+   /**
+    * Sets specified size as game resolution(needs game restart)
+    *
+@@ -350,6 +393,9 @@ public final class Settings {
+       pw.write("fullscreen:" + fullscreen);
+       pw.write(";" + System.lineSeparator());
+ 
++      pw.write("uiFontSize:" + uiFontSize);
++      pw.write(";" + System.lineSeparator());
++
+       pw.write("module:" + module);
+       pw.write(";" + System.lineSeparator());
+ 
+diff --git a/doc-dev/GAMEWORLD-BLUR-FIX.md b/doc-dev/GAMEWORLD-BLUR-FIX.md
+new file mode 100644
+index 0000000..0b4947f
+--- /dev/null
++++ b/doc-dev/GAMEWORLD-BLUR-FIX.md
+@@ -0,0 +1,63 @@
++# 游戏世界画面模糊修复（Nearest 过滤 + 字体可配置）
++
++> 日期：2026-11-29　分支：main　对应补丁：`senlin-visui-ui.patch`（同一补丁）
++>
++> 任务来源："进入的游戏正式界面根本看不清楚了""为什么会有这种模糊的效果""文本也非常难以看清楚"。
++
++## 1. 根因（三因叠加，均已代码级证实 + 实测对照）
++
++### 1.1 纹理过滤：libGDX 默认 Linear vs Slick2D 默认 Nearest（主因）
++
++- Slick2D `Image` 默认纹理过滤 = **GL_NEAREST**；迁移到 libGDX 后
++  `new Texture(...)` 默认 = **GL_LINEAR**——每一次缩放绘制都会被双线性插值"抹糊"。
++- 游戏内所有精灵都以 `GameObject.scale` 绘制。该 scale 按分辨率比例取值
++  （`GameObject.setScale()`：min(res/1920, res/1080)，1600x900 → **0.8**），
++  即每个精灵都在做一次 0.8 倍**非整数降采样**：Linear 下树木、角色、HUD
++  图标全部糊成一片；Nearest 下是硬像素阶梯（Slick2D 时代原貌）。
++- 修复：`TextureLoader.loadFile()` 与 `TiledMap` 构造器（TmxMapLoader 瓦片
++  贴图）统一 `setFilter(Nearest, Nearest)`。
++
++### 1.2 字体：SIMSUN 12px + 无法配置（可读性差因）
++
++- 35 处 GUI 控件硬编码 `deriveFont(9~18f)`，主 UI 字体 SIMSUN（衬线宋体），
++  12px 下笔画粘连、中文几乎不可读。
++- 修复：见 `UI-VISUI-MIGRATION.md` §3.2——NotoSansSC + uiFontSize 全局缩放
++  （默认 16，设置界面可调 12–28）。
++
++### 1.3 迷雾遮罩放大暗区（视觉印象）
++
++- `mapRenderType:light` + `fogOfWar:light` 下，玩家视野圈外由 0.8 倍缩放的
++  fowTile 铺满 + 半透明黑罩，加上 Linear 模糊后整屏"灰蒙蒙"。过滤修复后
++  遮罩边界同样变实。
++
++## 2. 修复文件
++
++| 文件 | 修改 |
++| --- | --- |
++| `engine/TextureLoader.java` | `loadFile()/load()` 设置 Nearest/Nearest |
++| `engine/TiledMap.java` | TmxMapLoader 全部 tileset 纹理设 Nearest |
++| `data/GBase.java` | mainUiFont → NotoSansSC-Regular.ttf（回退 SIMSUN） |
++| `util/Settings.java` + `assets/font/NotoSansSC-Regular.ttf`（新增二进制） | uiFontSize 设置 + 全局字体缩放 |
++| 28 个 GUI 控件文件 | `deriveFont(xf)` → `deriveFont(xf * Settings.getUiFontScale())` |
++
++> 注意：`NotoSansSC-Regular.ttf` 是二进制文件，无法走 git patch ——
++> 需将交付文件 `NotoSansSC-Regular.ttf` 手动放入 `assets/font/`
++> （约 10MB，SIL OFL 开源协议，可随仓库分发）。
++
++## 3. 实测证据
++
++autopilot 帧缓冲截图（1600x900，Xvfb+llvmpipe）：
++
++- `evidence/visui-27-gameworld.png`：修复后全景
++- 局部 1:1 裁剪（见仓库外交付，未入库）：树木边缘呈硬像素阶梯、
++  NPC 名"竞技场大师"、HUD 图标与"等级:1"均清晰
++
++对照（用户截图）：树木/地面糊成一片、战斗日志文字无法辨认。
++
++## 4. 遗留说明
++
++- 世界精灵仍按 0.8 缩放绘制（Slick2D 原设计 parity）。Nearest 降采样会出现
++  个别像素宽度不均（像素艺术的正常表现），如需"绝对整数缩放"需把设计基准
++  从 1920x1080 改为随分辨率浮动——影响所有 UI 坐标，不建议现在做。
++- 相机 zoom（滚轮）会引入非整数倍缩放，Nearest 下表现为像素阶梯更明显，
++  属预期行为。
+diff --git a/doc-dev/UI-VISUI-MIGRATION.md b/doc-dev/UI-VISUI-MIGRATION.md
+new file mode 100644
+index 0000000..20c587d
+--- /dev/null
++++ b/doc-dev/UI-VISUI-MIGRATION.md
+@@ -0,0 +1,116 @@
++# UI 改造：vis-ui 布局化界面 + 全局字体大小配置
++
++> 日期：2026-11-29　分支：main　对应仓库补丁：`senlin-visui-ui.patch`
++>
++> 任务来源：菜单类型 / 配置形式的界面普遍排版错乱（文字不对齐、不垂直居中、
++> 字号过小且无法配置）；新增界面需要手写坐标计算，维护成本过高。
++
++---
++
++## 1. 排查结论：旧界面的布局方式（回答"是不是都是这种模式"）
++
++**是的，全部菜单/表单界面都是手写坐标 + update() 轮询模式**，逐界面勘察结果：
++
++| 界面（StateBasedGame 状态） | 旧布局方式 | 点击处理 |
++| --- | --- | --- |
++| MainMenu (0) | `buttNewGame.draw(0,500); buttLoadGame.draw(0,650); buttOptions.draw(0,800); buttExit.draw(0,950)` 硬编码 y | `mouseReleased()` 里逐个 `isMouseOver()` + boolean 标志位 → `update()` 里 enterState |
++| NewGameMenu (1) | `strS.draw(barX + (barW + gap) * N, barY)` 手动算 5 个横条；头像/按钮全部手算偏移（约 30 行坐标代码） | 同上；按钮激活状态在 `update()` 每帧检查 |
++| SettingsMenu (3) | `colL/colR/topY/rowH` 手算两列 7 行 | 同上 + Message 弹窗轮询 `isOpenReq()` |
++| LoadMenu (7) | 固定 10 个 SaveSlot + 手动 `((slotH + 10) * row)` 定位 + up/down 翻页按钮 | 同上 |
++
++结论：新增一个菜单项需要 ① 手算坐标 ② mouseReleased 里加 isMouseOver ③ update 里加标志位——三处缺一不可，这正是排版问题频发、加界面困难的根因。
++
++## 2. 需要改造的界面清单（全部/部分）
++
++### 本次已改造为 vis-ui 表单布局（4 个）
++
++1. **MainMenu** — 4 个菜单按钮改为 VisTable 垂直列（自动间距/对齐/垂直居中）
++2. **NewGameMenu（新建游戏）** — 整表单：角色名 VisTextField、5 个属性 [− 值 +] 列、
++   性别 VisSelectBox、剩余属性点标签、头像 + 翻页按钮、返回/开始按钮
++3. **SettingsMenu（游戏设置）** — 双列表单：分辨率/语言/战争迷雾/地图渲染/模块
++   （VisSelectBox）+ 音效/音乐/字体大小（VisSlider，字体大小为新增设置项）
++4. **LoadMenu（读取游戏）** — VisScrollPane 滚动存档列表（替代固定 10 槽 + 上下翻页）
++
++### 后续候选（phase 2，游戏内 HUD，本次仅受益于全局字体缩放）
++
++游戏内窗口（gui/tools/）依然是手绘 InterfaceObject 体系，按"表单化价值"排序：
++
++| 组件 | 价值 | 说明 |
++| --- | --- | --- |
++| InventoryMenu 物品栏 | 高 | 网格+拖拽，最复杂的手绘窗口 |
++| CharacterWindow 角色 | 高 | 属性列表表单 |
++| SkillsMenu/JournalMenu/CraftingMenu | 高 | 列表+详情布局 |
++| TradeWindow/LootWindow | 中 | 双栏列表 |
++| SaveGameWindow/LoadGameWindow | 中 | 表单+列表 |
++| DialogBox/Console/ReadWindow | 中 | 文本框类 |
++| BottomBar/CharacterFrame/TargetFrame | 低 | 固定 HUD，手绘可接受 |
++| LoadingScreen/ReloadScreen/ChapterLoadingScreen | 低 | 进度条，无表单 |
++
++> HUD 改造涉及 MouseOverArea/Global 相机坐标联动，工程量大，建议单独立项。
++
++## 3. 技术方案
++
++### 3.1 vis-ui 集成（`gui/visui/VisUi.java`，新增）
++
++- 依赖：`com.kotcrab.vis:vis-ui:1.5.5`（build.gradle，core 模块 `api`）
++- 皮肤：vis-ui 默认 atlas（jar 内 `com/kotcrab/vis/ui/skin/x1/uiskin.atlas`）
++  + **gdx-freetype 现场生成的 CJK 字体**（NotoSansSC-Regular.ttf，回退 SIMSUN），
++  皮肤 json 使用去字体段的 `assets/visui/uiskin-cjk.json`（字体由代码注入，
++  尺寸 = `Settings.getUiFontSize()`）
++- Stage：单个共享 `Stage(StretchViewport(1600,900))`，与游戏相机同分辨率
++- 输入：`InputMultiplexer(visStage, gameInput)` —— vis-ui 控件优先吃事件，
++  未命中的点击落回原 GameInput 监听链（游戏世界不受影响）
++- 生命周期：`BasicGameState.show()/hide()` 挂载/卸载各状态的根 Table；
++  `BasicGameState.render(delta)` 在 painter 收尾后调用 `VisUi.renderFrame(delta)`
++
++### 3.2 全局字体大小配置（新设置项 uiFontSize）
++
++- `Settings.getUiFontSize()`（12–28，默认 16），存 game.conf `uiFontSize:16;`
++- vis-ui 皮肤字体直接用该尺寸生成（重启后生效，与分辨率同策略）
++- **旧控件 35 处硬编码 `deriveFont(9~18f)` 全部乘 `Settings.getUiFontScale()`
++  （= uiFontSize/12）**——所有界面（含游戏 HUD、对话框、物品栏）等比例放大
++- 主 UI 字体改用 NotoSansSC（assets/font/ 新增），宋体在 12px 的"发虚难认"
++  问题一并解决；GBase.load() 保留 SIMSUN 回退
++- 设置界面新增"字体大小"滑杆（12–28 px），设置界面可直接调整
++
++### 3.3 点击事件模式（回答"点击事件都是在 render/update 里判断？"）
++
++- 旧模式确认属实：`mouseReleased → isMouseOver → boolean 标志位 → update() 执行`
++- 新模式：控件直接挂 `ChangeListener`（见 `gui/visui/UiAction.java`），
++  `button.addListener(new UiAction(() -> game.enterState(1)))`——不再需要
++  标志位与 update 轮询。状态切换现在在监听器内直接调用（libGDX 支持输入
++  事件中切换 Screen，与 Slick2D 的限制不同）
++
++## 4. 顺带修复的真实 bug（实测发现）
++
++1. **状态 ID 冲突**：LoadMenu 与 LoadingScreen 同用 ID 4。开局一次后
++   `enterState(4)` 命中过期的 LoadingScreen（最近注册者胜出），
++   "读取游戏"按钮直接进游戏世界。→ LoadMenu 改为 ID 7。
++2. **设置返回语言丢失**：语言下拉显示"中文"，applySettings 却把显示名
++   "中文"存进 langId（迷雾/地图渲染同理）→ 引入 显示名→id 映射表修复。
++3. **Toolkit.getDefaultToolkit().sync()**（GameWorld）：Slick2D 时代 X11 刷新
++   hack，LWJGL3 下多余，且 Linux 无 libXtst 时必崩 → 移除。
++4. **FogOfWar 未使用的 AWT BufferedImage 字段**：类初始化即加载 awt 原生库，
++   同样在 Linux 无 libXtst 时崩溃 → 移除。
++
++## 5. 实测证据（Xvfb + llvmpipe + autopilot 真实输入链注入）
++
++`-Ddiag.autopilot=true` 自动执行：主菜单 →(真实点击)新游戏 → 填表 → 开始 →
++游戏世界 → 返回主菜单 → 设置 → 返回 → 读取游戏 → 返回，每步帧缓冲截图
++（`doc-dev/evidence/`）：
++
++| 证据 | 结论 |
++| --- | --- |
++| `visui-10-mainmenu.png` | 4 按钮等距对齐、中文 16px 清晰 |
++| `visui-11-newgame.png` | 属性行/性别/头像/按钮全部表单对齐 |
++| `visui-23-settings.png` | 双列设置 + 字体大小滑杆（16px） |
++| `visui-25-loadmenu.png` | 空存档提示 + Back/Load 禁用态正确 |
++| `visui-24/26-mainmenu-after-back.png` | **返回后无变暗**（多轮往返验证） |
++| `visui-27-gameworld.png` | 世界清晰（见 GAMEWORLD-BLUR-FIX.md） |
++
++## 6. 迁移使用说明
++
++- 新界面模板：状态里 `private VisTable menuRoot;` → init 中 `buildForm()`
++  构建 Table → override `visUiRoot()` 返回它；控件回调一律 `new UiAction(...)`
++- 诊断工具：`VisUi.register("名称", widget)` 注册后，autopilot 可按名点击
++  （坐标由 widget bounds 自动计算，不依赖手写像素位置）
+diff --git a/game.conf b/game.conf
+index 5fc039f..0299260 100644
+--- a/game.conf
++++ b/game.conf
+@@ -7,3 +7,4 @@ musicVol:1.0;
+ hwCursor:true;
+ fullscreen:false;
+ module:arena;
++uiFontSize:16;

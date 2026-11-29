@@ -1,4 +1,5 @@
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -229,6 +230,6 @@ public class Button extends InterfaceObject implements MouseListener {
 
     GameFont font = GBase.getFont("mainUiFont");
 
-    ttf = new TextFont(font.deriveFont(12f), true);
+    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
   }
 }

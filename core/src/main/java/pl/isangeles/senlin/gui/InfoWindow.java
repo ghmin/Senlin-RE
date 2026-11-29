@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -55,7 +56,7 @@ public class InfoWindow extends InterfaceObject {
     super(GBase.getImage("infoWinBg"), gc);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(FONT_SIZE)), true);
+    ttf = new TextFont(font.deriveFont(getSize(FONT_SIZE) * Settings.getUiFontScale()), true);
 
     this.text = new TextBlock(textInfo, MAX_CHARS, ttf);
   }

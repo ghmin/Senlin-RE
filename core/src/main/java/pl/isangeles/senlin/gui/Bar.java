@@ -1,4 +1,5 @@
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -45,7 +46,7 @@ public class Bar extends InterfaceObject {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     barFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    barTtf = new TextFont(barFont.deriveFont(10f), true);
+    barTtf = new TextFont(barFont.deriveFont(10f * Settings.getUiFontScale()), true);
   }
   /**
    * Updates bar max and actual values

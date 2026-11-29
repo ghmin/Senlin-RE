@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -78,7 +79,7 @@ class LootWindow extends InterfaceObject implements UiElement, MouseListener, Ke
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(font.deriveFont(12f), true);
+    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
 
     takeAll =
         new Button(GConnector.getInput("button/buttonS.png"), "uiLootB1S", false, "Take all", gc);

@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -54,7 +55,7 @@ public abstract class Slot extends InterfaceObject implements MouseListener {
     gc.getInput().addMouseListener(this);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(9f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(9f) * Settings.getUiFontScale()), true);
   }
   /**
    * Slot constructor
@@ -70,7 +71,7 @@ public abstract class Slot extends InterfaceObject implements MouseListener {
     gc.getInput().addMouseListener(this);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(9f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(9f) * Settings.getUiFontScale()), true);
   }
 
   /**

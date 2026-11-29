@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -92,7 +93,7 @@ class TrainingWindow extends InterfaceObject implements UiElement, MouseListener
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
     trainInfo = new TextBlock("", 80, ttf);
   }
 

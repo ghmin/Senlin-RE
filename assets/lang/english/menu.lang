@@ -10,3 +10,7 @@ settMessConf:Some changes needs game restart;
 warnConf:Are you sure ?;
 backName:Back;
 loadName:Load;
+settFontName:UI font size;
+yesName:Yes;
+noName:Cancel;
+loadEmptyName:No saves found;

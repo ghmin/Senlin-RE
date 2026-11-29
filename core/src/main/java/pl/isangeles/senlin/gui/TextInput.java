@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -76,7 +77,7 @@ public class TextInput extends InterfaceObject
     height = super.getScaledHeight();
 
     GameFont font = GBase.getFont("mainUiFont");
-    textTtf = new TextFont(font.deriveFont(getSize(12f)), true);
+    textTtf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
 
     textField =
         new TextField(
@@ -118,7 +119,7 @@ public class TextInput extends InterfaceObject
     this.height = height;
 
     GameFont font = GBase.getFont("mainUiFont");
-    textTtf = new TextFont(font.deriveFont(12f), true);
+    textTtf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
 
     textField =
         new TextField(

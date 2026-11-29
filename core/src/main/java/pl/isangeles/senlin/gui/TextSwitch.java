@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -69,7 +70,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(textFont.deriveFont(12f), true);
+    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
 
     this.label = label;
     for (String text : textToSwitch) {
@@ -98,7 +99,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    ttf = new TextFont(textFont.deriveFont(12f), true);
+    ttf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
 
     this.label = label;
     for (String text : textToSwitch) {

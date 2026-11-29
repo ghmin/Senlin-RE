@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -58,7 +59,7 @@ public class InfoField extends InterfaceObject {
     setSize(width, height);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
   }
   /**
    * Information field constructor
@@ -78,7 +79,7 @@ public class InfoField extends InterfaceObject {
     setSize(width, height);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(12f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(12f) * Settings.getUiFontScale()), true);
   }
 
   @Override

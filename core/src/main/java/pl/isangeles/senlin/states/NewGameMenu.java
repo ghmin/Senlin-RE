@@ -22,6 +22,13 @@
  */
 package pl.isangeles.senlin.states;
 
+import com.kotcrab.vis.ui.widget.VisImage;
+import com.kotcrab.vis.ui.widget.VisLabel;
+import com.kotcrab.vis.ui.widget.VisSelectBox;
+import com.kotcrab.vis.ui.widget.VisTable;
+import com.kotcrab.vis.ui.widget.VisTextButton;
+import com.kotcrab.vis.ui.widget.VisTextField;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import java.awt.FontFormatException;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -44,45 +51,52 @@ import pl.isangeles.senlin.core.character.Race;
 import pl.isangeles.senlin.data.EffectsBase;
 import pl.isangeles.senlin.data.SkillsBase;
 import pl.isangeles.senlin.graphic.Sprite;
-import pl.isangeles.senlin.gui.*;
-import pl.isangeles.senlin.util.Coords;
+import pl.isangeles.senlin.gui.Portrait;
+import pl.isangeles.senlin.gui.visui.UiAction;
+import pl.isangeles.senlin.gui.visui.VisUi;
 import pl.isangeles.senlin.util.GConnector;
 import pl.isangeles.senlin.util.Settings;
 import pl.isangeles.senlin.util.TConnector;
 
 /**
- * Class for new game menu used to create new character for player
+ * Class for new game menu used to create new character for player.
+ * The whole form (name, five attributes, gender, portrait, start/back) is
+ * laid out with vis-ui tables instead of manual coordinate math; widget
+ * callbacks replace the update()-flag polling.
  *
  * @author Isangeles
  */
 public class NewGameMenu extends BasicGameState {
+  /** Language keys of the five attributes, in display order. */
+  private static final String[] ATTR_KEYS = {
+    "attStrName", "attConName", "attDexName", "attIntName", "attWisName"
+  };
+  /** Language keys of the attribute descriptions (tooltips). */
+  private static final String[] ATTR_INFO_KEYS = {
+    "strInfo", "conInfo", "dexInfo", "intInfo", "wisInfo"
+  };
+
   private Sprite background;
-  private Switch strS;
-  private Switch conS;
-  private Switch dexS;
-  private Switch intS;
-  private Switch wisS;
-  private TextSwitch genS;
-  private PointsField attrPointsF;
+  private VisTable menuRoot;
+
+  // character form model
+  private final int[] attrValues = {1, 1, 1, 1, 1};
   private Attribute attrPoints;
+  private VisLabel[] attrValueLabels;
+  private VisLabel pointsLabel;
+  private VisTextField nameField;
+  private VisSelectBox<String> genderBox;
 
-  private TextInput nameI;
-
+  // portraits
   private List<Portrait> portraits;
   private int imgId;
-  private Button nextPortraitB;
-  private Button prevPortraitB;
+  private VisImage portraitImage;
+  private VisTextButton prevPortraitB;
+  private VisTextButton nextPortraitB;
 
-  // private Character player;
+  private VisTextButton nextB;
+  private VisTextButton backB;
 
-  private Button nextB;
-  private Button backB;
-
-  private boolean mainMenuReq;
-  private boolean gameWorldReq;
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#init(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame)
-   */
   @Override
   public void init(GameContainer container, StateBasedGame game) throws GameException {
     try {
@@ -91,61 +105,7 @@ public class NewGameMenu extends BasicGameState {
       SkillsBase.load(Module.getSkillsPath(), container);
 
       attrPoints = new Attribute(5);
-
       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
-      // attribute labels come from the language pack (hardcoded english names
-      // prevented full localization)
-      strS =
-          new Switch(
-              container,
-              TConnector.getText("ui", "attStrName"),
-              1,
-              attrPoints,
-              TConnector.getText("ui", "strInfo"));
-      conS =
-          new Switch(
-              container,
-              TConnector.getText("ui", "attConName"),
-              1,
-              attrPoints,
-              TConnector.getText("ui", "conInfo"));
-      dexS =
-          new Switch(
-              container,
-              TConnector.getText("ui", "attDexName"),
-              1,
-              attrPoints,
-              TConnector.getText("ui", "dexInfo"));
-      intS =
-          new Switch(
-              container,
-              TConnector.getText("ui", "attIntName"),
-              1,
-              attrPoints,
-              TConnector.getText("ui", "intInfo"));
-      wisS =
-          new Switch(
-              container,
-              TConnector.getText("ui", "attWisName"),
-              1,
-              attrPoints,
-              TConnector.getText("ui", "wisInfo"));
-      genS =
-          new TextSwitch(
-              container,
-              TConnector.getText("ui", "genName"),
-              new String[] {
-                TConnector.getText("ui", "genMale"), TConnector.getText("ui", "genFemale")
-              });
-      attrPointsF =
-          new PointsField(
-              GConnector.getInput("field/ptsFieldBG.png"),
-              "fieldAP",
-              false,
-              attrPoints,
-              TConnector.getText("ui", "attPtsName"),
-              container,
-              TConnector.getText("ui", "attPtsInfo"));
 
       portraits = new ArrayList<>();
       List<Image> imgPorList = GConnector.getPortraits();
@@ -153,145 +113,194 @@ public class NewGameMenu extends BasicGameState {
         portraits.add(new Portrait(img, container));
       }
 
-      nextPortraitB =
-          new Button(GConnector.getInput("button/buttonNext.png"), "buttNP", false, "", container);
-      prevPortraitB =
-          new Button(GConnector.getInput("button/buttonBack.png"), "buttBP", false, "", container);
-
-      nameI =
-          new TextInput(
-              GConnector.getInput("field/textFieldBG.png"), "fieldName", false, container);
-
-      nextB =
-          new Button(GConnector.getInput("button/buttonNext.png"), "buttN", false, "", container);
-      backB =
-          new Button(GConnector.getInput("button/buttonBack.png"), "buttB", false, "", container);
-
-      nextB.setActive(false);
+      buildForm();
     } catch (IOException | FontFormatException | SAXException | ParserConfigurationException e) {
       System.err.println(e.getMessage());
     }
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#render(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, org.newdawn.slick.Painter)
-   */
+
+  /** Builds the whole character-creation form as a vis-ui table tree. */
+  private void buildForm() {
+    // ---- name row ----
+    nameField = new VisTextField();
+    nameField.setMessageText(TConnector.getText("ui", "charName"));
+    nameField.setMaxLength(16);
+
+    // ---- attributes row: 5 columns of [name / - value +] ----
+    attrValueLabels = new VisLabel[ATTR_KEYS.length];
+    VisTable attrRow = new VisTable();
+    for (int i = 0; i < ATTR_KEYS.length; i++) {
+      attrValueLabels[i] = new VisLabel(String.valueOf(attrValues[i]));
+      attrRow.add(attrColumn(i)).padRight(30);
+    }
+
+    // ---- gender + points row ----
+    genderBox = new VisSelectBox<>();
+    genderBox.setItems(
+        TConnector.getText("ui", "genMale"), TConnector.getText("ui", "genFemale"));
+    pointsLabel = new VisLabel();
+    VisTable subRow = new VisTable();
+    subRow.add(new VisLabel(TConnector.getText("ui", "genName"))).padRight(10);
+    subRow.add(genderBox).width(120).height(34).padRight(40);
+    subRow.add(pointsLabel);
+
+    // ---- portrait row ----
+    portraitImage =
+        new VisImage(new TextureRegionDrawable(portraits.get(imgId).getRegion()));
+    prevPortraitB = new VisTextButton("<");
+    nextPortraitB = new VisTextButton(">");
+    prevPortraitB.addListener(
+        new UiAction(
+            () -> {
+              if (imgId > 0) {
+                imgId--;
+                refreshPortrait();
+              }
+            }));
+    nextPortraitB.addListener(
+        new UiAction(
+            () -> {
+              if (imgId < portraits.size() - 1) {
+                imgId++;
+                refreshPortrait();
+              }
+            }));
+
+    // ---- bottom buttons ----
+    backB = new VisTextButton(TConnector.getText("menu", "backName"));
+    nextB = new VisTextButton(TConnector.getText("menu", "ngName"));
+    nextB.setDisabled(true);
+    backB.addListener(new UiAction(() -> game.enterState(0)));
+    nextB.addListener(new UiAction(this::startGame));
+
+    nameField.addListener(new UiAction(this::refreshUi));
+
+    VisTable bottomRow = new VisTable();
+    bottomRow.add(backB).size(160, 46).padRight(40);
+    bottomRow.add(nextB).size(160, 46);
+
+    // ---- root layout (rows stacked and centered by the table) ----
+    menuRoot = new VisTable();
+    menuRoot.top();
+    menuRoot.add(new VisLabel(TConnector.getText("ui", "charName") + ":"))
+        .padTop(50)
+        .padBottom(8)
+        .row();
+    menuRoot.add(nameField).width(300).height(44).padBottom(30).row();
+    menuRoot.add(attrRow).padBottom(30).row();
+    menuRoot.add(subRow).padBottom(20).row();
+    VisTable porRow = new VisTable();
+    porRow.add(prevPortraitB).size(46, 150).padRight(16);
+    porRow.add(portraitImage).size(120, 150).padRight(16);
+    porRow.add(nextPortraitB).size(46, 150);
+    menuRoot.add(porRow).padBottom(40).row();
+    menuRoot.add(bottomRow).row();
+
+    VisUi.register("newgame.start", nextB);
+    VisUi.register("newgame.back", backB);
+    refreshUi();
+  }
+
+  /** Builds one attribute column: name label, [- value +] switch, tooltip. */
+  private VisTable attrColumn(int index) {
+    VisTable col = new VisTable();
+    VisLabel nameLabel = new VisLabel(TConnector.getText("ui", ATTR_KEYS[index]));
+    VisTextButton minusB = new VisTextButton("-");
+    VisTextButton plusB = new VisTextButton("+");
+    minusB.addListener(new UiAction(() -> changeAttr(index, -1)));
+    plusB.addListener(new UiAction(() -> changeAttr(index, +1)));
+    col.add(nameLabel).padBottom(6).row();
+    VisTable switchRow = new VisTable();
+    switchRow.add(minusB).size(40, 40).padRight(8);
+    switchRow.add(attrValueLabels[index]).width(50).center();
+    switchRow.add(plusB).size(40, 40);
+    col.add(switchRow).row();
+    // attribute description as tooltip
+    new com.kotcrab.vis.ui.widget.Tooltip.Builder(
+            TConnector.getText("ui", ATTR_INFO_KEYS[index]))
+        .target(col)
+        .build();
+    return col;
+  }
+
+  /** Changes attribute value by +/-1, respecting the shared points pool. */
+  private void changeAttr(int index, int delta) {
+    if (delta > 0 && attrPoints.getValue() > 0) {
+      attrValues[index]++;
+      attrPoints.decrement();
+    } else if (delta < 0 && attrValues[index] > 1) {
+      attrValues[index]--;
+      attrPoints.increment();
+    }
+    refreshUi();
+  }
+
+  /** Refreshes attribute values, remaining points and start button state. */
+  private void refreshUi() {
+    for (int i = 0; i < attrValueLabels.length; i++) {
+      attrValueLabels[i].setText(String.valueOf(attrValues[i]));
+    }
+    pointsLabel.setText(TConnector.getText("ui", "attPtsName") + ": " + attrPoints.getValue());
+    boolean ready = nameField.getText() != null && !nameField.getText().isEmpty()
+        && attrPoints.getValue() == 0;
+    nextB.setDisabled(!ready);
+  }
+
+  /** Shows currently selected portrait in the portrait image widget. */
+  private void refreshPortrait() {
+    portraitImage.setDrawable(
+        new TextureRegionDrawable(portraits.get(imgId).getRegion()));
+  }
+
+  /** Creates the player character and enters the game world (loading screen first). */
+  public void startGame() {
+    try {
+      game.addState(new LoadingScreen(createPlayer(container)));
+      game.getState(4).init(container, game);
+      game.enterState(4);
+    } catch (IOException | FontFormatException | GameException e) {
+      e.printStackTrace();
+      System.exit(1);
+    }
+  }
+
   @Override
   public void render(GameContainer container, StateBasedGame game, Painter g)
       throws GameException {
     background.drawFullScreen();
-    // Layout: all positions are WINDOW pixels (scaledPos=false), derived from
-    // Coords anchors so the scene stays centered at any resolution.
-    // name input: top center
-    float nameX = Coords.getX("CE", 0) - nameI.getScaledWidth() / 2;
-    nameI.draw(nameX, Coords.getY("TL", 80), false);
-    nameI.render(g);
-    // five attribute switches: one centered row, equal gaps
-    float barW = strS.getScaledWidth();
-    float gap = Coords.getDis(40);
-    float rowW = barW * 5 + gap * 4;
-    float barX = (container.getWidth() - rowW) / 2;
-    float barY = Coords.getY("TL", 220);
-    strS.draw(barX, barY, false);
-    conS.draw(barX + (barW + gap), barY, false);
-    dexS.draw(barX + (barW + gap) * 2, barY, false);
-    intS.draw(barX + (barW + gap) * 3, barY, false);
-    wisS.draw(barX + (barW + gap) * 4, barY, false);
-    // points field (right end) and gender switch (left end) below the row
-    float subY = barY + strS.getScaledHeight() + Coords.getDis(60);
-    attrPointsF.draw(barX + rowW - attrPointsF.getScaledWidth(), subY, false);
-    genS.draw(barX, subY, false);
-    // portrait preview centered under the gender switch, flip buttons aside
-    float porW = Coords.getSize(120f); // window px
-    float porH = Coords.getSize(150f); // window px
-    float porX = barX + (barW - porW) / 2;
-    float porY = subY + genS.getScaledHeight() + Coords.getDis(80);
-    // size passed in design px (the 5-arg variant scales size back to window px);
-    // scaledPos=false keeps the position in window px too
-    portraits.get(imgId).draw(
-        porX, porY, porW / Coords.getScale(), porH / Coords.getScale(), false);
-    prevPortraitB.draw(
-        porX - prevPortraitB.getScaledWidth() - Coords.getDis(15),
-        porY + porH / 2 - prevPortraitB.getScaledHeight() / 2,
-        false);
-    nextPortraitB.draw(
-        porX + porW + Coords.getDis(15),
-        porY + porH / 2 - nextPortraitB.getScaledHeight() / 2,
-        false);
-    // bottom corners, fully inside the window
-    nextB.draw(Coords.getX("BR", 80), Coords.getY("BR", 100), false);
-    backB.draw(Coords.getX("BL", 80), Coords.getY("BL", 100), false);
   }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
-   */
+
   @Override
   public void update(GameContainer container, StateBasedGame game, int delta)
-      throws GameException {
-    if (mainMenuReq) {
-      mainMenuReq = false;
-      game.enterState(0);
-    }
-    if (gameWorldReq) {
-      gameWorldReq = false;
-      try {
-        game.addState(new LoadingScreen(createPlayer(container)));
-      } catch (IOException | FontFormatException e) {
-        e.printStackTrace();
-        System.exit(1);
-      }
-      game.getState(4).init(container, game);
-      game.enterState(4);
-    }
+      throws GameException {}
 
-    if (nameI.getText() != null && attrPoints.getValue() == 0) nextB.setActive(true);
-    else nextB.setActive(false);
-  }
-  /* (non-Javadoc)
-   * @see org.newdawn.slick.state.BasicGameState#getID()
-   */
   @Override
   public int getID() {
     return 1;
   }
 
   @Override
-  public void mouseReleased(int button, int x, int y) {
-    if (nextPortraitB.isMouseOver() && imgId < portraits.size() - 1) imgId++;
-    else if (prevPortraitB.isMouseOver() && imgId > 0) imgId--;
-
-    if (nextB.isMouseOver() && nextB.isActive()) {
-      gameWorldReq = true;
-    }
-
-    if (backB.isMouseOver()) mainMenuReq = true;
+  protected VisTable visUiRoot() {
+    return menuRoot;
   }
+
   /**
-   * Creates player character
+   * Creates player character.
    *
-   * @param gc
-   * @return
-   * @throws GameException
-   * @throws IOException
-   * @throws FontFormatException
+   * @param gc Game container
+   * @return New player character
+   * @throws GameException On character creation failure
+   * @throws IOException On data load failure
+   * @throws FontFormatException On font load failure
    */
-  private Character createPlayer(GameContainer gc)
+  public Character createPlayer(GameContainer gc)
       throws GameException, IOException, FontFormatException {
-    String name = nameI.getText();
-    Gender gender;
-    switch (genS.getValueId()) {
-      case 0:
-        gender = Gender.MALE;
-        break;
-      case 1:
-        gender = Gender.FEMALE;
-        break;
-      default:
-        gender = Gender.MALE;
-    }
+    String name = nameField.getText();
+    Gender gender = genderBox.getSelectedIndex() == 1 ? Gender.FEMALE : Gender.MALE;
     Portrait portrait = portraits.get(imgId);
     Attributes attributes =
         new Attributes(
-            strS.getValue(), conS.getValue(), dexS.getValue(), intS.getValue(), wisS.getValue());
+            attrValues[0], attrValues[1], attrValues[2], attrValues[3], attrValues[4]);
     return new Character(
         "player",
         gender,
@@ -305,5 +314,20 @@ public class NewGameMenu extends BasicGameState {
         gender.getSSName("cloth-1222211-80x90.png"),
         false,
         gc);
+  }
+
+  /**
+   * Autopilot helper (diagnostics only): fills the form with a valid test
+   * character so the game world can be reached without real input.
+   */
+  public void diagAutofill() {
+    nameField.setText("Test");
+    for (int i = 0; i < attrValues.length; i++) {
+      if (attrPoints.getValue() > 0) {
+        attrValues[i]++;
+        attrPoints.decrement();
+      }
+    }
+    refreshUi();
   }
 }

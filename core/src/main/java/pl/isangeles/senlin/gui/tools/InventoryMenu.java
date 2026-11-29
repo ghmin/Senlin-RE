@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -82,7 +83,7 @@ class InventoryMenu extends InterfaceObject implements UiElement, SaveElement, M
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    textTtf = new TextFont(font.deriveFont(12f), true);
+    textTtf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
 
     Slot[][] slotsT = new ItemSlot[8][11];
     for (int i = 0; i < 8; i++) {

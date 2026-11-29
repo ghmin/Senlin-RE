@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -74,7 +75,7 @@ class JournalMenu extends InterfaceObject implements UiElement, MouseListener {
     this.gw = gw;
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(12f), true);
+    ttf = new TextFont(font.deriveFont(12f * Settings.getUiFontScale()), true);
 
     questsList = new ScrollableList(10, gc);
     questDesc = new TextBlock(50, ttf);

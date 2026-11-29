@@ -76,7 +76,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
-    ttf = new TextFont(labelFont.deriveFont(10f), true);
+    ttf = new TextFont(labelFont.deriveFont(10f * Settings.getUiFontScale()), true);
   }
   /**
    * Switch constructor (with info window)
@@ -105,7 +105,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
-    ttf = new TextFont(labelFont.deriveFont(10f), true);
+    ttf = new TextFont(labelFont.deriveFont(10f * Settings.getUiFontScale()), true);
   }
 
   @Override

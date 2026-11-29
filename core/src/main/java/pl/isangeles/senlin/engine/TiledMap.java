@@ -45,10 +45,17 @@ public class TiledMap {
     this.width = intProperty("width", 0);
     this.height = intProperty("height", 0);
     // flip all tile regions for the y-down camera (same normalization as TextureLoader)
+    // and force NEAREST filtering (libGDX TmxMapLoader defaults to Linear, which
+    // blurs the pixel-art tiles when the world is drawn at the resolution scale)
     for (com.badlogic.gdx.maps.tiled.TiledMapTileSet tileSet : map.getTileSets()) {
       for (com.badlogic.gdx.maps.tiled.TiledMapTile tile : tileSet) {
         if (tile.getTextureRegion() != null) {
           tile.getTextureRegion().flip(false, true);
+          tile.getTextureRegion()
+              .getTexture()
+              .setFilter(
+                  com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest,
+                  com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest);
         }
       }
     }

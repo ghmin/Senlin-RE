@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -74,7 +75,7 @@ class ReadWindow extends InterfaceObject implements UiElement, MouseListener {
     gc.getInput().addMouseListener(this);
 
     GameFont font = GBase.getFont("mainUiFont");
-    ttf = new TextFont(font.deriveFont(getSize(13f)), true);
+    ttf = new TextFont(font.deriveFont(getSize(13f) * Settings.getUiFontScale()), true);
 
     title = new TextBlock(60, ttf);
     text = new TextBox(gc);

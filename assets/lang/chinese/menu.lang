@@ -10,3 +10,7 @@ settMessConf:部分改动需要重启游戏后生效;
 warnConf:确定吗?;
 backName:返回;
 loadName:读取存档;
+settFontName:字体大小;
+yesName:确定;
+noName:取消;
+loadEmptyName:没有找到存档;

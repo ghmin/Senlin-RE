@@ -106,8 +106,19 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
 
   @Override
   public void show() {
-    // state re-entry hook (slick enter(container, game)); game states do not
-    // override enter, so nothing to do here
+    // attach this state's vis-ui root table (null for states without vis-ui)
+    pl.isangeles.senlin.gui.visui.VisUi.setActiveRoot(visUiRoot());
+  }
+
+  /**
+   * Returns the vis-ui root table of this state (null = state does not use
+   * vis-ui). Converted menu states override this to return their layout
+   * table; the engine attaches it to the shared stage on every show().
+   *
+   * @return vis-ui root table or null
+   */
+  protected com.badlogic.gdx.scenes.scene2d.ui.Table visUiRoot() {
+    return null;
   }
 
   @Override
@@ -125,10 +136,14 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
     } finally {
       painter.endFrame();
     }
+    // vis-ui stage (menu states) draws on top of the game render
+    pl.isangeles.senlin.gui.visui.VisUi.renderFrame(delta);
   }
 
   @Override
-  public void resize(int width, int height) {}
+  public void resize(int width, int height) {
+    pl.isangeles.senlin.gui.visui.VisUi.resize(width, height);
+  }
 
   @Override
   public void pause() {}
@@ -137,7 +152,10 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
   public void resume() {}
 
   @Override
-  public void hide() {}
+  public void hide() {
+    // detach vis-ui root when leaving the state
+    pl.isangeles.senlin.gui.visui.VisUi.setActiveRoot(null);
+  }
 
   @Override
   public void dispose() {}

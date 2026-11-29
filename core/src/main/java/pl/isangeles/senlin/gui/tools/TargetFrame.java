@@ -21,6 +21,7 @@
  *
  */
 package pl.isangeles.senlin.gui.tools;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -68,7 +69,7 @@ class TargetFrame extends InterfaceObject {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    textTtf = new TextFont(textFont.deriveFont(getSize(11f)), true);
+    textTtf = new TextFont(textFont.deriveFont(getSize(11f) * Settings.getUiFontScale()), true);
 
     frameMOA = new MouseOverArea(gc, this, 0, 0);
   }

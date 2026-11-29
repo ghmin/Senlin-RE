@@ -1,4 +1,5 @@
 package pl.isangeles.senlin.gui;
+import pl.isangeles.senlin.util.Settings;
 
 import pl.isangeles.senlin.engine.GameFont;
 import java.awt.FontFormatException;
@@ -106,7 +107,7 @@ public class PointsField extends InterfaceObject {
 
     File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
-    textTtf = new TextFont(textFont.deriveFont(12f), true);
+    textTtf = new TextFont(textFont.deriveFont(12f * Settings.getUiFontScale()), true);
 
     valueWidth = textTtf.getWidth(value.toString());
     valueHeight = textTtf.getHeight(value.toString());

@@ -168,3 +168,4 @@ sValue_on:ON;
 sValue_light:Light;
 sValue_full:Full;
 errorName:Error;
+charName:Character name;
