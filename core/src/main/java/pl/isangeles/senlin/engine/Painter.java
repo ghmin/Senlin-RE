@@ -113,9 +113,16 @@ public final class Painter {
   /** Ensures batch is open and current transform applied (internal). */
   void ensureBatch() {
     if (!batchOpen) {
+      // projection must come from the game camera (y-down, design resolution);
+      // leaving it as the SpriteBatch default (y-up window pixels) breaks
+      // every draw call when combined with the transform matrix below
+      batch.setProjectionMatrix(camera.combined);
+      // transform matrix carries ONLY the slick-style translate/scale state,
+      // never the camera combined matrix (that would project twice)
+      batch.setTransformMatrix(transform());
+      pl.isangeles.senlin.util.Diag.auditProjection(
+          "painter", camera.combined, designWidth, designHeight);
       batch.begin();
-      //TODO::: set Transform是什么来的？为什么 注释掉就能正常显示画面？
-//      batch.setTransformMatrix(transform());
       batchOpen = true;
     }
   }
@@ -129,12 +136,12 @@ public final class Painter {
     ensureBatch();
   }
 
-  /** Builds current transform matrix (camera combined * translate * scale). */
+  /** Builds current transform matrix (translate * scale only, camera stays in projection). */
   private Matrix4 transform() {
     transform.idt();
     transform.translate(translateX, translateY, 0f);
     transform.scale(scaleX, scaleY, 1f);
-    return camera.combined.cpy().mul(transform);
+    return transform;
   }
 
   /**
@@ -148,12 +155,12 @@ public final class Painter {
    * @param color Tint color or null
    */
   void drawRegion(
-          com.badlogic.gdx.graphics.g2d.TextureRegion region,
-          float x,
-          float y,
-          float width,
-          float height,
-          com.badlogic.gdx.graphics.Color color) {
+      com.badlogic.gdx.graphics.g2d.TextureRegion region,
+      float x,
+      float y,
+      float width,
+      float height,
+      com.badlogic.gdx.graphics.Color color) {
     ensureBatch();
     if (color != null) {
       com.badlogic.gdx.graphics.Color old = batch.getColor();
@@ -177,13 +184,13 @@ public final class Painter {
    * @param color Tint color or null
    */
   void drawRotated(
-          com.badlogic.gdx.graphics.g2d.TextureRegion region,
-          float x,
-          float y,
-          float width,
-          float height,
-          float degrees,
-          com.badlogic.gdx.graphics.Color color) {
+      com.badlogic.gdx.graphics.g2d.TextureRegion region,
+      float x,
+      float y,
+      float width,
+      float height,
+      float degrees,
+      com.badlogic.gdx.graphics.Color color) {
     ensureBatch();
     com.badlogic.gdx.graphics.g2d.Sprite sprite = new com.badlogic.gdx.graphics.g2d.Sprite(region);
     sprite.setOrigin(width / 2f, height / 2f);
@@ -267,18 +274,18 @@ public final class Painter {
   public com.badlogic.gdx.graphics.Pixmap copyArea() {
     flush();
     com.badlogic.gdx.graphics.Pixmap pixmap =
-            new com.badlogic.gdx.graphics.Pixmap(
-                    Gdx.graphics.getWidth(),
-                    Gdx.graphics.getHeight(),
-                    com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
-    Gdx.gl.glReadPixels(
-            0,
-            0,
+        new com.badlogic.gdx.graphics.Pixmap(
             Gdx.graphics.getWidth(),
             Gdx.graphics.getHeight(),
-            GL20.GL_RGBA,
-            GL20.GL_UNSIGNED_BYTE,
-            pixmap.getPixels());
+            com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+    Gdx.gl.glReadPixels(
+        0,
+        0,
+        Gdx.graphics.getWidth(),
+        Gdx.graphics.getHeight(),
+        GL20.GL_RGBA,
+        GL20.GL_UNSIGNED_BYTE,
+        pixmap.getPixels());
     return pixmap;
   }
 
@@ -329,8 +336,8 @@ public final class Painter {
   private com.badlogic.gdx.graphics.Texture solidTexture() {
     if (solidTexture == null) {
       com.badlogic.gdx.graphics.Pixmap pixmap =
-              new com.badlogic.gdx.graphics.Pixmap(
-                      1, 1, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+          new com.badlogic.gdx.graphics.Pixmap(
+              1, 1, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
       pixmap.setColor(1f, 1f, 1f, 1f);
       pixmap.fill();
       solidTexture = new com.badlogic.gdx.graphics.Texture(pixmap);

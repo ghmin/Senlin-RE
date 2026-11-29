@@ -41,7 +41,7 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
    * @throws GameException On render failure
    */
   public abstract void render(GameContainer container, StateBasedGame game, Painter g)
-          throws GameException;
+      throws GameException;
 
   /**
    * Updates state, mirrors slick update(container, game, delta).
@@ -52,7 +52,7 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
    * @throws GameException On update failure
    */
   public abstract void update(GameContainer container, StateBasedGame game, int delta)
-          throws GameException;
+      throws GameException;
 
   /**
    * Returns state id (used by StateBasedGame.enterState).
@@ -112,6 +112,7 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
 
   @Override
   public void render(float delta) {
+    pl.isangeles.senlin.util.Diag.frame();
     Painter painter = container.getGraphics();
     painter.beginFrame();
     try {

@@ -64,5 +64,6 @@ public class SenlinGame extends StateBasedGame {
     var element = container;
     Gdx.app.log("Container is ",
             " W:" + element.getWidth() + " H:" + element.getHeight());
+    pl.isangeles.senlin.util.Diag.context("create-end");
   }
 }
