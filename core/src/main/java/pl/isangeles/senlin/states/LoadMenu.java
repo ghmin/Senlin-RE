@@ -41,6 +41,7 @@ import pl.isangeles.senlin.gui.Button;
 import pl.isangeles.senlin.gui.TextButton;
 import pl.isangeles.senlin.util.Coords;
 import pl.isangeles.senlin.util.GConnector;
+import pl.isangeles.senlin.util.TConnector;
 
 /** @author Isangeles */
 public class LoadMenu extends BasicGameState {
@@ -69,10 +70,18 @@ public class LoadMenu extends BasicGameState {
       listBg = new Image(GConnector.getInput("field/messageBG.png"), "loadMenuBg", false);
       backB =
           new Button(
-              GConnector.getInput("button/buttonS.png"), "loadMenuBack", false, "back", container);
+              GConnector.getInput("button/buttonS.png"),
+              "loadMenuBack",
+              false,
+              TConnector.getText("menu", "backName"),
+              container);
       loadB =
           new Button(
-              GConnector.getInput("button/buttonS.png"), "loadMenuLoad", false, "load", container);
+              GConnector.getInput("button/buttonS.png"),
+              "loadMenuLoad",
+              false,
+              TConnector.getText("menu", "loadName"),
+              container);
       upB =
           new Button(
               GConnector.getInput("button/buttonUp.png"), "loadMenuUp", false, "", container);

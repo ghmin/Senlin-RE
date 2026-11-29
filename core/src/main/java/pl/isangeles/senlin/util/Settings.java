@@ -147,7 +147,7 @@ public final class Settings {
    * @return String array
    */
   public static String[] getLangList() {
-    return new String[] {"english", "polish"};
+    return new String[] {"english", "chinese"};
   }
   /**
    * Returns array string with fog of war options

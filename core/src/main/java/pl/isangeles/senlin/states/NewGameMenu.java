@@ -93,12 +93,43 @@ public class NewGameMenu extends BasicGameState {
       attrPoints = new Attribute(5);
 
       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
-      strS = new Switch(container, "Strenght", 1, attrPoints, TConnector.getText("ui", "strInfo"));
+      // attribute labels come from the language pack (hardcoded english names
+      // prevented full localization)
+      strS =
+          new Switch(
+              container,
+              TConnector.getText("ui", "attStrName"),
+              1,
+              attrPoints,
+              TConnector.getText("ui", "strInfo"));
       conS =
-          new Switch(container, "Constitution", 1, attrPoints, TConnector.getText("ui", "conInfo"));
-      dexS = new Switch(container, "Dexterity", 1, attrPoints, TConnector.getText("ui", "dexInfo"));
-      intS = new Switch(container, "Intelect", 1, attrPoints, TConnector.getText("ui", "intInfo"));
-      wisS = new Switch(container, "Wisdom", 1, attrPoints, TConnector.getText("ui", "wisInfo"));
+          new Switch(
+              container,
+              TConnector.getText("ui", "attConName"),
+              1,
+              attrPoints,
+              TConnector.getText("ui", "conInfo"));
+      dexS =
+          new Switch(
+              container,
+              TConnector.getText("ui", "attDexName"),
+              1,
+              attrPoints,
+              TConnector.getText("ui", "dexInfo"));
+      intS =
+          new Switch(
+              container,
+              TConnector.getText("ui", "attIntName"),
+              1,
+              attrPoints,
+              TConnector.getText("ui", "intInfo"));
+      wisS =
+          new Switch(
+              container,
+              TConnector.getText("ui", "attWisName"),
+              1,
+              attrPoints,
+              TConnector.getText("ui", "wisInfo"));
       genS =
           new TextSwitch(
               container,
@@ -112,7 +143,7 @@ public class NewGameMenu extends BasicGameState {
               "fieldAP",
               false,
               attrPoints,
-              "Points",
+              TConnector.getText("ui", "attPtsName"),
               container,
               TConnector.getText("ui", "attPtsInfo"));
 
@@ -148,22 +179,47 @@ public class NewGameMenu extends BasicGameState {
   public void render(GameContainer container, StateBasedGame game, Painter g)
       throws GameException {
     background.drawFullScreen();
-    strS.draw(200, 200, true);
-    conS.draw(500, 200, true);
-    dexS.draw(800, 200, true);
-    intS.draw(1100, 200, true);
-    wisS.draw(1400, 200, true);
-    attrPointsF.draw(1400, 300, true);
-
-    nameI.draw(800, 100, true);
+    // Layout: all positions are WINDOW pixels (scaledPos=false), derived from
+    // Coords anchors so the scene stays centered at any resolution.
+    // name input: top center
+    float nameX = Coords.getX("CE", 0) - nameI.getScaledWidth() / 2;
+    nameI.draw(nameX, Coords.getY("TL", 80), false);
     nameI.render(g);
-    genS.draw(200, 300, true);
-    portraits.get(imgId).draw(200, 400, Coords.getSize(100f), Coords.getSize(120f));
-    nextPortraitB.draw(300, 480, true);
-    prevPortraitB.draw(160, 480, true);
-
-    nextB.draw(1800, 1000, true);
-    backB.draw(10, 1000, true);
+    // five attribute switches: one centered row, equal gaps
+    float barW = strS.getScaledWidth();
+    float gap = Coords.getDis(40);
+    float rowW = barW * 5 + gap * 4;
+    float barX = (container.getWidth() - rowW) / 2;
+    float barY = Coords.getY("TL", 220);
+    strS.draw(barX, barY, false);
+    conS.draw(barX + (barW + gap), barY, false);
+    dexS.draw(barX + (barW + gap) * 2, barY, false);
+    intS.draw(barX + (barW + gap) * 3, barY, false);
+    wisS.draw(barX + (barW + gap) * 4, barY, false);
+    // points field (right end) and gender switch (left end) below the row
+    float subY = barY + strS.getScaledHeight() + Coords.getDis(60);
+    attrPointsF.draw(barX + rowW - attrPointsF.getScaledWidth(), subY, false);
+    genS.draw(barX, subY, false);
+    // portrait preview centered under the gender switch, flip buttons aside
+    float porW = Coords.getSize(120f); // window px
+    float porH = Coords.getSize(150f); // window px
+    float porX = barX + (barW - porW) / 2;
+    float porY = subY + genS.getScaledHeight() + Coords.getDis(80);
+    // size passed in design px (the 5-arg variant scales size back to window px);
+    // scaledPos=false keeps the position in window px too
+    portraits.get(imgId).draw(
+        porX, porY, porW / Coords.getScale(), porH / Coords.getScale(), false);
+    prevPortraitB.draw(
+        porX - prevPortraitB.getScaledWidth() - Coords.getDis(15),
+        porY + porH / 2 - prevPortraitB.getScaledHeight() / 2,
+        false);
+    nextPortraitB.draw(
+        porX + porW + Coords.getDis(15),
+        porY + porH / 2 - nextPortraitB.getScaledHeight() / 2,
+        false);
+    // bottom corners, fully inside the window
+    nextB.draw(Coords.getX("BR", 80), Coords.getY("BR", 100), false);
+    backB.draw(Coords.getX("BL", 80), Coords.getY("BL", 100), false);
   }
   /* (non-Javadoc)
    * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)

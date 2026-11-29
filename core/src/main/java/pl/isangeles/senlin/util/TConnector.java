@@ -51,9 +51,25 @@ public final class TConnector {
   public static String getTextFromFile(String filePath, String textID) {
 
     File textFile = Fs.internal(filePath);
+    if (!textFile.exists()) {
+      // fallback: if the current language pack misses this file, use the
+      // english one instead of showing "Text file not found" everywhere
+      String lang = Settings.getLang();
+      if (lang != null && !lang.isEmpty() && !lang.equals("english")) {
+        String englishPath =
+            filePath.replace(
+                File.separator + lang + File.separator, File.separator + "english" + File.separator);
+        File englishFile = Fs.internal(englishPath);
+        if (englishFile.exists()) {
+          textFile = englishFile;
+        }
+      }
+    }
     try {
       Scanner scann;
-      scann = new Scanner(textFile);
+      // UTF-8 explicit: language packs contain CJK text, platform default
+      // charset (e.g. GBK on Chinese Windows) would corrupt it
+      scann = new Scanner(textFile, "UTF-8");
       scann.useDelimiter(";\r?\n");
       String text;
       while ((text = scann.findInLine(textID + ".*[^;]")) == null) {
@@ -85,7 +101,7 @@ public final class TConnector {
     File textFile = Fs.internal(filePath);
     Scanner scann = null;
     try {
-      scann = new Scanner(textFile);
+      scann = new Scanner(textFile, "UTF-8");
       while (scann.hasNextLine()) {
         String line = scann.nextLine();
         String value = line.split(":")[1];
@@ -291,7 +307,7 @@ public final class TConnector {
     File textFile = Fs.local("game.conf");
 
     Scanner scann;
-    scann = new Scanner(textFile);
+    scann = new Scanner(textFile, "UTF-8");
     scann.useDelimiter(";\r?\n");
     String text;
     while ((text = scann.findInLine(settingId + ".*[^;]")) == null) {

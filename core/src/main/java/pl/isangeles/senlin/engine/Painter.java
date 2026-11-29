@@ -55,6 +55,7 @@ public final class Painter {
     this.designWidth = designWidth;
     this.designHeight = designHeight;
     transform = new Matrix4();
+    pl.isangeles.senlin.util.Diag.watchBatch(batch);
   }
 
   /** Returns painter active in current frame. */
@@ -123,6 +124,9 @@ public final class Painter {
       pl.isangeles.senlin.util.Diag.auditProjection(
           "painter", camera.combined, designWidth, designHeight);
       batch.begin();
+      // defense in depth: every batch start gets a clean white tint, so a
+      // forgotten color restore can darken at most the rest of one frame
+      batch.setColor(1f, 1f, 1f, 1f);
       batchOpen = true;
     }
   }
@@ -163,7 +167,13 @@ public final class Painter {
       com.badlogic.gdx.graphics.Color color) {
     ensureBatch();
     if (color != null) {
-      com.badlogic.gdx.graphics.Color old = batch.getColor();
+      // IMPORTANT: SpriteBatch.getColor() returns its internal Color instance
+      // and setColor(Color) mutates that SAME instance, so the classic
+      //   old = batch.getColor(); batch.setColor(tint); draw; batch.setColor(old);
+      // pattern restores nothing (old IS batch color). Every tinted draw would
+      // darken all following draws permanently (the "dark UI" bug).
+      // Copy the color before overwriting.
+      com.badlogic.gdx.graphics.Color old = new com.badlogic.gdx.graphics.Color(batch.getColor());
       batch.setColor(color);
       batch.draw(region, x, y, width, height);
       batch.setColor(old);
@@ -310,7 +320,8 @@ public final class Painter {
    */
   public void drawSolidRect(float x, float y, float width, float height, Color color) {
     ensureBatch();
-    com.badlogic.gdx.graphics.Color old = batch.getColor();
+    // copy, see drawRegion: getColor()/setColor() alias the same instance
+    com.badlogic.gdx.graphics.Color old = new com.badlogic.gdx.graphics.Color(batch.getColor());
     batch.setColor(color.r, color.g, color.b, color.a);
     batch.draw(solidTexture(), x, y, width, height);
     batch.setColor(old);

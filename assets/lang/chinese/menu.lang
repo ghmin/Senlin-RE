@@ -1,0 +1,12 @@
+ngName:新游戏;
+lgName:读取游戏;
+sgName:保存游戏;
+resName:继续游戏;
+exitName:退出游戏;
+settName:游戏设置;
+settResName:分辨率;
+settLangName:语言;
+settMessConf:部分改动需要重启游戏后生效;
+warnConf:确定吗?;
+backName:返回;
+loadName:读取存档;

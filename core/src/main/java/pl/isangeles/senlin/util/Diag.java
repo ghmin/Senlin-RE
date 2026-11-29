@@ -39,7 +39,43 @@ public final class Diag {
   private static boolean shotSaved = false;
   private static boolean projAudited = false;
 
+  // ---- autopilot script (UI-flow reproduction without real mouse) ----
+  private static final java.util.SortedMap<Integer, java.util.List<Runnable>> script =
+      new java.util.TreeMap<>();
+  // ---- batch color watcher: logs color only when it changes ----
+  private static com.badlogic.gdx.graphics.g2d.Batch watchedBatch;
+  private static float lastR = -1f, lastG = -1f, lastB = -1f, lastA = -1f;
+
   private Diag() {}
+
+  /** Registers an autopilot action executed at the start of given frame. */
+  public static void at(int frame, Runnable action) {
+    script.computeIfAbsent(frame, k -> new java.util.ArrayList<>()).add(action);
+  }
+
+  /** Registers the batch for per-frame color monitoring. */
+  public static void watchBatch(com.badlogic.gdx.graphics.g2d.Batch batch) {
+    watchedBatch = batch;
+  }
+
+  /** Manual tagged framebuffer snapshot (autopilot evidence). */
+  public static void shot(String tag) {
+    if (!ON) return;
+    try {
+      int w = Gdx.graphics.getWidth(), h = Gdx.graphics.getHeight();
+      Pixmap pm = ScreenUtils.getFrameBufferPixmap(0, 0, w, h);
+      Pixmap out = new Pixmap(w, h, pm.getFormat());
+      for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) out.drawPixel(x, y, pm.getPixel(x, h - 1 - y));
+      String name = "/tmp/senlin-shot-" + tag + ".png";
+      if (!shotDir.isEmpty()) name = shotDir + "/senlin-shot-" + tag + ".png";
+      FileHandle fh = Gdx.files.absolute(name);
+      PixmapIO.writePNG(fh, (Pixmap) out);
+      Gdx.app.log("DIAG", ">>> shot [" + tag + "] saved: " + fh.path());
+    } catch (Throwable t) {
+      Gdx.app.error("DIAG", "shot [" + tag + "] failed", t);
+    }
+  }
 
   /** [A] Call once at the end of engine create(): GL context + window size. */
   public static void context(String tag) {
@@ -168,10 +204,45 @@ public final class Diag {
     }
   }
 
-  /** [F] Call at the top of every frame: frame counter + automatic snapshot. */
+  /** [F] Call at the top of every frame: frame counter + script + batch color watch. */
   public static void frame() {
     if (!ON) return;
     frameNo++;
+    java.util.List<Runnable> actions = script.get(frameNo);
+    if (actions != null) {
+      for (Runnable action : actions) {
+        try {
+          action.run();
+        } catch (Throwable t) {
+          Gdx.app.error("DIAG", "autopilot action @frame " + frameNo + " failed", t);
+        }
+      }
+    }
+    if (watchedBatch != null) {
+      com.badlogic.gdx.graphics.Color c = watchedBatch.getColor();
+      if (Math.abs(c.r - lastR) > 0.004f
+          || Math.abs(c.g - lastG) > 0.004f
+          || Math.abs(c.b - lastB) > 0.004f
+          || Math.abs(c.a - lastA) > 0.004f) {
+        Gdx.app.log(
+            "DIAG",
+            "batchColor @frame "
+                + frameNo
+                + " changed to ("
+                + fmt(c.r)
+                + ","
+                + fmt(c.g)
+                + ","
+                + fmt(c.b)
+                + ","
+                + fmt(c.a)
+                + ")");
+        lastR = c.r;
+        lastG = c.g;
+        lastB = c.b;
+        lastA = c.a;
+      }
+    }
     if (!shotSaved && frameNo >= SHOT_AT_FRAME) {
       saveShot();
       shotSaved = true;

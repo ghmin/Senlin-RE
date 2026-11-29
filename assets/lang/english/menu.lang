@@ -8,3 +8,5 @@ settResName:Resolution;
 settLangName:Language;
 settMessConf:Some changes needs game restart;
 warnConf:Are you sure ?;
+backName:Back;
+loadName:Load;

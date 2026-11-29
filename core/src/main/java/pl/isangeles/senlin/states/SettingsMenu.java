@@ -40,6 +40,7 @@ import pl.isangeles.senlin.gui.Message;
 import pl.isangeles.senlin.gui.ObjectSwitch;
 import pl.isangeles.senlin.gui.Switch;
 import pl.isangeles.senlin.gui.Switchable;
+import pl.isangeles.senlin.util.Coords;
 import pl.isangeles.senlin.util.GConnector;
 import pl.isangeles.senlin.util.Settings;
 import pl.isangeles.senlin.util.Size;
@@ -130,14 +131,23 @@ public class SettingsMenu extends BasicGameState {
   public void render(GameContainer container, StateBasedGame game, Painter g)
       throws GameException {
     background.drawFullScreen();
-    resolution.draw(700, 400, true);
-    language.draw(700, 550, true);
-    fow.draw(700, 700, true);
-    mapRender.draw(700, 850, true);
-    effectsVol.draw(700, 1000, true);
-    musicVol.draw(1000, 400, true);
-    module.draw(1000, 550, true);
-    buttBack.draw(10, 900, true);
+    // Layout: two columns symmetric around the window center.
+    // All positions are WINDOW pixels (scaledPos=false), computed from the
+    // actual resolution via Coords anchors, so the panel stays centered at
+    // 1600x900, 1920x1080 and anything else.
+    float colL = Coords.getX("CE", -300); // left column x
+    float colR = Coords.getX("CE", 40); // right column x
+    float rowH = Coords.getDis(130); // row pitch
+    float topY = Coords.getY("TL", 300); // first row y
+    resolution.draw(colL, topY, false);
+    language.draw(colL, topY + rowH, false);
+    fow.draw(colL, topY + rowH * 2, false);
+    mapRender.draw(colL, topY + rowH * 3, false);
+    effectsVol.draw(colL, topY + rowH * 4, false);
+    musicVol.draw(colR, topY, false);
+    module.draw(colR, topY + rowH, false);
+    // back button fully inside the window, bottom-left corner
+    buttBack.draw(Coords.getX("BL", 40), Coords.getY("BL", 120), false);
     if (message.isOpenReq()) message.draw();
   }
   /* (non-Javadoc)

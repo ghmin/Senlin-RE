@@ -103,8 +103,12 @@ public class ObjectSwitch extends InterfaceObject implements MouseListener {
   public void draw(float x, float y, boolean scaledPos) {
     super.draw(x, y, scaledPos);
 
-    plus.draw(x + getWidth() - getDis(35), y + getDis(2), scaledPos);
-    minus.draw(x, y + getDis(2), scaledPos);
+    // offsets must be expressed in the same space as (x, y), see Switch.draw
+    float barW = scaledPos ? getWidth() : getScaledWidth();
+    float buttW = scaledPos ? plus.getWidth() : plus.getScaledWidth();
+    float topGap = scaledPos ? 2f : getDis(2);
+    plus.draw(x + barW - buttW, y + topGap, scaledPos);
+    minus.draw(x, y + topGap, scaledPos);
 
     ttf.drawString(getCenter(scaledPos).x, getBR(scaledPos).y, label);
     super.drawString(values.get(currentValueId).getName(), ttf, scaledPos);

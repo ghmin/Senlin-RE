@@ -118,7 +118,12 @@ public final class FontStore {
           .filter(
               p -> {
                 String lower = p.toString().toLowerCase();
-                return lower.endsWith(".txt") || lower.endsWith(".xml") || lower.endsWith(".csv");
+                // .lang included: language packs (e.g. chinese menu/ui texts) are
+                // the primary source of CJK glyphs for font generation
+                return lower.endsWith(".txt")
+                    || lower.endsWith(".xml")
+                    || lower.endsWith(".csv")
+                    || lower.endsWith(".lang");
               })
           .forEach(
               p -> {

@@ -73,7 +73,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     plusB = new Button(GBase.getImage("buttonNext"), "", this.gc);
     minusB = new Button(GBase.getImage("buttonBack"), "", this.gc);
 
-    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+    File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
     ttf = new TextFont(labelFont.deriveFont(10f), true);
@@ -102,7 +102,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     plusB = new Button(GBase.getImage("buttonNext"), "", this.gc);
     minusB = new Button(GBase.getImage("buttonBack"), "", this.gc);
 
-    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
+    File fontFile = Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
     ttf = new TextFont(labelFont.deriveFont(10f), true);
@@ -117,8 +117,14 @@ public final class Switch extends InterfaceObject implements MouseListener {
           float textX = ttf.getWidth(label);
           float textY = ttf.getHeight(label);
           */
-    plusB.draw((x + super.getWidth()) - plusB.getWidth(), y + getDis(2), scaledPos);
-    minusB.draw(x, y + getDis(2), scaledPos);
+    // offsets must be expressed in the same space as (x, y):
+    // scaledPos=true  -> caller passes 1920x1080 design px (unscaled sizes)
+    // scaledPos=false -> caller passes window px (scaled sizes)
+    float barW = scaledPos ? super.getWidth() : super.getScaledWidth();
+    float buttW = scaledPos ? plusB.getWidth() : plusB.getScaledWidth();
+    float topGap = scaledPos ? 2f : getDis(2);
+    plusB.draw((x + barW) - buttW, y + topGap, scaledPos);
+    minusB.draw(x, y + topGap, scaledPos);
 
     super.drawString(value + "", ttf, scaledPos);
     ttf.drawString(getCenter(scaledPos).x, getCenter(scaledPos).y - getDis(20), label);
