@@ -112,3 +112,49 @@ Senlin-GDX/
 3. 验证 TMX 地图渲染与碰撞（getTileId 层 2-6）
 4. 如需发布: `./gradlew :lwjgl3:distZip` 产出即分发包
 5. 清理: assets/data/graphic 残留目录可删除（-5.3MB）
+
+---
+
+## 8. data → assets 迁移与黑屏修复记录（2026-11-29）
+
+> 详见 `BOOT-RENDER-FLOW.md`（启动流程 + 黑屏根因）与 `MOD-SYSTEM.md`（mod 系统解构）。
+
+### 8.1 丢失文件恢复（根因: .gitignore 的 `data/` 规则误伤）
+
+`data/`（不带前导斜杠）匹配任意层级，导致 `core/src/main/java/pl/isangeles/senlin/data/`
+这个 Java 包的 37 个源文件 + `core/out/CharacterOut.java` 从未进入 git。
+本次从迁移备份完整恢复 38 个文件，并把规则改为 `/data/`（只匹配仓库根）。
+
+### 8.2 资源布局: data/ → assets/（全量完成）
+
+assets 根即资源根（`assets/aData、gData、audio、font、graphic、lang、modules、
+game.conf、icon.png`），代码路径全部相对 assets 根：
+
+| 文件 | 改造内容 |
+|---|---|
+| `util/Fs.java` | 统一资源定位器: ①Gdx.files.internal → ②工作目录/assets/ → ③工作目录 三级回退; `Fs.data()` 语义改为"相对 assets 根"; 新增 `Fs.module()` |
+| `core/Module.java` | 14 处 `data/modules` → `modules`; setDir 用 Fs.module() 校验; 方法签名不变 |
+| `util/TConnector.java` | `data/lang` → `lang`; Scanner 全部走 Fs.internal; game.conf 走 Fs.local |
+| `util/DConnector.java` | SIMSUN_FONT 去前缀; 14 处 `db.parse()` → `parse(Fs.internal(...))`; scenarios/script 走 Fs; SSG 走 Fs.local("savegames/…") |
+| `util/Settings.java` | getModulesNames 扫描 assets/modules; saveSettings 走 Fs.local |
+| `util/GConnector.java` | portraits ×3 走 Fs.module; 清理 ZipFile 旧注释 |
+| `gui/*` + `graphic/CharacterAvatar` | 15 处 SIMSUN.ttf 走 Fs.internal("font/…") |
+| `audio/Playlist.java` | 过滤改为 ogg/mp3/wav（.aif 全部已转 .ogg） |
+
+### 8.3 音频: aif → ogg（完成）
+
+`firebCast.ogg`/`spellHit.ogg` 已在 `assets/audio/effects/`，`EffectType` 引用同步为 .ogg。
+`assets/aData`、`assets/gData` 两个旧 ZIP（共 37MB）已无代码引用，可安全删除以减包体。
+
+### 8.4 其他修复
+
+- assets/ 补入 `game.conf`、`icon.png`（dev 运行目录 = assets/，二者需在工作目录可读）；
+- gradle-wrapper.properties: `file:///E:/software/gradle-8.7-bin.zip` → 腾讯云镜像
+  `gradle-8.10.2-bin.zip`（原写法在其它机器上无法构建）。
+
+### 8.5 验证
+
+- JDK 21 + Gradle 8.10.2: `./gradlew build` core/lwjgl3 **0 error**；
+- 资源冒烟: 代码引用的 50+ 关键路径（lang/UI 贴图/字体/BGM/音效/双模块 skills、
+  chapters、maps、scenarios）在 assets/ 布局下 **0 缺失**；
+- 首跑后即可删除仓库根 `data/` 目录（assets/ 已 100% 覆盖其运行时内容）。

@@ -111,9 +111,8 @@ public class MainMenu extends BasicGameState {
           };
       musicBg.start();
       // menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
-      Gdx.app.log("MainMenu","init action..");
     } catch (IOException | FontFormatException e) {
-      System.err.println(e.toString());
+      e.printStackTrace();
     }
   }
   /* (non-Javadoc)
@@ -129,19 +128,19 @@ public class MainMenu extends BasicGameState {
     buttOptions.draw(0, 800);
     buttExit.draw(0, 950);
 
-    if(true){
-      List<Button> buttons=new ArrayList<>();
-      buttons.add(buttNewGame);
-      buttons.add(buttLoadGame);
-      buttons.add(buttOptions);
-      buttons.add(buttExit);
-      // TODO::排查 为什么 mainMenu无法显示出来。。。
-      for(var element : buttons){
-        Gdx.app.log("Debug", element.getName()+" X:" + element.getX() + " Y:" + element.getY() +
-                " W:" + element.getWidth() + " H:" + element.getHeight());
-      }
-
-    }
+//    if(true){
+//      List<Button> buttons=new ArrayList<>();
+//      buttons.add(buttNewGame);
+//      buttons.add(buttLoadGame);
+//      buttons.add(buttOptions);
+//      buttons.add(buttExit);
+//      // TODO::排查 为什么 mainMenu无法显示出来。。。
+//      for(var element : buttons){
+//        Gdx.app.log("Debug", element.getName()+" X:" + element.getX() + " Y:" + element.getY() +
+//                " W:" + element.getWidth() + " H:" + element.getHeight());
+//      }
+//
+//    }
   }
   /* (non-Javadoc)
    * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)
