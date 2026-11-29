@@ -152,9 +152,9 @@ public class Image {
    */
   public void draw(float x, float y, float width, float height, Color filter) {
     com.badlogic.gdx.graphics.Color tint =
-        filter != null
-            ? new com.badlogic.gdx.graphics.Color(filter.r, filter.g, filter.b, filter.a * alpha)
-            : null;
+            filter != null
+                    ? new com.badlogic.gdx.graphics.Color(filter.r, filter.g, filter.b, filter.a * alpha)
+                    : null;
     if (rotation != 0f) {
       Painter.active().drawRotated(region, x, y, width, height, rotation, tint);
     } else {

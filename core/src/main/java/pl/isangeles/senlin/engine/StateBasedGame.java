@@ -102,7 +102,7 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
       state.init(container, this);
     } catch (GameException e) {
       throw new com.badlogic.gdx.utils.GdxRuntimeException(
-          "Unable to initialize state " + state.getID(), e);
+              "Unable to initialize state " + state.getID(), e);
     }
   }
 

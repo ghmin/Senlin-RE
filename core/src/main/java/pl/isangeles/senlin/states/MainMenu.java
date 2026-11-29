@@ -72,43 +72,43 @@ public class MainMenu extends BasicGameState {
       background = new Sprite(GConnector.getInput("field/mainMenuBg.png"), "menuBg", false);
       logo = new Sprite(GConnector.getInput("field/logox3green.png"), "menuLogo", false);
       buttNewGame =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "ngName"),
-              container);
+              new Button(
+                      GConnector.getInput("button/menuButtonLongG.png"),
+                      "menuButtLong",
+                      false,
+                      TConnector.getText("menu", "ngName"),
+                      container);
       buttLoadGame =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "lgName"),
-              container);
+              new Button(
+                      GConnector.getInput("button/menuButtonLongG.png"),
+                      "menuButtLong",
+                      false,
+                      TConnector.getText("menu", "lgName"),
+                      container);
       buttOptions =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "settName"),
-              container);
+              new Button(
+                      GConnector.getInput("button/menuButtonLongG.png"),
+                      "menuButtLong",
+                      false,
+                      TConnector.getText("menu", "settName"),
+                      container);
       buttExit =
-          new Button(
-              GConnector.getInput("button/menuButtonLongG.png"),
-              "menuButtLong",
-              false,
-              TConnector.getText("menu", "exitName"),
-              container);
+              new Button(
+                      GConnector.getInput("button/menuButtonLongG.png"),
+                      "menuButtLong",
+                      false,
+                      TConnector.getText("menu", "exitName"),
+                      container);
       menuMusic.add("special", "mainTheme.ogg");
       menuMusic.addAll("special");
 
       // starts music in background
       Thread musicBg =
-          new Thread() {
-            public void run() {
-              menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
-            }
-          };
+              new Thread() {
+                public void run() {
+                  menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
+                }
+              };
       musicBg.start();
       // menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
     } catch (IOException | FontFormatException e) {
@@ -120,7 +120,7 @@ public class MainMenu extends BasicGameState {
    */
   @Override
   public void render(GameContainer container, StateBasedGame game, Painter g)
-      throws GameException {
+          throws GameException {
     background.drawFullScreen();
     logo.draw(0, 0, true);
     buttNewGame.draw(0, 500);
@@ -147,7 +147,7 @@ public class MainMenu extends BasicGameState {
    */
   @Override
   public void update(GameContainer container, StateBasedGame game, int delta)
-      throws GameException {
+          throws GameException {
     if (newGameReq) {
       newGameReq = false;
       game.enterState(1);

@@ -114,7 +114,8 @@ public final class Painter {
   void ensureBatch() {
     if (!batchOpen) {
       batch.begin();
-      batch.setTransformMatrix(transform());
+      //TODO::: set Transform是什么来的？为什么 注释掉就能正常显示画面？
+//      batch.setTransformMatrix(transform());
       batchOpen = true;
     }
   }
@@ -147,12 +148,12 @@ public final class Painter {
    * @param color Tint color or null
    */
   void drawRegion(
-      com.badlogic.gdx.graphics.g2d.TextureRegion region,
-      float x,
-      float y,
-      float width,
-      float height,
-      com.badlogic.gdx.graphics.Color color) {
+          com.badlogic.gdx.graphics.g2d.TextureRegion region,
+          float x,
+          float y,
+          float width,
+          float height,
+          com.badlogic.gdx.graphics.Color color) {
     ensureBatch();
     if (color != null) {
       com.badlogic.gdx.graphics.Color old = batch.getColor();
@@ -176,13 +177,13 @@ public final class Painter {
    * @param color Tint color or null
    */
   void drawRotated(
-      com.badlogic.gdx.graphics.g2d.TextureRegion region,
-      float x,
-      float y,
-      float width,
-      float height,
-      float degrees,
-      com.badlogic.gdx.graphics.Color color) {
+          com.badlogic.gdx.graphics.g2d.TextureRegion region,
+          float x,
+          float y,
+          float width,
+          float height,
+          float degrees,
+          com.badlogic.gdx.graphics.Color color) {
     ensureBatch();
     com.badlogic.gdx.graphics.g2d.Sprite sprite = new com.badlogic.gdx.graphics.g2d.Sprite(region);
     sprite.setOrigin(width / 2f, height / 2f);
@@ -266,18 +267,18 @@ public final class Painter {
   public com.badlogic.gdx.graphics.Pixmap copyArea() {
     flush();
     com.badlogic.gdx.graphics.Pixmap pixmap =
-        new com.badlogic.gdx.graphics.Pixmap(
+            new com.badlogic.gdx.graphics.Pixmap(
+                    Gdx.graphics.getWidth(),
+                    Gdx.graphics.getHeight(),
+                    com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+    Gdx.gl.glReadPixels(
+            0,
+            0,
             Gdx.graphics.getWidth(),
             Gdx.graphics.getHeight(),
-            com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
-    Gdx.gl.glReadPixels(
-        0,
-        0,
-        Gdx.graphics.getWidth(),
-        Gdx.graphics.getHeight(),
-        GL20.GL_RGBA,
-        GL20.GL_UNSIGNED_BYTE,
-        pixmap.getPixels());
+            GL20.GL_RGBA,
+            GL20.GL_UNSIGNED_BYTE,
+            pixmap.getPixels());
     return pixmap;
   }
 
@@ -328,8 +329,8 @@ public final class Painter {
   private com.badlogic.gdx.graphics.Texture solidTexture() {
     if (solidTexture == null) {
       com.badlogic.gdx.graphics.Pixmap pixmap =
-          new com.badlogic.gdx.graphics.Pixmap(
-              1, 1, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+              new com.badlogic.gdx.graphics.Pixmap(
+                      1, 1, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
       pixmap.setColor(1f, 1f, 1f, 1f);
       pixmap.fill();
       solidTexture = new com.badlogic.gdx.graphics.Texture(pixmap);

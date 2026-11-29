@@ -38,7 +38,7 @@ public class Button extends InterfaceObject implements MouseListener {
    */
   @Deprecated
   public Button(String pathToImg, String label, GameContainer gc)
-      throws GameException, FontFormatException, IOException {
+          throws GameException, FontFormatException, IOException {
     super(pathToImg, gc);
     build(gc, label);
   }
@@ -55,7 +55,7 @@ public class Button extends InterfaceObject implements MouseListener {
    * @throws IOException
    */
   public Button(InputStream fileInput, String ref, boolean flipped, String label, GameContainer gc)
-      throws GameException, FontFormatException, IOException {
+          throws GameException, FontFormatException, IOException {
     super(fileInput, ref, flipped, gc);
     build(gc, label);
   }
@@ -73,13 +73,13 @@ public class Button extends InterfaceObject implements MouseListener {
    * @throws IOException
    */
   public Button(
-      InputStream fileInput,
-      String ref,
-      boolean flipped,
-      String label,
-      GameContainer gc,
-      String textForInfo)
-      throws GameException, FontFormatException, IOException {
+          InputStream fileInput,
+          String ref,
+          boolean flipped,
+          String label,
+          GameContainer gc,
+          String textForInfo)
+          throws GameException, FontFormatException, IOException {
     super(fileInput, ref, flipped, gc, textForInfo);
     build(gc, label);
   }
@@ -94,7 +94,7 @@ public class Button extends InterfaceObject implements MouseListener {
    * @throws IOException
    */
   public Button(Image texture, String label, GameContainer gc)
-      throws GameException, FontFormatException, IOException {
+          throws GameException, FontFormatException, IOException {
     super(texture, gc);
     build(gc, label);
   }
@@ -110,7 +110,7 @@ public class Button extends InterfaceObject implements MouseListener {
    * @throws IOException
    */
   public Button(Image texture, String label, GameContainer gc, String textForInfo)
-      throws GameException, FontFormatException, IOException {
+          throws GameException, FontFormatException, IOException {
     super(texture, gc, textForInfo);
     build(gc, label);
   }
