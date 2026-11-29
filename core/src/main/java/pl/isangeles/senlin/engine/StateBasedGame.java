@@ -13,9 +13,13 @@
  */
 package pl.isangeles.senlin.engine;
 
+import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -58,6 +62,7 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
 
   @Override
   public void create() {
+    Gdx.app.setLogLevel(3);// debug
     // design resolution from game.conf (Slick ScalableGame replacement)
     int[] res = pl.isangeles.senlin.util.Settings.getResolution();
     int designWidth = res[0];
@@ -139,4 +144,5 @@ public abstract class StateBasedGame extends com.badlogic.gdx.Game {
     FontStore.dispose();
     painter.getBatch().dispose();
   }
+
 }

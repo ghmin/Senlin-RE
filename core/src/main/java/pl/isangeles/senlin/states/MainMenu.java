@@ -22,9 +22,13 @@
  */
 package pl.isangeles.senlin.states;
 
+import com.badlogic.gdx.Gdx;
 import pl.isangeles.senlin.engine.GameInput;
 import java.awt.FontFormatException;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 import pl.isangeles.senlin.engine.GameContainer;
 import pl.isangeles.senlin.engine.Painter;
 import pl.isangeles.senlin.engine.Keys;
@@ -107,6 +111,7 @@ public class MainMenu extends BasicGameState {
           };
       musicBg.start();
       // menuMusic.play(1.0f, Settings.getMusicVol(), "mainTheme.ogg");
+      Gdx.app.log("MainMenu","init action..");
     } catch (IOException | FontFormatException e) {
       System.err.println(e.toString());
     }
@@ -123,6 +128,20 @@ public class MainMenu extends BasicGameState {
     buttLoadGame.draw(0, 650);
     buttOptions.draw(0, 800);
     buttExit.draw(0, 950);
+
+    if(true){
+      List<Button> buttons=new ArrayList<>();
+      buttons.add(buttNewGame);
+      buttons.add(buttLoadGame);
+      buttons.add(buttOptions);
+      buttons.add(buttExit);
+      // TODO::排查 为什么 mainMenu无法显示出来。。。
+      for(var element : buttons){
+        Gdx.app.log("Debug", element.getName()+" X:" + element.getX() + " Y:" + element.getY() +
+                " W:" + element.getWidth() + " H:" + element.getHeight());
+      }
+
+    }
   }
   /* (non-Javadoc)
    * @see org.newdawn.slick.state.GameState#update(org.newdawn.slick.GameContainer, org.newdawn.slick.state.StateBasedGame, int)

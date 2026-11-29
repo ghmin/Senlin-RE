@@ -29,14 +29,12 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-
 import com.badlogic.gdx.Gdx;
+import org.slf4j.Logger;
 import pl.isangeles.senlin.engine.Image;
 import pl.isangeles.senlin.engine.GameException;
 import pl.isangeles.senlin.core.Module;
-
+import org.slf4j.LoggerFactory;
 /**
  * This class provides static methods giving access to graphic archive and other external graphics
  * files
@@ -44,6 +42,8 @@ import pl.isangeles.senlin.core.Module;
  * @author Isangeles
  */
 public final class GConnector {
+
+  private static Logger logger = LoggerFactory.getLogger("GCon");
   /** Private Constructor to prevent initialization */
   private GConnector() {}
   /**
@@ -58,6 +58,7 @@ public final class GConnector {
     String pathString = new String("graphic/" + filePath);
     var handle = Gdx.files.internal(pathString);
     if(handle==null){
+      logger.error("can not find : {}",pathString);
       return null;
     }
     return handle.read();

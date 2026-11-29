@@ -13,6 +13,9 @@
  */
 package pl.isangeles.senlin.engine;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
+
 /** Single game state (menu, world, loading screen...). */
 public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseListener, KeyListener {
   /** Cached game container passed to slick-style callbacks. */
@@ -114,6 +117,8 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
     try {
       update(container, game, Math.round(delta * 1000f));
       render(container, game, painter);
+
+
     } catch (GameException e) {
       throw new com.badlogic.gdx.utils.GdxRuntimeException("State render/update failure", e);
     } finally {
@@ -135,4 +140,6 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
 
   @Override
   public void dispose() {}
+
+
 }

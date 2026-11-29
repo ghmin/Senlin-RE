@@ -23,6 +23,8 @@
 package pl.isangeles.senlin.util;
 
 import com.badlogic.gdx.Gdx;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -37,6 +39,7 @@ import java.util.zip.ZipFile;
  * @author Isangeles
  */
 public class AConnector {
+  private static Logger logger = LoggerFactory.getLogger("ACon");
   /** Private constructor to prevent initialization */
   private AConnector() {}
   /**
@@ -51,6 +54,7 @@ public class AConnector {
       String fullPath = "audio/" + pathInArch;
       var handle = Gdx.files.internal(fullPath);
       if(handle==null){
+        logger.error("can not find : {}",fullPath);
         return null;
       }
       return handle.read();

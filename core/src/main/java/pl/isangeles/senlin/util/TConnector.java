@@ -49,8 +49,7 @@ public final class TConnector {
    * @return String with text or error message
    */
   public static String getTextFromFile(String filePath, String textID) {
-    System.out.println("read the file path:");
-    System.out.println(filePath);
+
     File textFile = new File(filePath);
     try {
       Scanner scann;

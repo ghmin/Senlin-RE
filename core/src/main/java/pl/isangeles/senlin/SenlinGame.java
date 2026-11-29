@@ -22,6 +22,7 @@
 
 package pl.isangeles.senlin;
 
+import com.badlogic.gdx.Gdx;
 import pl.isangeles.senlin.engine.GameContainer;
 import pl.isangeles.senlin.engine.GameException;
 import pl.isangeles.senlin.engine.StateBasedGame;
@@ -46,14 +47,22 @@ public class SenlinGame extends StateBasedGame {
    */
   public SenlinGame(String name) {
     super(name);
+
   }
 
   @Override
   public void initStatesList(GameContainer container) throws GameException {
+
     this.addState(new MainMenu());
     this.addState(new NewGameMenu());
     this.addState(new SettingsMenu());
     this.addState(new LoadMenu());
+//    this.enterState(0);
     this.enterState(0);
+
+//    var element = this.getState(0);
+    var element = container;
+    Gdx.app.log("Container is ",
+            " W:" + element.getWidth() + " H:" + element.getHeight());
   }
 }
