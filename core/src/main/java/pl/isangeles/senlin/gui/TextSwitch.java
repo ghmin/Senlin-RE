@@ -67,7 +67,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
     minus = new Button(GBase.getImage("buttonBack"), "", gc);
     gc.getInput().addMouseListener(this);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(textFont.deriveFont(12f), true);
 
@@ -96,7 +96,7 @@ public final class TextSwitch extends InterfaceObject implements MouseListener {
         new Button(GConnector.getInput("switch/switchButtonMinus.png"), "switchTBM", false, "", gc);
     gc.getInput().addMouseListener(this);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(textFont.deriveFont(12f), true);
 

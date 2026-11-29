@@ -166,14 +166,16 @@ public final class Settings {
     return new String[] {"full", "light"};
   }
   /**
-   * Returns all names available modules(in data/modules dir)
+   * Returns all names available modules(in assets/modules dir)
    *
    * @return List with modules names
    */
   public static List<String> getModulesNames() {
     List<String> modulesNames = new ArrayList<>();
-    File modulesDir = new File("data" + File.separator + "modules");
-    for (File mDir : modulesDir.listFiles()) {
+    File modulesDir = Fs.module(".");
+    File[] mDirs = modulesDir.listFiles();
+    if (mDirs == null) return modulesNames;
+    for (File mDir : mDirs) {
       if (mDir.isDirectory()) // TODO some more validation
       modulesNames.add(mDir.getName());
     }
@@ -318,7 +320,7 @@ public final class Settings {
    * @return True if settings was successfully saved, false otherwise
    */
   public static boolean saveSettings() {
-    File settingsFile = new File("game.conf");
+    File settingsFile = Fs.local("game.conf");
     try {
       PrintWriter pw = new PrintWriter(settingsFile);
 

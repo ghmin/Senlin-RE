@@ -73,7 +73,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     plusB = new Button(GBase.getImage("buttonNext"), "", this.gc);
     minusB = new Button(GBase.getImage("buttonBack"), "", this.gc);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
     ttf = new TextFont(labelFont.deriveFont(10f), true);
@@ -102,7 +102,7 @@ public final class Switch extends InterfaceObject implements MouseListener {
     plusB = new Button(GBase.getImage("buttonNext"), "", this.gc);
     minusB = new Button(GBase.getImage("buttonBack"), "", this.gc);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     labelFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
     ttf = new TextFont(labelFont.deriveFont(10f), true);

@@ -78,7 +78,7 @@ class TradeWindow extends InterfaceObject implements UiElement, MouseListener {
     super(GConnector.getInput("ui/background/tradeBG.png"), "uiTradeBg", false, gc);
     gc.getInput().addMouseListener(this);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(font.deriveFont(12f * getScale()), true);
 

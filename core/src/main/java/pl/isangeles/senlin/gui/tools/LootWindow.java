@@ -76,7 +76,7 @@ class LootWindow extends InterfaceObject implements UiElement, MouseListener, Ke
     this.gc = gc;
     lootingChar = player;
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(font.deriveFont(12f), true);
 

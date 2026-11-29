@@ -62,10 +62,6 @@ public final class GConnector {
       return null;
     }
     return handle.read();
-//    ZipFile gArch = new ZipFile("data" + File.separator + "gData");
-//    ZipEntry gFile = gArch.getEntry(pathString);
-//    InputStream is = gArch.getInputStream(gFile);
-//    return is;
   }
   /**
    * Return image from portrait data dir
@@ -77,9 +73,7 @@ public final class GConnector {
   public static Image getPortrait(String fileName) throws GameException {
     Image portrait =
         new Image(
-            "data"
-                + File.separator
-                + "modules"
+            Fs.MODULES_DIR
                 + File.separator
                 + Module.getName()
                 + File.separator
@@ -114,10 +108,8 @@ public final class GConnector {
     List<Image> imgList = new ArrayList<>();
 
     File portraitsBase =
-        new File(
-            "data"
-                + File.separator
-                + "modules"
+        Fs.internal(
+            Fs.MODULES_DIR
                 + File.separator
                 + Module.getName()
                 + File.separator
@@ -131,9 +123,7 @@ public final class GConnector {
       imgName = nameScann.next();
       imgList.add(
           new Image(
-              "data"
-                  + File.separator
-                  + "modules"
+              Fs.MODULES_DIR
                   + File.separator
                   + Module.getName()
                   + File.separator

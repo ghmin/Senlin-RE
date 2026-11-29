@@ -104,7 +104,7 @@ public class PointsField extends InterfaceObject {
     this.value = value;
     this.label = label;
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     textTtf = new TextFont(textFont.deriveFont(12f), true);
 

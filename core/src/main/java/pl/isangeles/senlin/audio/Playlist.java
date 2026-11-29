@@ -69,7 +69,9 @@ class Playlist extends HashMap<String, Music> {
     scann.useDelimiter(";|(;\r?\n)");
     while (scann.hasNext()) {
       String trackName = scann.next().replaceFirst("^\\s*", "");
-      if (trackName.endsWith(".ogg") || trackName.endsWith(".aif")) add(category, trackName);
+      // libGDX 支持 ogg/mp3/wav；.aif 已全部转为 .ogg，不再接受
+      if (trackName.endsWith(".ogg") || trackName.endsWith(".mp3") || trackName.endsWith(".wav"))
+        add(category, trackName);
     }
     scann.close();
   }

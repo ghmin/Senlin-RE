@@ -79,7 +79,7 @@ class CraftingMenu extends InterfaceObject implements UiElement, MouseListener {
 
     recipesList = new ScrollableList(6, gc);
     professionsList = new ScrollableList(10, gc);
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(font.deriveFont(getSize(12f)), true);
     recipeInfo = new TextBlock("", 60, ttf);

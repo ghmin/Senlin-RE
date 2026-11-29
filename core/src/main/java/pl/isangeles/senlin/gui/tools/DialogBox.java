@@ -86,7 +86,7 @@ class DialogBox extends InterfaceObject implements UiElement, MouseListener {
 
     gc.getInput().addMouseListener(this);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(font.deriveFont(getSize(13f)), true);
 

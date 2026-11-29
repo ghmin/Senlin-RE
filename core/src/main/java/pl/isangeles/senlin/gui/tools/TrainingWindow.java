@@ -90,7 +90,7 @@ class TrainingWindow extends InterfaceObject implements UiElement, MouseListener
             TConnector.getText("ui", "uiClose"),
             gc);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     ttf = new TextFont(font.deriveFont(getSize(12f)), true);
     trainInfo = new TextBlock("", 80, ttf);

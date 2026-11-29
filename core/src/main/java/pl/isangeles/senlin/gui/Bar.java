@@ -43,7 +43,7 @@ public class Bar extends InterfaceObject {
 
     barMOA = new MouseOverArea(gc, this, 0, 0);
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     barFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     barTtf = new TextFont(barFont.deriveFont(10f), true);
   }

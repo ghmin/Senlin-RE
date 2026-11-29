@@ -80,7 +80,7 @@ import pl.isangeles.senlin.util.parser.SkillParser;
  */
 public final class DConnector {
   public static final String SIMSUN_FONT =
-      "data" + File.separator + "font" + File.separator + "SIMSUN.ttf";
+      "font" + File.separator + "SIMSUN.ttf";
   /** Private constructor to prevent initialization */
   private DConnector() {}
   /**
@@ -103,7 +103,7 @@ public final class DConnector {
     // Parses xml
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder builder = dbf.newDocumentBuilder();
-    Document base = builder.parse(basePath);
+    Document base = builder.parse(Fs.internal(basePath));
     // Puts all npc nodes to list
     NodeList nList = base.getDocumentElement().getChildNodes();
     // Iterates over all npc nodes
@@ -145,7 +145,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
@@ -179,7 +179,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
@@ -212,7 +212,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     // Iterating skills nodes
@@ -250,7 +250,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     // Iterating skills nodes
@@ -286,7 +286,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     // Iterating skills nodes
@@ -324,7 +324,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList nl = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < nl.getLength(); i++) {
@@ -356,7 +356,7 @@ public final class DConnector {
     scann.useDelimiter(";\r?\n");
     while(scann.hasNext())
     {
-    	scenariosFiles.add(new File(scenariosDir + File.separator + scann.next() + ".scen"));
+        scenariosFiles.add(new File(scenariosDir + File.separator + scann.next() + ".scen"));
     }
     scann.close();
     */
@@ -364,7 +364,7 @@ public final class DConnector {
     List<String> sFilesNames =
         TConnector.getValues(scenariosDir + File.separator + "scenarios.list");
     for (String sFileName : sFilesNames) {
-      scenariosFiles.add(new File(scenariosDir + File.separator + sFileName + ".scen"));
+      scenariosFiles.add(Fs.internal(scenariosDir + File.separator + sFileName + ".scen"));
     }
 
     for (File scenarioFile : scenariosFiles) {
@@ -404,7 +404,7 @@ public final class DConnector {
           FontFormatException {
     String sFileName =
         TConnector.getTextFromFile(scenariosDir + File.separator + "scenarios.list", scenarioId);
-    File sFile = new File(scenariosDir + File.separator + sFileName + ".scen");
+    File sFile = Fs.internal(scenariosDir + File.separator + sFileName + ".scen");
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
@@ -427,10 +427,8 @@ public final class DConnector {
   private static Scenario getScenarioFromSSG(String ssgName, String scenarioId)
       throws ParserConfigurationException, SAXException, IOException {
     File ssg =
-        new File(
-            "data"
-                + File.separator
-                + "savegames"
+        Fs.local(
+            "savegames"
                 + File.separator
                 + Module.getName()
                 + File.separator
@@ -465,7 +463,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList questsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < questsList.getLength(); i++) {
@@ -503,7 +501,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList objectsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < objectsList.getLength(); i++) {
@@ -540,7 +538,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList weaponsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < weaponsList.getLength(); i++) {
@@ -576,7 +574,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList armorsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < armorsList.getLength(); i++) {
@@ -609,7 +607,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList trinketsList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < trinketsList.getLength(); i++) {
@@ -645,7 +643,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList miscList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < miscList.getLength(); i++) {
@@ -681,7 +679,7 @@ public final class DConnector {
 
     DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     DocumentBuilder db = dbf.newDocumentBuilder();
-    Document base = db.parse(basePath);
+    Document base = db.parse(Fs.internal(basePath));
 
     NodeList recipesList = base.getDocumentElement().getChildNodes();
     for (int i = 0; i < recipesList.getLength(); i++) {
@@ -712,7 +710,7 @@ public final class DConnector {
     }
 
     String scriptPath = Module.getScriptsPath() + File.separator + scriptFileName;
-    File scriptFile = new File(scriptPath);
+    File scriptFile = Fs.internal(scriptPath);
 
     return ScriptParser.getScriptFromFile(scriptFile);
   }

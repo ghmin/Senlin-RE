@@ -50,7 +50,7 @@ public final class TConnector {
    */
   public static String getTextFromFile(String filePath, String textID) {
 
-    File textFile = new File(filePath);
+    File textFile = Fs.internal(filePath);
     try {
       Scanner scann;
       scann = new Scanner(textFile);
@@ -82,7 +82,7 @@ public final class TConnector {
   public static List<String> getValues(String filePath) {
     List<String> values = new ArrayList<>();
 
-    File textFile = new File(filePath);
+    File textFile = Fs.internal(filePath);
     Scanner scann = null;
     try {
       scann = new Scanner(textFile);
@@ -114,9 +114,7 @@ public final class TConnector {
       fileName += ".lang";
     }
     String fullPath =
-        "data"
-            + File.separator
-            + "lang"
+        "lang"
             + File.separator
             + Settings.getLang()
             + File.separator
@@ -248,7 +246,7 @@ public final class TConnector {
    */
   public static String getRanomText(String category) {
     Random roll = new Random();
-    File randomTextFile = new File(Module.getLangPath() + File.separator + "random.lang");
+    File randomTextFile = Fs.internal(Module.getLangPath() + File.separator + "random.lang");
     try {
       Scanner scann = new Scanner(randomTextFile);
       scann.useDelimiter(";\r?\n");
@@ -290,7 +288,7 @@ public final class TConnector {
    */
   public static String getSetting(String settingId)
       throws FileNotFoundException, NoSuchElementException {
-    File textFile = new File("game.conf");
+    File textFile = Fs.local("game.conf");
 
     Scanner scann;
     scann = new Scanner(textFile);

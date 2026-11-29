@@ -26,4 +26,5 @@ screenshots/
 *.log
 .DS_Store
 docs-2
-data/
+/out/
+/data/          # only repo-root data/ (do NOT ignore java package .../senlin/data/)

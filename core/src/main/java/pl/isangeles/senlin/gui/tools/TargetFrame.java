@@ -66,7 +66,7 @@ class TargetFrame extends InterfaceObject {
 
     health = new Bar(GConnector.getInput("ui/bar/hpBar.png"), "uiHpBar", false, gc, "Health:");
 
-    File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+    File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
     GameFont textFont = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
     textTtf = new TextFont(textFont.deriveFont(getSize(11f)), true);
 

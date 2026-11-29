@@ -10,7 +10,7 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
@@ -24,11 +24,19 @@ package pl.isangeles.senlin.core;
 
 import java.io.File;
 import pl.isangeles.senlin.engine.GameContainer;
+import pl.isangeles.senlin.util.Fs;
 import pl.isangeles.senlin.util.Settings;
 import pl.isangeles.senlin.util.TConnector;
 
 /**
- * Static class for current game module details
+ * Static class for current game module details.
+ *
+ * <p><b>模块(mod)系统与 assets 布局:</b> 一个 module 是 assets/modules/ 下的一套
+ * 完整游戏内容包(chapters/items/skills/objects/npc/dialogues/quests/area/lang
+ * + mod.conf 元数据), 例如内置的 "senlin" 与 "arena"。所有模块路径一律相对
+ * assets 根目录解析(通过 {@link Fs#module(String)}), 不再依赖文件系统上的
+ * data/ 目录, 与打包形式无关(开发期工作目录=assets/, 发行期 assets/ 位于程序根)。
+ * 未来跨平台(html/mobile)时只需替换 Fs 的解析层, 模块语义不变。
  *
  * @author Isangeles
  */
@@ -39,16 +47,23 @@ public final class Module {
   private static boolean inModDir;
   /** Private constructor to prevent initialization */
   private Module() {}
-  /**
-   * TODO:
-   * 对于 mod 的文件系统，不能简单存放在data目录下面。因为以后可能要 适配 html，desktop，它们的文件系统不一样的。
-   * 暂时统一 默认放到 assets/modules下面。以后再考虑具体的 mod系统。
-   * ***/
 
+  private static String modsRoot() {
+    return Fs.MODULES_DIR + File.separator;
+  }
+
+  /**
+   * Sets module with specified name and chapter as active (module dir must exist
+   * under assets/modules/).
+   *
+   * @param modName Module directory name (e.g. "arena")
+   * @param chapterName Chapter ID to set as active
+   * @return True if module directory was found
+   */
   public static boolean setDir(String modName, String chapterName) {
-    File modDir = new File("data" + File.separator + "modules" + File.separator + modName);
+    File modDir = Fs.module(modName);
     if (modDir.isDirectory()) {
-      modulePath = "data" + File.separator + "modules" + File.separator + modName;
+      modulePath = modsRoot() + modName;
       name = modName;
       activeChapterName = chapterName;
       inModDir = true;
@@ -56,13 +71,19 @@ public final class Module {
     } else return false;
   }
 
+  /**
+   * Sets module with specified name as active, reading the start chapter from
+   * assets/modules/[modName]/mod.conf.
+   *
+   * @param modName Module directory name (e.g. "senlin")
+   * @return True if module directory was found
+   */
   public static boolean setDir(String modName) {
-    File modDir = new File("data" + File.separator + "modules" + File.separator + modName);
+    File modDir = Fs.module(modName);
     if (modDir.isDirectory()) {
-      modulePath = "data" + File.separator + "modules" + File.separator + modName;
+      modulePath = modsRoot() + modName;
       name = modName;
-      String modInfo =
-          "data" + File.separator + "modules" + File.separator + name + File.separator + "mod.conf";
+      String modInfo = modsRoot() + name + File.separator + "mod.conf";
       activeChapterName = TConnector.getTextFromFile(modInfo, "startChapter");
       inModDir = true;
       return true;
@@ -75,10 +96,7 @@ public final class Module {
    */
   public static Chapter getChapter(String chapterId, GameContainer gc) {
     String chapterInfo =
-        "data"
-            + File.separator
-            + "modules"
-            + File.separator
+        modsRoot()
             + name
             + File.separator
             + "chapters"
@@ -119,19 +137,7 @@ public final class Module {
    */
   public static String getDBasePath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "dialogues"
-          + File.separator
-          + "dialogues";
+      return chapterPath("dialogues" + File.separator + "dialogues");
     } else return null;
   }
   /**
@@ -141,19 +147,7 @@ public final class Module {
    */
   public static String getQuestsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "quests"
-          + File.separator
-          + "quests";
+      return chapterPath("quests" + File.separator + "quests");
     } else return null;
   }
   /**
@@ -163,41 +157,17 @@ public final class Module {
    */
   public static String getNpcsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "npc"
-          + File.separator
-          + "npc";
+      return chapterPath("npc" + File.separator + "npc");
     } else return null;
   }
   /**
    * Returns path to guilds base file in current module directory
    *
-   * @return String with path to quests base file
+   * @return String with path to guilds base file
    */
   public static String getGuildPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "npc"
-          + File.separator
-          + "guilds";
+      return chapterPath("npc" + File.separator + "guilds");
     } else return null;
   }
   /**
@@ -207,17 +177,7 @@ public final class Module {
    */
   public static String getAreaPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "area";
+      return chapterPath("area");
     } else return null;
   }
   /**
@@ -227,19 +187,7 @@ public final class Module {
    */
   public static String getAreaMapsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "area"
-          + File.separator
-          + "maps";
+      return chapterPath("area" + File.separator + "maps");
     } else return null;
   }
   /**
@@ -249,13 +197,7 @@ public final class Module {
    */
   public static String getScriptsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "scripts";
+      return modulePath + File.separator + "scripts";
     } else return null;
   }
 
@@ -266,7 +208,7 @@ public final class Module {
    */
   public static String getItemsPath() {
     if (inModDir) {
-      return "data" + File.separator + "modules" + File.separator + name + File.separator + "items";
+      return modulePath + File.separator + "items";
     } else return null;
   }
   /**
@@ -276,13 +218,7 @@ public final class Module {
    */
   public static String getSkillsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "skills";
+      return modulePath + File.separator + "skills";
     } else return null;
   }
   /**
@@ -292,17 +228,7 @@ public final class Module {
    */
   public static String getChapterObjectsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "chapters"
-          + File.separator
-          + activeChapterName
-          + File.separator
-          + "objects";
+      return chapterPath("objects");
     } else return null;
   }
   /**
@@ -312,19 +238,13 @@ public final class Module {
    */
   public static String getModuleObjectsPath() {
     if (inModDir) {
-      return "data"
-          + File.separator
-          + "modules"
-          + File.separator
-          + name
-          + File.separator
-          + "objects";
+      return modulePath + File.separator + "objects";
     } else return null;
   }
   /**
    * Returns path to lang directory for current language in current chapter directory of active
-   * module e.g. for english in settings : 'data/modules/[module name]/chapters/[chapter
-   * name]/lang/english'
+   * module e.g. for english in settings : 'modules/[module name]/chapters/[chapter
+   * name]/lang/english' (relative to assets root)
    *
    * @return String with path to dialogues lang file
    */
@@ -350,5 +270,16 @@ public final class Module {
     if (inModDir) {
       return modulePath + File.separator + "lang" + File.separator + Settings.getLang();
     } else return null;
+  }
+
+  /** Path under the active chapter directory of the active module. */
+  private static String chapterPath(String sub) {
+    return modulePath
+        + File.separator
+        + "chapters"
+        + File.separator
+        + activeChapterName
+        + File.separator
+        + sub;
   }
 }

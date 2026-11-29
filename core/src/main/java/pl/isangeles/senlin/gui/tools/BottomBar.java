@@ -359,7 +359,7 @@ class BottomBar extends InterfaceObject
       for (int i = 0; i < slots.length; i++) {
         slots[i] = new SkillSlot(gc);
       }
-      File fontFile = new File("data" + File.separator + "font" + File.separator + "SIMSUN.ttf");
+      File fontFile = pl.isangeles.senlin.util.Fs.internal("font" + File.separator + "SIMSUN.ttf");
       GameFont font = GameFont.createFont(GameFont.TRUETYPE_FONT, fontFile);
 
       slotsTtf = new TextFont(font.deriveFont(10f), true);
