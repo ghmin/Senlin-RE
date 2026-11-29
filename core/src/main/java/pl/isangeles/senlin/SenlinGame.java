@@ -124,37 +124,122 @@ public class SenlinGame extends StateBasedGame {
           Diag.shot("27-gameworld-rain-start");
         });
     at.accept(900, () -> Diag.shot("28-gameworld-rain"));
-    // open the in-game menu with ESC (real key event through the input
-    // multiplexer) and verify the vis-ui window layer
+
+    // ==== WORLD REPRO: zoom / click accuracy / tile stitching ====
+    java.util.function.Supplier<pl.isangeles.senlin.gui.tools.UserInterface> ui =
+        () -> ((GameWorld) getState(2)).diagUi();
     at.accept(
-        910,
+        905,
         () -> {
-          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
-          proc.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE);
-          proc.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE);
+          var u = ui.get();
+          var gw = (GameWorld) getState(2);
+          Diag.raw(
+              "repro | playerPos="
+                  + gw.getPlayer().getPosition()[0]
+                  + ","
+                  + gw.getPlayer().getPosition()[1]
+                  + " camPos="
+                  + u.getCamera().getPos().x
+                  + ","
+                  + u.getCamera().getPos().y
+                  + " zoom="
+                  + u.getCamera().getZoom()
+                  + " camSize="
+                  + u.getCamera().getSize().width
+                  + "x"
+                  + u.getCamera().getSize().height
+                  + " mapTiles="
+                  + gw.getAreaMap().getWidth()
+                  + "x"
+                  + gw.getAreaMap().getHeight());
         });
-    at.accept(970, () -> Diag.shot("29-igmenu-visui"));
-    at.accept(990, () -> click.accept("igmenu.resume"));
-    at.accept(1010, () -> Diag.shot("30-igmenu-after-resume"));
-    // vis-ui pilots: quest journal + wait window
-    at.accept(1020, () -> ((GameWorld) getState(2)).diagOpenJournal());
-    at.accept(1080, () -> Diag.shot("31-journal-visui"));
-    at.accept(1090, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
-    at.accept(1100, () -> ((GameWorld) getState(2)).diagOpenWait());
-    at.accept(1160, () -> Diag.shot("32-waitwindow-visui"));
-    at.accept(1170, () -> ((GameWorld) getState(2)).diagCloseVisWindows());
-    // return to main menu programmatically (world exit), then test the
-    // settings/load screens and the back-to-menu transition (dark-screen bug)
-    at.accept(1180, () -> enterState(0));
-    at.accept(1250, () -> Diag.shot("22-mainmenu-after-world"));
-    at.accept(1260, () -> click.accept("menu.settings"));
-    at.accept(1320, () -> Diag.shot("23-settings-visui"));
-    at.accept(1330, () -> click.accept("settings.back"));
-    at.accept(1390, () -> Diag.shot("24-mainmenu-after-settings-back"));
-    at.accept(1400, () -> click.accept("menu.loadGame"));
-    at.accept(1470, () -> Diag.shot("25-loadmenu-visui"));
-    at.accept(1480, () -> click.accept("load.back"));
-    at.accept(1540, () -> Diag.shot("26-mainmenu-final"));
-    at.accept(1570, Gdx.app::exit);
+    // zoom OUT to 0.5 (5 steps of 0.1)
+    for (int i = 0; i < 5; i++) {
+      final int f = 910 + i * 2;
+      at.accept(f, () -> ui.get().getCamera().unzoom(0.1f));
+    }
+    at.accept(
+        930,
+        () ->
+            Diag.raw(
+                "repro | after zoom-out zoom="
+                    + ui.get().getCamera().getZoom()
+                    + " camPos="
+                    + ui.get().getCamera().getPos().x
+                    + ","
+                    + ui.get().getCamera().getPos().y));
+    at.accept(960, () -> Diag.shot("w2-zoomout-05"));
+    // click at screen (1200,500) while zoom=0.5 -> destination marker + player move
+    java.util.function.BiConsumer<Integer, Integer> worldClick =
+        (x, y) -> {
+          com.badlogic.gdx.InputProcessor proc = Gdx.input.getInputProcessor();
+          proc.mouseMoved(x, y);
+          proc.touchDown(x, y, 0, 0);
+          proc.touchUp(x, y, 0, 0);
+          var u = ui.get();
+          float camX = u.getCamera().getPos().x, camY = u.getCamera().getPos().y;
+          float zoom = u.getCamera().getZoom();
+          Diag.raw(
+              "repro-click | screen=" + x + "," + y + " zoom=" + zoom + " cam=" + camX + "," + camY);
+          Diag.raw(
+              "repro-click | codeWorldX="
+                  + pl.isangeles.senlin.states.Global.worldX(x)
+                  + " correctWorldX="
+                  + (camX + x / zoom)
+                  + " | codeWorldY="
+                  + pl.isangeles.senlin.states.Global.worldY(y)
+                  + " correctWorldY="
+                  + (camY + y / zoom));
+        };
+    at.accept(970, () -> worldClick.accept(1200, 500));
+    at.accept(
+        1035,
+        () -> {
+          var gw = (GameWorld) getState(2);
+          Diag.raw(
+              "repro | destPoint="
+                  + gw.getPlayer().getDestPoint().x
+                  + ","
+                  + gw.getPlayer().getDestPoint().y
+                  + " playerPos="
+                  + gw.getPlayer().getPosition()[0]
+                  + ","
+                  + gw.getPlayer().getPosition()[1]);
+          Diag.shot("w3-click-zoom05");
+        });
+    // zoom back to 1.0 and click the SAME screen point
+    for (int i = 0; i < 5; i++) {
+      final int f = 1040 + i * 2;
+      at.accept(f, () -> ui.get().getCamera().zoom(0.1f));
+    }
+    at.accept(1060, () -> worldClick.accept(1200, 500));
+    at.accept(
+        1120,
+        () -> {
+          var gw = (GameWorld) getState(2);
+          Diag.raw(
+              "repro | destPoint="
+                  + gw.getPlayer().getDestPoint().x
+                  + ","
+                  + gw.getPlayer().getDestPoint().y
+                  + " playerPos="
+                  + gw.getPlayer().getPosition()[0]
+                  + ","
+                  + gw.getPlayer().getPosition()[1]);
+          Diag.shot("w4-click-zoom1");
+        });
+    // zoom out to 0.4 and position the camera so the WHOLE map is in view
+    for (int i = 0; i < 6; i++) {
+      final int f = 1130 + i * 2;
+      at.accept(f, () -> ui.get().getCamera().unzoom(0.1f));
+    }
+    at.accept(
+        1150,
+        () -> {
+          ui.get().getCamera().setPos(new pl.isangeles.senlin.util.Position(-100, -10));
+          pl.isangeles.senlin.states.Global.setCamerPos(-100, -10);
+        });
+    at.accept(1200, () -> Diag.shot("w5-zoomout-fullmap"));
+    at.accept(1240, Gdx.app::exit);
   }
 }

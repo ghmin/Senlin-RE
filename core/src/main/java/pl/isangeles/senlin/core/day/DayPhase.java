@@ -55,17 +55,23 @@ class DayPhase {
    * @param y Position on y-axis
    */
   public void draw(float x, float y) {
+    // draw the filter stretched to the FULL window: the filter textures are
+    // 1920x1080, drawn with the implicit resolution scale (0.8 at 1600x900)
+    // they only covered 1536x864 and left an undarkened band on the right
+    // (and bottom) edge of night scenes
+    float w = pl.isangeles.senlin.util.Settings.getResolution()[0];
+    float h = pl.isangeles.senlin.util.Settings.getResolution()[1];
     switch (type) {
       case MORNING:
         break;
       case MIDDAY:
-        middayFilter.draw(x, y, false);
+        middayFilter.draw(x, y, w, h);
         break;
       case AFTERNOON:
-        afternoonFilter.draw(x, y, false);
+        afternoonFilter.draw(x, y, w, h);
         break;
       case NIGHT:
-        nightFilter.draw(x, y, false);
+        nightFilter.draw(x, y, w, h);
         break;
     }
   }

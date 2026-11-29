@@ -68,6 +68,13 @@ import pl.isangeles.senlin.util.TConnector;
  * @author Isangeles
  */
 public class GameWorld extends BasicGameState implements SaveElement {
+  // DIAG bisection switches for the right-edge "phantom strip": when true the
+  // corresponding render stage is skipped entirely for the next frame(s)
+  public static boolean diagSkipFow;
+  public static boolean diagSkipDay;
+  public static boolean diagSkipUi;
+  public static boolean diagSkipMap;
+  public static boolean diagSkipStage;
   private Chapter chapter;
   private Scenario activeScenario;
   private Day day;
@@ -142,6 +149,10 @@ public class GameWorld extends BasicGameState implements SaveElement {
   public void diagOpenJournal() {
     if (ui != null) ui.diagOpenJournal();
   }
+  /** DIAG: exposes the UI (autopilot camera/zoom/pointer checks). */
+  public UserInterface diagUi() {
+    return ui;
+  }
   /** DIAG: opens the wait window (autopilot visual verification). */
   public void diagOpenWait() {
     if (ui != null) ui.diagOpenWait();
@@ -211,7 +222,9 @@ public class GameWorld extends BasicGameState implements SaveElement {
       g.translate(-ui.getCamera().getPos().x, -ui.getCamera().getPos().y);
       g.scale(ui.getCamera().getZoom(), ui.getCamera().getZoom());
       // map
-      if (Settings.getMapRenderType().equals("full")) area.getMap().render(0, 0);
+      if (diagSkipMap) {
+        // still keep the transform touches identical
+      } else if (Settings.getMapRenderType().equals("full")) area.getMap().render(0, 0);
       else if (Settings.getMapRenderType().equals("light")) renderLightMap(area.getMap(), g);
       // interface pointers
       ui.drawPointners();
@@ -229,11 +242,11 @@ public class GameWorld extends BasicGameState implements SaveElement {
         if (player.isNearby(npc)) npc.draw();
       }
       player.draw();
-      if (!Settings.getFowType().equals("off")) drawFOW(g);
+      if (!diagSkipFow && !Settings.getFowType().equals("off")) drawFOW(g);
       // interface
       g.resetTransform();
-      day.draw();
-      ui.draw(g);
+      if (!diagSkipDay) day.draw();
+      if (!diagSkipUi) ui.draw(g);
       // DIAG probe: world census + camera, once
       if (pl.isangeles.senlin.util.Diag.ON) {
         if (pl.isangeles.senlin.util.Diag.uiOnceProbe("gameworld.census")) {
@@ -273,8 +286,8 @@ public class GameWorld extends BasicGameState implements SaveElement {
                   + drawnNpcs);
           // control draw: known-good tile texture at player world pos
           try {
-            pl.isangeles.senlin.engine.Image ctrl =
-                new pl.isangeles.senlin.engine.Image("graphic/sprite/avatar/f-cloth-1222211-80x90.png");
+            Image ctrl =
+                new Image("graphic/sprite/avatar/f-cloth-1222211-80x90.png");
             ctrl.draw(player.getPosition()[0], player.getPosition()[1], 1.5f);
             pl.isangeles.senlin.util.Diag.raw(
                 "gameworld | CONTROL draw full sheet at player pos ("
@@ -647,14 +660,24 @@ public class GameWorld extends BasicGameState implements SaveElement {
    * @param map Map to render
    */
   private void renderLightMap(TiledMap map, Painter g) {
-    int renderStartX = ui.getCamera().getPos().x;
-    int renderStartY = ui.getCamera().getPos().y;
-    int renderEndX = ((int) ui.getCamera().getSize().width) / (int) 32;
-    int renderEndY = ((int) ui.getCamera().getSize().height) / (int) 32;
-    int fTileX = Math.floorDiv(renderStartX, (int) 32);
-    int fTileY = Math.floorDiv(renderStartY, (int) 32);
-    // g.scale(Coords.getScale(), Coords.getScale());
-    map.render(renderStartX, renderStartY, fTileX, fTileY, renderEndX + 1, renderEndY + 1);
+    // ZOOM-AWARE tile window: at zoom z the painter transform shows
+    // res/zoom world pixels on the screen, so the tile window must cover
+    // camPos..camPos + res/zoom. The old code always rendered a single
+    // 1600x900 window, which made zooming out reveal nothing but black
+    // background ("can see only part of the map" bug).
+    float zoom = ui.getCamera().getZoom();
+    int camX = Math.round(ui.getCamera().getPos().x);
+    int camY = Math.round(ui.getCamera().getPos().y);
+    // grid-aligned world position of the first rendered tile (the tile at
+    // fTile belongs at world fTile*32; drawing at the raw camera position
+    // shifted the whole grid by up to 31 px)
+    int fTileX = Math.floorDiv(camX, 32);
+    int fTileY = Math.floorDiv(camY, 32);
+    int drawX = fTileX * 32;
+    int drawY = fTileY * 32;
+    int tilesW = (int) Math.ceil(ui.getCamera().getSize().width / zoom / 32f) + 1;
+    int tilesH = (int) Math.ceil(ui.getCamera().getSize().height / zoom / 32f) + 1;
+    map.render(drawX, drawY, fTileX, fTileY, tilesW, tilesH);
   }
   /**
    * Prints screen to image and saves it in screenshots directory

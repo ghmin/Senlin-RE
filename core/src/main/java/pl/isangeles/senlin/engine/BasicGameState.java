@@ -137,7 +137,7 @@ public abstract class BasicGameState implements com.badlogic.gdx.Screen, MouseLi
       painter.endFrame();
     }
     // vis-ui stage (menu states) draws on top of the game render
-    pl.isangeles.senlin.gui.visui.VisUi.renderFrame(delta);
+    if (!pl.isangeles.senlin.util.Diag.skipStage) pl.isangeles.senlin.gui.visui.VisUi.renderFrame(delta);
   }
 
   @Override

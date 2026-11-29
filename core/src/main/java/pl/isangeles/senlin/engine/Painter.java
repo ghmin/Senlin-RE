@@ -95,6 +95,16 @@ public final class Painter {
     scaleY = 1f;
     transform.idt();
     batchOpen = false;
+    // IMPORTANT: clear the framebuffer EVERY frame. Game states only repaint
+    // the pixels they actually cover (the map covers less than the window when
+    // zoomed out, beyond-map background is never painted); without the clear,
+    // stale content from previous frames accumulated there - the "phantom
+    // strip" of old zoom-1 map pixels plus hundreds of accumulated rain
+    // streaks on the right edge of the screen. The Slick2D original implicitly
+    // repainted the full window every frame (its light-map window equals the
+    // window size at zoom 1), so the missing clear went unnoticed there.
+    Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+    Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
   }
 
   /**

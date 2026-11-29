@@ -39,7 +39,19 @@ public class TiledMap {
     if (!mapFile.exists()) {
       throw new GameException("Map not found: " + path);
     }
-    this.map = new TmxMapLoader().load(mapFile.getAbsolutePath());
+    // IMPORTANT: load with flipY = false. libGDX's TmxMapLoader defaults to
+    // flipY = true, which stores every tile layer Y-UP (TMX row r goes to
+    // layer row height-1-r, see BaseTmxMapLoader.loadLayer). This renderer
+    // (like the original Slick2D one) treats layer row 0 as the TOP row of
+    // the map, so the default flip made the WHOLE map render vertically
+    // mirrored: trees upside down at mirrored positions and every multi-row
+    // structure (tents, buildings) exploded into disconnected horizontal
+    // bands - the "broken tile stitching" bug. flipY = false keeps TMX row
+    // order, which is also what the Slick original and all collision logic
+    // (getTileId) expect.
+    TmxMapLoader.Parameters params = new TmxMapLoader.Parameters();
+    params.flipY = false;
+    this.map = new TmxMapLoader().load(mapFile.getAbsolutePath(), params);
     this.tileWidth = intProperty("tilewidth", 32);
     this.tileHeight = intProperty("tileheight", 32);
     this.width = intProperty("width", 0);

@@ -527,12 +527,17 @@ public class UserInterface implements MouseListener, KeyListener, SaveElement {
   @Override
   public void mouseWheelMoved(int change) {
     if (!isMouseOver()) {
+      // zoom-out limit lowered to 0.25 so the whole map can fit on screen:
+      // with the old 0.5 limit a 2560px wide map could never be seen in full
       if (change > 0 && camera.getZoom() < 1.5f) {
         camera.zoom(0.1f);
       }
-      if (change < 0 && camera.getZoom() > 0.5f) {
+      if (change < 0 && camera.getZoom() > 0.25f) {
         camera.unzoom(0.1f);
       }
+      // keep the global zoom in sync BEFORE any click is processed:
+      // Global.worldX/worldY divide the screen position by it
+      Global.setCameraZoom(camera.getZoom());
     }
   }
   /* (non-Javadoc)
@@ -573,6 +578,7 @@ public class UserInterface implements MouseListener, KeyListener, SaveElement {
           && camera.getBRPos().x < (gw.getArea().getMapSize().width + Coords.getSize(200)))
         camera.right(Coords.getDis(32));
       Global.setCamerPos(camera.getPos().x, camera.getPos().y);
+      Global.setCameraZoom(camera.getZoom());
     }
   }
   /**

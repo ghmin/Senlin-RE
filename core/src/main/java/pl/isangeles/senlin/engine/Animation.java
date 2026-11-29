@@ -15,6 +15,12 @@ package pl.isangeles.senlin.engine;
 /** Frame animation, libGDX implementation with Slick2D API surface. */
 public class Animation {
   private final com.badlogic.gdx.graphics.g2d.TextureRegion[] frames;
+  // original frame instances passed by the caller (often Sprite subclasses);
+  // getCurrentFrame()/getFrame() must return THESE, not fresh Image wrappers:
+  // game code (e.g. AnimObject.getCurrentSprite) casts the returned frame back
+  // to Sprite, which crashed with ClassCastException when the animation was
+  // wrapped into plain Image objects (Slick2D kept the original references)
+  private final Image[] frameImages;
   private final long duration;
   private final int[] perFrameDurations;
   private final boolean autoUpdate;
@@ -33,6 +39,7 @@ public class Animation {
     for (int i = 0; i < frames.length; i++) {
       this.frames[i] = frames[i].getRegion();
     }
+    this.frameImages = frames.clone();
     this.duration = Math.max(1, duration);
     this.perFrameDurations = null;
     this.autoUpdate = autoUpdate;
@@ -62,6 +69,7 @@ public class Animation {
     for (int i = 0; i < frames.length; i++) {
       this.frames[i] = frames[i].getRegion();
     }
+    this.frameImages = frames.clone();
     this.duration = 0; // per-frame mode
     this.perFrameDurations = durations.clone();
     this.autoUpdate = autoUpdate;
@@ -79,6 +87,10 @@ public class Animation {
   Animation(
       com.badlogic.gdx.graphics.g2d.TextureRegion[] frames, int duration, boolean autoUpdate) {
     this.frames = frames;
+    this.frameImages = new Image[frames.length];
+    for (int i = 0; i < frames.length; i++) {
+      this.frameImages[i] = new Image(frames[i]);
+    }
     this.duration = Math.max(1, duration);
     this.perFrameDurations = null;
     this.autoUpdate = autoUpdate;
@@ -140,7 +152,8 @@ public class Animation {
    * @return Current frame
    */
   public Image getCurrentFrame() {
-    return new Image(frames[currentFrame]);
+    // original caller-supplied instance (Sprite subclass preserved)
+    return frameImages[currentFrame];
   }
 
   /**
@@ -150,7 +163,7 @@ public class Animation {
    * @return Frame image
    */
   public Image getFrame(int index) {
-    return new Image(frames[index]);
+    return frameImages[index];
   }
 
   /**

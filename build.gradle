@@ -37,6 +37,7 @@ project(":core") {
         implementation 'org.slf4j:slf4j-api:2.0.17'
         implementation 'ch.qos.logback:logback-classic:1.4.14'
         api "com.badlogicgames.gdx:gdx:$gdxVersion"
+        implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
         // vis-ui: scene2d 布局式 UI 框架（VisTable/VisTextButton/VisSelectBox/VisSlider...）
         api "com.kotcrab.vis:vis-ui:$visUiVersion"
@@ -99,10 +100,19 @@ tasks.register('runDesktop', JavaExec) {
     classpath = project(":lwjgl3").sourceSets.main.runtimeClasspath
     // assets/ 作为工作目录: game.conf 可直接读写, 资源同时也在 classpath 上
     workingDir = rootProject.file('assets')
+    // 透传 -Ddiag.* 诊断参数到游戏 JVM (例如 -Ddiag.autopilot=true)
+    systemProperties = System.getProperties().findAll { k, v -> k.startsWith('diag.') }
 }
 
 tasks.register('cleanAll', Delete) {
     group = 'senlin'
     delete layout.projectDirectory.dir('core/build')
     delete layout.projectDirectory.dir('lwjgl3/build')
+}
+
+// 打印运行时 classpath（诊断用）
+tasks.register('printRuntimeCp') {
+    doLast {
+        println "RUNTIME_CP=" + project(":lwjgl3").sourceSets.main.runtimeClasspath.asPath
+    }
 }

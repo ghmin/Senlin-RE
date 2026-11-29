@@ -30,6 +30,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public final class Diag {
   /** Master switch, set false to silence all diagnostics. */
   public static boolean ON = true;
+  /** DIAG: skip the vis-ui stage render (bisection switch). */
+  public static boolean skipStage;
   /** Frame at which the automatic framebuffer snapshot is taken. */
   public static int SHOT_AT_FRAME = 5;
   /** Directory for snapshots (absolute path, empty = working directory). */

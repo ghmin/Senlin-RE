@@ -37,6 +37,13 @@ import pl.isangeles.senlin.util.Size;
 public class Global {
   private static Character player;
   private static float[] cameraPos = {0, 0};
+  // current UI camera zoom; needed for every screen<->world conversion:
+  // the world transform is screen = (world - camPos) * zoom, so the inverse
+  // is world = camPos + screen / zoom. The original Slick code ignored zoom
+  // here (worked only at zoom = 1.0) - at other zooms both the destination
+  // marker and the player movement target landed far away from the cursor
+  // (the "click point is inaccurate" bug).
+  private static float cameraZoom = 1.0f;
   private static Chapter activeChapter;
 
   private Global() {}
@@ -74,6 +81,16 @@ public class Global {
     Global.cameraPos[1] = y;
   }
 
+  /** Stores current camera zoom for the screen/world conversions below. */
+  public static void setCameraZoom(float zoom) {
+    if (zoom > 0f) cameraZoom = zoom;
+  }
+
+  /** Returns current camera zoom. */
+  public static float getCameraZoom() {
+    return cameraZoom;
+  }
+
   public static float[] getCameraPos() {
     return cameraPos;
   }
@@ -88,8 +105,11 @@ public class Global {
   }
 
   public static Position getCameraEndPos() {
+    // zoom-aware visible-world rect: at zoom < 1 the camera sees MORE world
+    // than one design-resolution worth (res/zoom), used by the light fog of war
     return new Position(
-        cameraPos[0] + Settings.getResolution()[0], cameraPos[1] + Settings.getResolution()[1]);
+        cameraPos[0] + Settings.getResolution()[0] / cameraZoom,
+        cameraPos[1] + Settings.getResolution()[1] / cameraZoom);
   }
   /**
    * Converts raw x position to in game x position
@@ -98,7 +118,7 @@ public class Global {
    * @return World position on x-axis
    */
   public static float worldX(float x) {
-    return (x + cameraPos[0]) - GameCursor.WIDTH;
+    return ((x / cameraZoom) + cameraPos[0]) - GameCursor.WIDTH;
   }
   /**
    * Converts raw y position to in game y position
@@ -107,7 +127,7 @@ public class Global {
    * @return World position on y-axis
    */
   public static float worldY(float y) {
-    return (y + cameraPos[1]) - GameCursor.HEIGHT;
+    return ((y / cameraZoom) + cameraPos[1]) - GameCursor.HEIGHT;
   }
   /**
    * Converts world x position to ui x position
